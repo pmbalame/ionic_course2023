@@ -78,3 +78,7 @@ fix-*.ps1
 install-*.ps1
 apply-*.ps1
 phase1-ux.ps1
+
+service-account-key*.json*
+*.env
+
