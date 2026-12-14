@@ -1,51 +1,59 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-import { Component, OnInit, ViewChild } from '@angular/core';
-import { LoadingController, IonModal, AlertController } from '@ionic/angular';
-import { TranslateService } from '@ngx-translate/core';
-import { FormGroup, FormControl, Validators } from '@angular/forms';
-import { PlacesService } from '../../places.service';
+import { Component, OnInit } from '@angular/core';
+import { AlertController, LoadingController } from '@ionic/angular';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { PlaceLocation } from '../../location.model';
+import { TranslateService } from '@ngx-translate/core';
 import { switchMap } from 'rxjs/operators';
 
-function base64toBlob(base64Data: any, contentType: any) {
-  contentType = contentType || '';
-  const sliceSize = 1024;
-  const byteCharacters = atob(base64Data);
-  const bytesLength = byteCharacters.length;
-  const slicesCount = Math.ceil(bytesLength / sliceSize);
-  const byteArrays = new Array(slicesCount);
+import { PlacesService } from '../../places.service';
+import { PlaceLocation } from '../../location.model';
 
-  for (let  sliceIndex = 0; sliceIndex < slicesCount; ++sliceIndex) {
-    const begin = sliceIndex * sliceSize;
-    const end = Math.min(begin + sliceSize, bytesLength);
-
-    const bytes = new Array(end - begin);
-    for (let offset = begin, i = 0; offset < end; ++i, ++offset) {
-      bytes[i] = byteCharacters[offset].charCodeAt(0);
-    }
-    byteArrays[sliceIndex] = new Uint8Array(bytes);
+/** Turns a "data:image/...;base64,..." string (or plain base64) into a Blob to upload. */
+export function dataUrlToBlob(data: string): Blob {
+  const match = /^data:([^;]+);base64,/.exec(data);
+  const contentType = match ? match[1] : 'image/jpeg';
+  const base64 = match ? data.slice(match[0].length) : data;
+  const bytes = atob(base64);
+  const array = new Uint8Array(bytes.length);
+  for (let i = 0; i < bytes.length; i++) {
+    array[i] = bytes.charCodeAt(i);
   }
-  return new Blob(byteArrays, { type: contentType });
+  return new Blob([array], { type: contentType });
 }
 
+/** yyyy-mm-dd of a date, in local time (what ion-datetime uses). */
+function isoDay(date: Date): string {
+  const d = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+  return d.toISOString().slice(0, 10);
+}
+
+function addDays(day: string, days: number): string {
+  const d = new Date(day + 'T12:00:00');
+  d.setDate(d.getDate() + days);
+  return isoDay(d);
+}
+
+/**
+ * A host publishes a place/service: title, description, price (MT), kind of
+ * rental, the period it is available, where it is and a photo.
+ */
 @Component({
   selector: 'app-new-offer',
   templateUrl: './new-offer.page.html',
   styleUrls: ['./new-offer.page.scss'],
-})  
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
+})
 export class NewOfferPage implements OnInit {
-  form: FormGroup | any;
-  @ViewChild('modalFrom') modalFrom!: IonModal;
-  @ViewChild('modalTo') modalTo!: IonModal;
-  minDate: string = new Date().toISOString();
-  minDateTo: string = new Date(new Date().setDate(new Date().getDate() + 7)).toISOString();
-  startDate: string | any;
-  endDate: string | any;
-  date: Date = new Date();
-  Date: Date = new Date();
+  form!: FormGroup;
+  submitted = false;
+  today = isoDay(new Date());
+  maxDate = addDays(isoDay(new Date()), 3 * 365);
+  minDateTo = addDays(this.today, 1);
+  openPicker: 'from' | 'to' | null = null;
+
+  /** Calendar language = app language. */
+  get lang(): string {
+    return this.translate.currentLang || 'pt';
+  }
 
   constructor(
     private placeService: PlacesService,
@@ -53,149 +61,126 @@ export class NewOfferPage implements OnInit {
     private loadingCtrl: LoadingController,
     private alertCtrl: AlertController,
     private translate: TranslateService
-  ) { }
-
+  ) {}
 
   ngOnInit() {
     this.form = new FormGroup({
-      title: new FormControl(null, {
-        updateOn: 'blur',
-        validators: [Validators.required]
+      title: new FormControl<string | null>(null, {
+        validators: [Validators.required, Validators.maxLength(80)]
       }),
-      description: new FormControl(null, {
-        updateOn: 'blur',
-        validators: [Validators.required, Validators.maxLength(180)]
+      description: new FormControl<string | null>(null, {
+        validators: [Validators.required, Validators.maxLength(500)]
       }),
-      price: new FormControl(null, {
-        updateOn: 'blur',
+      price: new FormControl<number | null>(null, {
         validators: [Validators.required, Validators.min(1)]
       }),
-      dateFrom: new FormControl(new Date().toISOString(), { validators: [Validators.required] }),
-      dateTo: new FormControl(null, { validators: [Validators.required] }),
-      location: new FormControl(null, {validators:[Validators.required]}),
       rentalType: new FormControl('short_stay', { validators: [Validators.required] }),
-      image: new FormControl(null)
-    })
-    ;
-  }
-  onLocationPicked(location: PlaceLocation){
-    this.form.patchValue({location:location});
-  }
-
- 
-  onImagePicked(imageData:string | File){
-    let imageFile;
-    if (typeof imageData === 'string') {
-      // Manipular a string
-      try{
-
-        imageFile = base64toBlob(
-          imageData.replace('data:image/jpeg;base64,', ''), 'image/jpeg');
-      } catch (error){
-        console.log(error);
-        return;
-      }
-    } else {
-      // Manipular o arquivo
-      imageFile = imageData;
-      console.log(imageData)
-    }
-    this.form.patchValue({ image: imageFile});
-  }
-
-  onCreateOffer(){
-    console.log('Form valid:', this.form.valid);
-    console.log('Image value:', this.form.get('image').value);
-    Object.keys(this.form.controls).forEach(key => {
-      const ctrl = this.form.controls[key];
-      console.log(key, '- valid:', ctrl.valid, '- value:', ctrl.value, '- errors:', ctrl.errors);
+      dateFrom: new FormControl(this.today, { validators: [Validators.required] }),
+      dateTo: new FormControl(addDays(this.today, 30), { validators: [Validators.required] }),
+      location: new FormControl<PlaceLocation | null>(null, { validators: [Validators.required] }),
+      image: new FormControl<Blob | null>(null, { validators: [Validators.required] })
     });
-    if (!this.form.valid){
+  }
+
+  /** Error message to show under a field (only after the first "Publish"). */
+  showError(name: string): boolean {
+    const ctrl = this.form.get(name);
+    return !!ctrl && ctrl.invalid && (ctrl.touched || this.submitted);
+  }
+
+  get pricePeriodKey(): string {
+    return this.form.value.rentalType === 'long_term' ? 'offers.perMonth' : 'offers.perNight';
+  }
+
+  onLocationPicked(location: PlaceLocation) {
+    this.form.patchValue({ location });
+  }
+
+  onImagePicked(imageData: string | File) {
+    try {
+      const image = typeof imageData === 'string' ? dataUrlToBlob(imageData) : imageData;
+      this.form.patchValue({ image });
+    } catch (error) {
+      console.error('[NewOfferPage] could not read the photo:', error);
+      this.form.patchValue({ image: null });
+    }
+  }
+
+  // ------------------------------------------------------------------ dates
+
+  onDateFromChange(value: string | string[] | null | undefined) {
+    const day = String(value || this.today).slice(0, 10);
+    this.form.patchValue({ dateFrom: day });
+    this.minDateTo = addDays(day, 1);
+    if (!this.form.value.dateTo || this.form.value.dateTo < this.minDateTo) {
+      this.form.patchValue({ dateTo: addDays(day, 30) });
+    }
+    this.openPicker = null;
+  }
+
+  onDateToChange(value: string | string[] | null | undefined) {
+    const day = String(value || this.minDateTo).slice(0, 10);
+    this.form.patchValue({ dateTo: day < this.minDateTo ? this.minDateTo : day });
+    this.openPicker = null;
+  }
+
+  // ------------------------------------------------------------------ publish
+
+  onCreateOffer() {
+    this.submitted = true;
+    this.form.markAllAsTouched();
+    if (this.form.invalid) {
+      this.showAlert('offers.fixErrors');
       return;
     }
     // The photo goes to the server first (Cloud Function): this needs a connection.
     if (!navigator.onLine) {
-      this.showOfferError(true);
+      this.showAlert('offline.offerNeedsConnection');
       return;
     }
-    this.loadingCtrl
-    .create({
-      message: 'Creating place...'
-    })
-    .then(loadingEl =>{
+
+    const v = this.form.value;
+    this.loadingCtrl.create({ message: this.translate.instant('offers.publishing') }).then(loadingEl => {
       loadingEl.present();
       this.placeService
-      .uploadImage(this.form.get('image').value)
-      .pipe(
-        switchMap(uploadRes  => {
-        return this.placeService.addPlace(
-          this.form.value.title,
-          this.form.value.description,
-          +this.form.value.price,
-          new Date(this.form.value.dateFrom),
-          new Date(this.form.value.dateTo),
-          this.form.value.location,
-          uploadRes.imageUrl,
-          this.form.value.rentalType
-          );
-      })
-    )
+        .uploadImage(v.image as File)
+        .pipe(
+          switchMap(uploadRes =>
+            this.placeService.addPlace(
+              v.title.trim(),
+              v.description.trim(),
+              +v.price,
+              new Date(v.dateFrom + 'T00:00:00'),
+              new Date(v.dateTo + 'T23:59:59'),
+              v.location,
+              uploadRes.imageUrl,
+              v.rentalType
+            )
+          )
+        )
         .subscribe({
           next: () => {
             loadingEl.dismiss();
-            this.form.reset();
+            this.form.reset({ rentalType: 'short_stay', dateFrom: this.today, dateTo: addDays(this.today, 30) });
+            this.submitted = false;
             this.router.navigate(['/places/tabs/offers']);
           },
           error: err => {
-            // Before, an error left the "Creating place..." spinner on screen forever.
             console.error('[NewOfferPage] could not create the offer:', err);
             loadingEl.dismiss();
-            this.showOfferError(err && err.status === 0);
+            this.showAlert(err && err.status === 0 ? 'offline.offerNeedsConnection' : 'offline.genericError');
           }
         });
     });
   }
 
-  private showOfferError(noConnection: boolean) {
-    this.alertCtrl.create({
-      header: this.translate.instant('auth.notice'),
-      message: this.translate.instant(noConnection ? 'offline.offerNeedsConnection' : 'offline.genericError'),
-      buttons: [this.translate.instant('auth.okay')]
-    }).then(a => a.present());
-  }
-
-  onDateFromChange(event: any) {
-    if (this.modalFrom) this.modalFrom.dismiss();
-  const value = event.detail.value;
-  this.form.patchValue({ dateFrom: value });
-  this.form.get('dateFrom').markAsTouched();
-  const newDateTo = new Date(value);
-  newDateTo.setDate(newDateTo.getDate() + 7);
-  this.minDateTo = newDateTo.toISOString();
-  this.form.patchValue({ dateTo: newDateTo.toISOString() });
-  }
-
-  onDateToChange(event: any) {
-    if (this.modalTo) this.modalTo.dismiss();
-    const value = event.detail.value;
-    this.form.patchValue({ dateTo: value });
-    this.form.get('dateTo').markAsTouched();
+  private showAlert(key: string) {
+    this.alertCtrl
+      .create({
+        header: this.translate.instant('auth.notice'),
+        message: this.translate.instant(key),
+        buttons: [this.translate.instant('auth.okay')]
+      })
+      .then(a => a.present());
   }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

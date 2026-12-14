@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
 import { IonicModule } from '@ionic/angular';
+import { TranslateModule } from '@ngx-translate/core';
 
 import { PlaceDetailPageRoutingModule } from './place-detail-routing.module';
 import { PlaceDetailPage } from './place-detail.page';
@@ -14,8 +15,8 @@ import { ShareModule } from '../../../../app/shared/shared.module';
     FormsModule,
     IonicModule,
     PlaceDetailPageRoutingModule,
-    ShareModule
-
+    ShareModule,
+    TranslateModule
   ],
   declarations: [PlaceDetailPage]
 })

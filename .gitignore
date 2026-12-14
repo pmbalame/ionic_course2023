@@ -82,3 +82,6 @@ phase1-ux.ps1
 service-account-key*.json*
 *.env
 
+
+# Backups made by scripts/reset-data.js (contain personal data)
+backups/

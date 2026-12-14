@@ -3,9 +3,6 @@ import { ActivatedRoute, Router } from '@angular/router';
 import {
   NavController,
   ModalController,
-  ActionSheetController,
-  LoadingController,
-  AlertButton,
   AlertController
 } from '@ionic/angular';
 import { Subscription } from 'rxjs';
@@ -14,9 +11,9 @@ import { switchMap, take } from 'rxjs/operators';
 import { PlacesService } from '../../places.service';
 import { Place } from '../../place.model';
 import { CreateBookingComponent } from '../../../bookings/create-booking/create-booking.component';
-import { BookingService } from '../../../bookings/booking.service';
 import { AuthService } from '../../../auth/auth.service';
 import { MapModalComponent } from '../../../../app/shared/map-modal/map-modal.component';
+import { TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-place-detail',
@@ -34,95 +31,55 @@ export class PlaceDetailPage implements OnInit, OnDestroy {
     private route: ActivatedRoute,
     private placesService: PlacesService,
     private modalCtrl: ModalController,
-    private actionSheetCtrl: ActionSheetController,
-    private bookingService: BookingService,
-    private loadingCtrl: LoadingController,
     private authService: AuthService,
     private alertCtrl: AlertController,
-    private router: Router
+    private router: Router,
+    private translate: TranslateService
   ) {}
 
- /* ngOnInit() {
-    console.log('ngOnInit called');
+
+  /** True when the logged-in user is the host who published this place. */
+  isOwner = false;
+  isAuthenticated = false;
+
+  ngOnInit() {
     this.route.paramMap.subscribe(paramMap => {
       if (!paramMap.has('placeId')) {
         this.navCtrl.navigateBack('/places/tabs/discover');
         return;
       }
       this.isLoading = true;
-      let fetchedUserId: string;
-      this.authService.userId
-        .pipe(
-          take(1),
-          switchMap(userId => {
-          if(!userId){
-            throw new Error ('Found no user!');
-          }
-          fetchedUserId = userId;
-          return this.placesService.getPlace(paramMap.get('placeId')|| '')
-
-            })
-          ).subscribe(
-              place => {
-                this.place = place;
-                this.isBookable = place.userId !== fetchedUserId
-
-        }, error => {
-          this.alertCtrl.create({
-            header: 'An error occurred!',
-            message: 'Could not load place.',
-            buttons:[{text: 'Okay', handler: ()=>{
-              this.router.navigate(['/places/tabs/discover'])
-            }
-          }
-        ]
-          }).then(alertEl => alertEl.present());
-
-        });
-    });
-  }
-    */
-
-  ngOnInit() {
-    console.log('ngOnInit called');
-
-    this.route.paramMap.subscribe(paramMap => {
-      if (!paramMap.has('placeId')) {
-        this.navCtrl.navigateBack('/places/tabs/discover');
-        return;
-      }
-
-      this.isLoading = true; // ✅ Start loading spinner
-      let fetchedUserId: string;
       const placeId = paramMap.get('placeId') || '';
+      let userId: string | null = null;
 
-      this.authService.userId
+      // Anyone can see a place; booking needs an account.
+      this.placeSub = this.authService.userId
         .pipe(
           take(1),
-          switchMap(userId => {
-            if (!userId) {
-              throw new Error('Found no user!');
-            }
-            fetchedUserId = userId;
+          switchMap(id => {
+            userId = id;
             return this.placesService.getPlace(placeId);
           })
         )
-        .subscribe(
-          place => {
+        .subscribe({
+          next: place => {
             this.place = place;
-            this.isBookable = new Date(place.availableTo) >= new Date();
-            this.isLoading = false; // ✅ Stop loading spinner
+            this.isAuthenticated = !!userId;
+            this.isOwner = !!userId && place.userId === userId;
+            // A host cannot book his own place, and a place whose period ended cannot be booked.
+            this.isBookable = !this.isOwner && new Date(place.availableTo) >= new Date();
+            this.isLoading = false;
           },
-          error => {
-            console.error('Error fetching place:', error); // ✅ Log error for debugging
-            this.isLoading = false; // ✅ Stop loading spinner on error
+          error: error => {
+            console.error('Error fetching place:', error);
+            this.isLoading = false;
             this.alertCtrl
               .create({
-                header: 'An error occurred!',
-                message: 'Could not load place. Please try again later.',
+                header: this.translate.instant('auth.notice'),
+                message: this.translate.instant('placeDetail.loadError'),
                 buttons: [
                   {
-                    text: 'Okay',
+                    text: this.translate.instant('auth.okay'),
                     handler: () => {
                       this.router.navigate(['/places/tabs/discover']);
                     }
@@ -131,84 +88,35 @@ export class PlaceDetailPage implements OnInit, OnDestroy {
               })
               .then(alertEl => alertEl.present());
           }
-        );
+        });
     });
   }
 
-
-  onBookPlace() {
-    // this.router.navigateByUrl('/places/tabs/discover');
-    // this.navCtrl.navigateBack('/places/tabs/discover');
-    // this.navCtrl.pop();
-    this.actionSheetCtrl
-      .create({
-        header: 'Choose an Action',
-        buttons: [
-          {
-            text: 'Select Date',
-            handler: () => {
-              this.openBookingModal('select');
-            }
-          },
-          {
-            text: 'Random Date',
-            handler: () => {
-              this.openBookingModal('random');
-            }
-          },
-          {
-            text: 'Cancel',
-            role: 'cancel'
-          }
-        ]
-      })
-      .then(actionSheetEl => {
-        actionSheetEl.present();
-      });
+  get pricePeriodKey(): string {
+    return this.place?.rentalType === 'long_term' ? 'offers.perMonth' : 'offers.perNight';
   }
 
-  openBookingModal(mode: 'select' | 'random') {
-    console.log(mode);
+  onBookPlace() {
+    if (!this.isAuthenticated) {
+      this.router.navigateByUrl('/auth');
+      return;
+    }
+    if (!this.isBookable) {
+      return;
+    }
     this.modalCtrl
       .create({
         component: CreateBookingComponent,
-        componentProps: { selectedPlace: this.place, selectedMode: mode }
+        componentProps: { selectedPlace: this.place, selectedMode: 'select' }
       })
-      .then(modalEl => {
-        modalEl.present();
-        return modalEl.onDidDismiss();
-      })
-      .then(resultData => {
-        if (resultData.role === 'confirm') {
-          this.loadingCtrl
-            .create({ message: 'Booking place...' })
-            .then(loadingEl => {
-              loadingEl.present();
-              const data = resultData.data;
-              console.log(resultData, this.place);
-              this.bookingService
-                .addBooking(
-                  this.place.id,
-                  this.place?.title,
-                  this.place?.imageUrl,
-                  data?.firstName,
-                  data?.lastName,
-                  data?.guestNumber,
-                  data?.startDate,
-                  data?.endDate
-                )
-                .subscribe(() => {
-                  loadingEl.dismiss();
-                });
-            });
-        }
-      });
+      .then(modalEl => modalEl.present());
   }
+
   onShowFullMap(){
     this.modalCtrl.create({component: MapModalComponent, componentProps:{
       center:{lat: this.place.location.lat, lng: this.place.location.lng},
       selectable: false,
-      closeButtonText: 'Close',
+      closeButtonText: this.translate.instant('common.close'),
       title: this.place.location.address
 
     }}).then(modalEl => {

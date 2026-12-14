@@ -6,6 +6,7 @@ import { IonItemSliding, LoadingController} from '@ionic/angular';
 import { PaysuiteService } from '../shared/payments/paysuite.service';
 import { OfflineDataService } from '../shared/offline/offline-data.service';
 import { AuthService } from '../auth/auth.service';
+import { TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-bookings',
@@ -25,7 +26,8 @@ export class BookingsPage implements OnInit, OnDestroy {
     private loadingCtrl: LoadingController,
     private paysuite: PaysuiteService,
     private offlineData: OfflineDataService,
-    private authService: AuthService
+    private authService: AuthService,
+    private translate: TranslateService
   ) {}
 
   ngOnInit() {
@@ -56,7 +58,7 @@ export class BookingsPage implements OnInit, OnDestroy {
 
   onCancelBooking(bookingId: string, slidingEl: IonItemSliding){
     slidingEl.close();
-    this.loadingCtrl.create({message: 'Cancelling'}).then(loadingEl => {
+    this.loadingCtrl.create({ message: this.translate.instant('bookings.cancelling') }).then(loadingEl => {
       loadingEl.present();
       this.bookingService.cancelBooking(bookingId).subscribe({
         next: () => loadingEl.dismiss(),

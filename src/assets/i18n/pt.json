@@ -298,6 +298,11 @@
     "cancel": "❌ Cancelar"
   },
   "placeDetail": {
+    "loadError": "Não foi possível carregar este local. Tente mais tarde.",
+    "available": "Disponível:",
+    "yourOffer": "Esta oferta é sua.",
+    "notAvailable": "Este local já não está disponível para reserva.",
+    "loginToBook": "Entrar para reservar",
     "loading": "A carregar...",
     "book": "Reservar"
   },
@@ -459,5 +464,87 @@
     "genericError": "Ocorreu um erro. Tente novamente.",
     "logoutTitle": "Alterações por enviar",
     "logoutMessage": "Há {{count}} alteração(ões) ainda não enviadas. Ficam guardadas neste dispositivo e serão enviadas quando voltar a entrar com esta conta."
+  },
+  "common": {
+    "done": "Concluído",
+    "cancel": "Cancelar",
+    "close": "Fechar"
+  },
+  "host": {
+    "becomeHost": "Tornar-me anfitrião",
+    "becomeHostTitle": "Publicar alojamentos e serviços",
+    "becomeHostMessage": "Para publicar os seus alojamentos ou serviços e definir os preços, a conta tem de ser de Anfitrião. Continua a poder fazer reservas. Quer mudar agora?",
+    "notNow": "Agora não"
+  },
+  "places": {
+    "tabDiscover": "Descobrir",
+    "tabMyOffers": "As minhas ofertas"
+  },
+  "offers": {
+    "empty": "Ainda não publicou nenhuma oferta.",
+    "createFirst": "Publicar a primeira oferta",
+    "newTitle": "Nova oferta",
+    "editTitle": "Editar oferta",
+    "sectionWhat": "O que oferece",
+    "sectionPrice": "Preço",
+    "sectionWhen": "Disponibilidade",
+    "sectionWhere": "Localização",
+    "sectionPhoto": "Fotografia",
+    "title": "Título",
+    "description": "Descrição",
+    "rentalType": "Tipo de aluguer",
+    "shortStay": "Estadia curta",
+    "longTerm": "Arrendamento longo",
+    "price": "Preço",
+    "perNight": "por noite",
+    "perMonth": "por mês",
+    "availableFrom": "Disponível de",
+    "availableTo": "Disponível até",
+    "publish": "Publicar oferta",
+    "publishing": "A publicar a oferta...",
+    "save": "Guardar",
+    "saving": "A guardar...",
+    "fixErrors": "Verifique os campos assinalados a vermelho.",
+    "errTitle": "Indique um título (até 80 caracteres).",
+    "errDescription": "Escreva uma descrição (até 500 caracteres).",
+    "errPrice": "Indique um preço maior que zero.",
+    "errLocation": "Escolha a localização.",
+    "errPhoto": "Adicione uma fotografia.",
+    "notYours": "Só pode editar as ofertas que publicou.",
+    "loadError": "Não foi possível carregar a oferta. Tente mais tarde."
+  },
+  "picker": {
+    "addPhoto": "Adicionar fotografia",
+    "changePhoto": "Mudar",
+    "photoAlt": "Fotografia do local",
+    "photoHeader": "Fotografia",
+    "takePhoto": "Tirar fotografia",
+    "fromGallery": "Escolher da galeria",
+    "selectLocation": "Escolher localização",
+    "changeLocation": "Mudar",
+    "locationHeader": "Onde fica?",
+    "useMyLocation": "Usar a minha localização",
+    "pickOnMap": "Escolher no mapa",
+    "locationDeniedTitle": "Sem permissão de localização",
+    "locationDeniedMessage": "Permita o acesso à localização nas definições do telemóvel (Definições → Aplicações → Stay+ → Permissões) ou escolha o local no mapa.",
+    "locationErrorTitle": "Localização indisponível",
+    "locationErrorMessage": "Não foi possível obter a sua localização. Ligue o GPS e tente de novo, ou escolha o local no mapa."
+  },
+  "discover": {
+    "welcome": "Olá, {{name}}",
+    "allPlaces": "Todos",
+    "bookablePlaces": "Disponíveis",
+    "checkIn": "Entrada",
+    "checkOut": "Saída",
+    "showingFrom": "Locais disponíveis de",
+    "pickDates": "Escolha as datas de entrada e saída para ver os locais disponíveis.",
+    "noneForDates": "Não há locais disponíveis nessas datas. Experimente outras datas.",
+    "noneYet": "Ainda não há locais publicados. Volte mais tarde!",
+    "more": "Ver mais"
+  },
+  "bookings": {
+    "empty": "Ainda não tem reservas.",
+    "guests": "Hóspedes",
+    "cancelling": "A cancelar..."
   }
 }

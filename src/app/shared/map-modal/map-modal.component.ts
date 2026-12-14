@@ -20,8 +20,9 @@ export class MapModalComponent  implements OnInit, AfterViewInit, OnDestroy{
   @ViewChild('map', {static: false}) mapElementRef: ElementRef | any;
   @Input() center = {lat:-14.45883, lng:40.67989};
   @Input() selectable = true;
-  @Input() closeButtonText = 'Cancel';
-  @Input() title = 'Pick Location';
+  /** Empty = the translated default (Cancel / Choose on the map). */
+  @Input() closeButtonText = '';
+  @Input() title = '';
   @Input() place: any;
   clickListener: any;
   googleMaps: any;

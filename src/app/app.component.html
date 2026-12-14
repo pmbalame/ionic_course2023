@@ -51,6 +51,21 @@
           </ion-item>
         </ion-menu-toggle>
 
+        <!-- Hosts publish places/services; guests can become hosts -->
+        <ion-menu-toggle *ngIf="isAuthenticated && (isHost$ | async)">
+          <ion-item lines="none" routerLink="/places/tabs/offers">
+            <ion-icon name="card-outline" slot="start"></ion-icon>
+            <ion-label>{{ 'places.tabMyOffers' | translate }}</ion-label>
+          </ion-item>
+        </ion-menu-toggle>
+
+        <ion-menu-toggle *ngIf="isAuthenticated && !(isHost$ | async)">
+          <ion-item lines="none" (click)="onBecomeHost()" button>
+            <ion-icon name="storefront-outline" slot="start"></ion-icon>
+            <ion-label>{{ 'host.becomeHost' | translate }}</ion-label>
+          </ion-item>
+        </ion-menu-toggle>
+
         <ion-menu-toggle *ngIf="isAuthenticated">
           <ion-item lines="none" routerLink="/bookings">
             <ion-icon name="checkbox-outline" slot="start"></ion-icon>

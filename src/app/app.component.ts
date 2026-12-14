@@ -8,6 +8,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { AdminService } from './shared/admin/admin.service';
 import { SyncService } from './shared/offline/sync.service';
 import { OfflineDataService } from './shared/offline/offline-data.service';
+import { HostService } from './shared/host/host.service';
 
 
 interface LangOption {
@@ -30,6 +31,7 @@ export class AppComponent implements OnInit, OnDestroy {
   currentLang = 'pt';
 
   isAdmin$!: Observable<boolean>;
+  isHost$!: Observable<boolean>;
 
   readonly languages: LangOption[] = [
   { code: 'pt',  label: 'Português',              flag: '🇵🇹' },
@@ -63,7 +65,8 @@ export class AppComponent implements OnInit, OnDestroy {
     private adminService: AdminService,
     private syncService: SyncService,
     private offlineData: OfflineDataService,
-    private alertCtrl: AlertController
+    private alertCtrl: AlertController,
+    private hostService: HostService
   ) {
     this.initializeApp();
     this.initializeLanguage();
@@ -175,6 +178,11 @@ initializeLanguage(): void {
     });
 
     this.isAdmin$ = this.adminService.isCurrentUserAdmin$;
+    this.isHost$ = this.hostService.isHost$;
+  }
+
+  onBecomeHost() {
+    this.hostService.askToBecomeHost();
   }
 
   async onLogout() {

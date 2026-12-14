@@ -1,0 +1,30 @@
+.offer-form {
+  max-width: 560px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+ion-input,
+ion-textarea {
+  --background: #ffffff;
+  --border-radius: 12px;
+}
+
+.currency {
+  font-weight: 600;
+  color: var(--ion-color-medium-shade, #666);
+}
+
+.field-error {
+  margin: -6px 4px 0;
+  font-size: 0.78rem;
+  color: var(--ion-color-danger, #c5000f);
+}
+
+.save-button {
+  margin-top: 16px;
+  --border-radius: 12px;
+  height: 48px;
+}

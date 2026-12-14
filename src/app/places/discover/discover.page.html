@@ -1,11 +1,10 @@
 <ion-header [translucent]="true">
-  <meta charset="utf-8" />
   <ion-toolbar>
     <ion-buttons slot="start">
       <ion-menu-button></ion-menu-button>
     </ion-buttons>
     <ion-title *ngIf="userProfile$ | async as profile; else guestTitle">
-      Welcome, {{ profile.fullName || profile.email }}
+      {{ 'discover.welcome' | translate: { name: profile.fullName || profile.email } }}
     </ion-title>
     <ng-template #guestTitle>
       <ion-title>
@@ -18,9 +17,9 @@
 <ion-content [fullscreen]="true" padding>
   <app-live-status-bar></app-live-status-bar>
 
-  <ion-segment (ionChange)="onFilterUpdate($event)" class="stayplus-segment">
-    <ion-segment-button value="all" checked>All Places</ion-segment-button>
-    <ion-segment-button value="bookable">Bookable Places</ion-segment-button>
+  <ion-segment (ionChange)="onFilterUpdate($event)" class="stayplus-segment" value="all">
+    <ion-segment-button value="all">{{ 'discover.allPlaces' | translate }}</ion-segment-button>
+    <ion-segment-button value="bookable">{{ 'discover.bookablePlaces' | translate }}</ion-segment-button>
   </ion-segment>
 
   <!-- Date pickers shown only when Bookable Places is selected -->
@@ -28,13 +27,18 @@
     <ion-row>
       <ion-col size="6">
         <ion-item class="stayplus-field">
-          <ion-label position="stacked">Check-in</ion-label>
+          <ion-label position="stacked">{{ 'discover.checkIn' | translate }}</ion-label>
           <ion-datetime-button datetime="checkin"></ion-datetime-button>
-          <ion-modal [keepContentsMounted]="true">
+          <ion-modal [keepContentsMounted]="true" class="date-picker-modal">
             <ng-template>
               <ion-datetime
                 id="checkin"
                 presentation="date"
+                [locale]="lang"
+                [firstDayOfWeek]="1"
+                [showDefaultButtons]="true"
+                [doneText]="'common.done' | translate"
+                [cancelText]="'common.cancel' | translate"
                 [min]="today"
                 (ionChange)="onCheckInChange($event)">
               </ion-datetime>
@@ -44,13 +48,18 @@
       </ion-col>
       <ion-col size="6">
         <ion-item class="stayplus-field">
-          <ion-label position="stacked">Check-out</ion-label>
+          <ion-label position="stacked">{{ 'discover.checkOut' | translate }}</ion-label>
           <ion-datetime-button datetime="checkout"></ion-datetime-button>
-          <ion-modal [keepContentsMounted]="true">
+          <ion-modal [keepContentsMounted]="true" class="date-picker-modal">
             <ng-template>
               <ion-datetime
                 id="checkout"
                 presentation="date"
+                [locale]="lang"
+                [firstDayOfWeek]="1"
+                [showDefaultButtons]="true"
+                [doneText]="'common.done' | translate"
+                [cancelText]="'common.cancel' | translate"
                 [min]="checkInDate || today"
                 (ionChange)="onCheckOutChange($event)">
               </ion-datetime>
@@ -62,9 +71,9 @@
     <ion-row *ngIf="checkInDate && checkOutDate">
       <ion-col class="ion-text-center">
         <p class="date-info">
-          Showing places available from
-          <strong>{{ checkInDate | date:'mediumDate' }}</strong> to
-          <strong>{{ checkOutDate | date:'mediumDate' }}</strong>
+          {{ 'discover.showingFrom' | translate }}
+          <strong>{{ checkInDate | date:'dd/MM/yyyy' }}</strong> –
+          <strong>{{ checkOutDate | date:'dd/MM/yyyy' }}</strong>
         </p>
       </ion-col>
     </ion-row>
@@ -84,13 +93,13 @@
         <div class="empty-state">
           <ion-icon name="calendar-outline" size="large"></ion-icon>
           <p *ngIf="filter === 'bookable' && (!checkInDate || !checkOutDate)">
-            Please select check-in and check-out dates to see available places.
+            {{ 'discover.pickDates' | translate }}
           </p>
           <p *ngIf="filter === 'bookable' && checkInDate && checkOutDate">
-            No places available for the selected dates. Try different dates!
+            {{ 'discover.noneForDates' | translate }}
           </p>
           <p *ngIf="filter === 'all'">
-            No places found. Please come back later!
+            {{ 'discover.noneYet' | translate }}
           </p>
         </div>
       </ion-col>
@@ -104,7 +113,7 @@
           <ion-img [src]="relevantPlaces[0].imageUrl"></ion-img>
           <ion-card-header>
             <ion-card-title>{{ relevantPlaces[0].title }}</ion-card-title>
-            <ion-card-subtitle>{{ relevantPlaces[0].price | currency }} <span class="per-night">/ night</span></ion-card-subtitle>
+            <ion-card-subtitle>{{ relevantPlaces[0].price | number: '1.0-2' }} MT <span class="per-night">{{ (relevantPlaces[0].rentalType === 'long_term' ? 'offers.perMonth' : 'offers.perNight') | translate }}</span></ion-card-subtitle>
           </ion-card-header>
           <ion-card-content>
             <p>{{ relevantPlaces[0].description }}</p>
@@ -114,7 +123,7 @@
               fill="clear"
               class="stayplus-link-btn"
               [routerLink]="['/', 'places', 'tabs', 'discover', relevantPlaces[0].id]">
-              More
+              {{ 'discover.more' | translate }}
             </ion-button>
           </div>
         </ion-card>
@@ -133,6 +142,7 @@
             </ion-thumbnail>
             <ion-label>
               <h2>{{ place.title }}</h2>
+              <p class="list-price">{{ place.price | number: '1.0-2' }} MT {{ (place.rentalType === 'long_term' ? 'offers.perMonth' : 'offers.perNight') | translate }}</p>
               <p>{{ place.description }}</p>
             </ion-label>
           </ion-item>

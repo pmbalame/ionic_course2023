@@ -150,7 +150,7 @@ export class PlacesService {
     );
   }
 
-  updatePlace(placeId: string, title: string, description: string) {
+  updatePlace(placeId: string, title: string, description: string, price?: number) {
     let updatedPlaces: Place[];
     let fetchedToken: string;
     return this.authService.token.pipe(
@@ -169,6 +169,9 @@ export class PlacesService {
       }),
       switchMap(places => {
         const updatedPlaceIndex = places.findIndex(pl => pl.id === placeId);
+        if (updatedPlaceIndex < 0) {
+          throw new Error('Place not found');
+        }
         updatedPlaces = [...places];
         const oldPlace = updatedPlaces[updatedPlaceIndex];
         updatedPlaces[updatedPlaceIndex] = new Place(
@@ -176,7 +179,7 @@ export class PlacesService {
           title,
           description,
           oldPlace.imageUrl,
-          oldPlace.price,
+          price !== undefined && price > 0 ? price : oldPlace.price,
           oldPlace.availableFrom,
           oldPlace.availableTo,
           oldPlace.userId,

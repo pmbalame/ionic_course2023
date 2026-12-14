@@ -3,41 +3,46 @@
     <ion-buttons slot="start">
       <ion-back-button defaultHref="/places/tabs/discover"></ion-back-button>
     </ion-buttons>
-    <ion-title>{{ isLoading ? 'Loading...' : place.title }}</ion-title>
+    <ion-title>{{ isLoading ? ('placeDetail.loading' | translate) : place?.title }}</ion-title>
   </ion-toolbar>
 </ion-header>
 
 <ion-content>
-  <div class="ion-text-center" *ngIf="isLoading">
+  <div class="ion-text-center ion-padding" *ngIf="isLoading">
     <ion-spinner color="primary"></ion-spinner>
   </div>
-  <ion-grid class="ion-no-padding" *ngIf="!isLoading">
-    <ion-row>
-      <ion-col size-sm="6" offset-sm="3" class="ion-no-padding">
-        <ion-img [src]="place.imageUrl"></ion-img>
-      </ion-col>
-    </ion-row>
-    <ion-row>
-      <ion-col size-sm="6" offset-sm="3" class="ion-text-center" padding>
-        <p>{{ place?.description }}</p>
-      </ion-col>
-    </ion-row>
-    <ion-row>
-      <ion-col size-sm="6" offset-sm="3" padding class="ion-text-center">
-        <p>{{ place?.location.address }}</p>
-      </ion-col>
-    </ion-row>
-    <ion-row>
-      <ion-col size-sm="6" offset-sm="3" class="ion-no-padding">
-        <ion-img  role="button" (click)="onShowFullMap()" class="location-image" [src]="place.location.staticMapImageUrl"></ion-img>
-      </ion-col>
-    </ion-row>
-    <ion-row *ngIf="isBookable">
-      <ion-col size-sm="6" offset-sm="3" class="ion-text-center">
-        <ion-button color="primary" margin (click)="onBookPlace()"
-          >Book</ion-button
-        >
-      </ion-col>
-    </ion-row>
-  </ion-grid>
+
+  <div class="detail" *ngIf="!isLoading && place">
+    <img class="cover" [src]="place.imageUrl" [alt]="place.title" />
+
+    <div class="body">
+      <h1>{{ place.title }}</h1>
+      <p class="price">
+        <strong>{{ place.price | number: '1.0-2' }} MT</strong>
+        <span>{{ pricePeriodKey | translate }}</span>
+        <ion-badge color="light">{{ (place.rentalType === 'long_term' ? 'offers.longTerm' : 'offers.shortStay') | translate }}</ion-badge>
+      </p>
+      <p class="period">
+        <ion-icon name="calendar-outline" color="primary"></ion-icon>
+        {{ 'placeDetail.available' | translate }}
+        {{ place.availableFrom | date: 'dd/MM/yyyy' }} – {{ place.availableTo | date: 'dd/MM/yyyy' }}
+      </p>
+      <p class="description">{{ place.description }}</p>
+
+      <p class="address" *ngIf="place.location?.address">
+        <ion-icon name="location-outline" color="primary"></ion-icon>
+        {{ place.location.address }}
+      </p>
+      <img *ngIf="place.location?.staticMapImageUrl" role="button" (click)="onShowFullMap()"
+        class="location-image" [src]="place.location.staticMapImageUrl" [alt]="place.location.address" />
+
+      <ion-note class="owner-note" *ngIf="isOwner">{{ 'placeDetail.yourOffer' | translate }}</ion-note>
+      <ion-note class="owner-note" *ngIf="!isOwner && !isBookable">{{ 'placeDetail.notAvailable' | translate }}</ion-note>
+
+      <ion-button *ngIf="isBookable" expand="block" class="book-button" (click)="onBookPlace()">
+        <ion-icon name="calendar-number-outline" slot="start"></ion-icon>
+        {{ (isAuthenticated ? 'placeDetail.book' : 'placeDetail.loginToBook') | translate }}
+      </ion-button>
+    </div>
+  </div>
 </ion-content>

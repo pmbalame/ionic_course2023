@@ -1,21 +1,40 @@
 .picker {
-  width: 30rem;
-  max-width: 80%;
-  height: 20rem;
-  max-height: 30vh;
-  border: 1px solid var(--ion-color-primary);
-  margin:auto;
+  position: relative;
+  width: 100%;
+  height: 220px;
+  border: 1.5px dashed #d0c4b6;
+  border-radius: 14px;
+  background: #ffffff;
+  overflow: hidden;
   display: flex;
+  flex-direction: column;
   justify-content: center;
   align-items: center;
+  gap: 10px;
+
+  &.has-image {
+    border-style: solid;
+  }
 }
-.image{
+
+.placeholder-icon {
+  font-size: 2.6rem;
+  color: #c9bdb0;
+}
+
+.image {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  cursor: pointer;
+}
+
+.change {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
 }
 
 input[type='file'] {
   display: none;
-  
 }

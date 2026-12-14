@@ -285,6 +285,11 @@
     "cancel": "❌ Ghairi"
   },
   "placeDetail": {
+    "loadError": "Could not load this place. Please try again later.",
+    "available": "Available:",
+    "yourOffer": "This is your offer.",
+    "notAvailable": "This place can no longer be booked.",
+    "loginToBook": "Log in to book",
     "loading": "Inapakia...",
     "book": "Weka Nafasi"
   },
@@ -348,5 +353,87 @@
     "genericError": "Hitilafu imetokea. Jaribu tena.",
     "logoutTitle": "Mabadiliko ambayo hayajatumwa",
     "logoutMessage": "Mabadiliko {{count}} bado hayajatumwa. Yatabaki kwenye kifaa hiki na yatatumwa ukiingia tena kwa akaunti hii."
+  },
+  "common": {
+    "done": "Done",
+    "cancel": "Cancel",
+    "close": "Close"
+  },
+  "host": {
+    "becomeHost": "Become a host",
+    "becomeHostTitle": "Publish places and services",
+    "becomeHostMessage": "To publish your places or services and set their prices, your account must be a Host account. You can still make bookings. Switch now?",
+    "notNow": "Not now"
+  },
+  "places": {
+    "tabDiscover": "Discover",
+    "tabMyOffers": "My offers"
+  },
+  "offers": {
+    "empty": "You have not published any offer yet.",
+    "createFirst": "Publish your first offer",
+    "newTitle": "New offer",
+    "editTitle": "Edit offer",
+    "sectionWhat": "What you offer",
+    "sectionPrice": "Price",
+    "sectionWhen": "Availability",
+    "sectionWhere": "Location",
+    "sectionPhoto": "Photo",
+    "title": "Title",
+    "description": "Description",
+    "rentalType": "Rental type",
+    "shortStay": "Short stay",
+    "longTerm": "Long-term rental",
+    "price": "Price",
+    "perNight": "per night",
+    "perMonth": "per month",
+    "availableFrom": "Available from",
+    "availableTo": "Available until",
+    "publish": "Publish offer",
+    "publishing": "Publishing the offer...",
+    "save": "Save",
+    "saving": "Saving...",
+    "fixErrors": "Please check the fields marked in red.",
+    "errTitle": "Enter a title (up to 80 characters).",
+    "errDescription": "Write a description (up to 500 characters).",
+    "errPrice": "Enter a price greater than zero.",
+    "errLocation": "Choose the location.",
+    "errPhoto": "Add a photo.",
+    "notYours": "You can only edit the offers you published.",
+    "loadError": "Could not load the offer. Please try again later."
+  },
+  "picker": {
+    "addPhoto": "Add photo",
+    "changePhoto": "Change",
+    "photoAlt": "Photo of the place",
+    "photoHeader": "Photo",
+    "takePhoto": "Take a photo",
+    "fromGallery": "Choose from gallery",
+    "selectLocation": "Choose location",
+    "changeLocation": "Change",
+    "locationHeader": "Where is it?",
+    "useMyLocation": "Use my location",
+    "pickOnMap": "Choose on the map",
+    "locationDeniedTitle": "No location permission",
+    "locationDeniedMessage": "Allow location access in the phone settings (Settings → Apps → Stay+ → Permissions) or choose the place on the map.",
+    "locationErrorTitle": "Location unavailable",
+    "locationErrorMessage": "Could not get your location. Turn on GPS and try again, or choose the place on the map."
+  },
+  "discover": {
+    "welcome": "Hello, {{name}}",
+    "allPlaces": "All",
+    "bookablePlaces": "Available",
+    "checkIn": "Check-in",
+    "checkOut": "Check-out",
+    "showingFrom": "Places available from",
+    "pickDates": "Choose check-in and check-out dates to see the available places.",
+    "noneForDates": "No places available on those dates. Try other dates.",
+    "noneYet": "No places published yet. Please come back later!",
+    "more": "See more"
+  },
+  "bookings": {
+    "empty": "You have no bookings yet.",
+    "guests": "Guests",
+    "cancelling": "Cancelling..."
   }
 }

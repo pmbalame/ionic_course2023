@@ -3,6 +3,7 @@ import { RouterModule, Routes } from '@angular/router';
 
 import { PlacesPage } from './places.page';
 import { AuthGuard } from '../auth/auth.guard';
+import { hostGuard } from '../shared/host/host.guard';
 
 const routes: Routes = [
   {
@@ -23,7 +24,9 @@ const routes: Routes = [
         ]
       },
       {
+        // Publishing places/services is for hosts only (see HostService).
         path: 'offers',
+        canActivate: [hostGuard],
         children: [
           {
             path: '',

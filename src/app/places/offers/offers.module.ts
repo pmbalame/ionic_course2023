@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
 import { IonicModule } from '@ionic/angular';
+import { TranslateModule } from '@ngx-translate/core';
 
 import { OffersPageRoutingModule } from './offers-routing.module';
 
@@ -15,6 +16,7 @@ import { OfferItemComponent } from './offer-item/offer-item.component';
     FormsModule,
     IonicModule,
     OffersPageRoutingModule,
+    TranslateModule
   ],
   declarations: [OffersPage, OfferItemComponent]
 })

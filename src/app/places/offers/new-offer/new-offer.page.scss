@@ -1,33 +1,79 @@
-ion-datetime {
+.offer-form {
+  max-width: 560px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-bottom: 24px;
+}
+
+.section-title {
+  margin: 14px 0 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ion-color-medium-shade, #666);
+}
+
+ion-input,
+ion-textarea,
+ion-select {
   --background: #ffffff;
-  --background-rgb: 255, 255, 255;
-  border-radius: 16px;
-  box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+  --border-radius: 12px;
+}
 
-  &::part(month-year-button) {
-    font-family: 'Playfair Display', serif;
-    color: #2E6B5E;
+.currency {
+  font-weight: 600;
+  color: var(--ion-color-medium-shade, #666);
+}
+
+.field-error {
+  margin: -6px 4px 0;
+  font-size: 0.78rem;
+  color: var(--ion-color-danger, #c5000f);
+}
+
+.date-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.date-field {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 10px 14px;
+  border: 1px solid #d9d0c6;
+  border-radius: 12px;
+  background: #ffffff;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  .date-label {
+    font-size: 0.75rem;
+    color: var(--ion-color-medium-shade, #666);
+  }
+
+  .date-value {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 1rem;
     font-weight: 600;
-  }
 
-  &::part(calendar-day today) {
-    color: #E87D3A;
-    font-weight: 700;
-  }
-
-  &::part(calendar-day active),
-  &::part(calendar-day today active) {
-    background: #E87D3A;
-    color: white;
-    border-radius: 50%;
+    ion-icon {
+      color: var(--ion-color-primary);
+    }
   }
 }
 
-ion-datetime-button::part(native) {
-  background: #f5f0ea;
-  border: 1px solid #e0d8cf;
-  border-radius: 10px;
-  color: #1a1a2e;
-  font-weight: 500;
-  padding: 8px 14px;
+.publish-button {
+  margin-top: 18px;
+  --border-radius: 12px;
+  height: 48px;
 }

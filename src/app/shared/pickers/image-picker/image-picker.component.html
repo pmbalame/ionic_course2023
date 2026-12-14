@@ -1,22 +1,17 @@
-<div class="picker">
-     <ion-img
-    role="button"
-    class="image"
-    (click)="onPickImage()"
-    [src]="selectedImage"
-    *ngIf="selectedImage  && showPreview"
-    ></ion-img>
-    <ion-button
-    color="primary"
-    (click)="onPickImage()"
-    *ngIf="!selectedImage || !showPreview" >
-      <ion-icon name="camera" slot="start"></ion-icon>
-      <ion-label>Take Picture</ion-label>
+<div class="picker" [class.has-image]="selectedImage && showPreview">
+  <ng-container *ngIf="selectedImage && showPreview; else empty">
+    <img class="image" [src]="selectedImage" [alt]="'picker.photoAlt' | translate" (click)="onPickImage()" />
+    <ion-button class="change" size="small" color="light" (click)="onPickImage()">
+      <ion-icon name="camera-outline" slot="start"></ion-icon>
+      {{ 'picker.changePhoto' | translate }}
     </ion-button>
+  </ng-container>
+  <ng-template #empty>
+    <ion-icon class="placeholder-icon" name="image-outline"></ion-icon>
+    <ion-button color="primary" (click)="onPickImage()">
+      <ion-icon name="camera-outline" slot="start"></ion-icon>
+      {{ 'picker.addPhoto' | translate }}
+    </ion-button>
+  </ng-template>
 </div>
-<input
-type="file"
-accept="image/jpeg"
-*ngIf="usePicker"
-#filePicker
-(change)="onFileChosen($event)"/>
+<input type="file" accept="image/*" *ngIf="!native" #filePicker (change)="onFileChosen($event)" />

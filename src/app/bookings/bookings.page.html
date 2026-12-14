@@ -3,7 +3,7 @@
     <ion-buttons slot="start">
       <ion-menu-button></ion-menu-button>
     </ion-buttons>
-    <ion-title>Your Bookings</ion-title>
+    <ion-title>{{ 'menu.yourBookings' | translate }}</ion-title>
   </ion-toolbar>
 </ion-header>
 
@@ -17,7 +17,7 @@
       <ion-col size-md="6" offset-md="3" class="ion-text-center"
         *ngIf="!isLoading && (!loadedBookings || loadedBookings.length <= 0)">
         <ion-icon name="calendar-outline" style="font-size:4rem;color:#ddd"></ion-icon>
-        <p>No bookings found!</p>
+        <p>{{ 'bookings.empty' | translate }}</p>
       </ion-col>
 
       <ion-col size-md="6" offset-md="3"
@@ -40,36 +40,36 @@
                 </p>
                 <p>
                   <ion-icon name="people-outline"></ion-icon>
-                  Guests: {{ booking.guestNumber }}
+                  {{ 'bookings.guests' | translate }}: {{ booking.guestNumber }}
                   <ng-container *ngIf="booking.guestsMen + booking.guestsWomen + booking.guestsChildren > 0">
-                    ({{ booking.guestsMen }} men, {{ booking.guestsWomen }} women, {{ booking.guestsChildren }} children)
+                    ({{ 'createBooking.guestsMen' | translate }} {{ booking.guestsMen }}, {{ 'createBooking.guestsWomen' | translate }} {{ booking.guestsWomen }}, {{ 'createBooking.guestsChildren' | translate }} {{ booking.guestsChildren }})
                   </ng-container>
                 </p>
                 <p>
                   <ion-icon name="calendar-outline"></ion-icon>
-                  From: {{ booking.bookedFrom | date:'dd MMM yyyy' }}
+                  {{ 'createBooking.from' | translate }}: {{ booking.bookedFrom | date:'dd/MM/yyyy' }}
                 </p>
                 <p>
                   <ion-icon name="calendar-outline"></ion-icon>
-                  To: {{ booking.bookedTo | date:'dd MMM yyyy' }}
+                  {{ 'createBooking.to' | translate }}: {{ booking.bookedTo | date:'dd/MM/yyyy' }}
                 </p>
                 <p *ngIf="$any(booking).paymentStatus === 'pending'">
                   <ion-icon name="time-outline"></ion-icon>
-                  Payment pending
+                  {{ 'checkout.pending' | translate }}
                 </p>
                 <p *ngIf="$any(booking).paymentStatus === 'failed'">
                   <ion-icon name="alert-circle-outline"></ion-icon>
-                  Payment failed
+                  {{ 'checkout.failed' | translate }}
                 </p>
               </ion-label>
 
               <!-- Paid: a badge. Not paid: a button that opens the secure PaySuite page. -->
               <ion-badge slot="end" color="success" *ngIf="$any(booking).paymentStatus === 'paid'">
-                Paid
+                {{ 'checkout.paid' | translate }}
               </ion-badge>
               <ion-button slot="end" size="small" *ngIf="$any(booking).paymentStatus !== 'paid'"
                 (click)="pay(booking.id)">
-                Pay now
+                {{ 'checkout.payNow' | translate }}
               </ion-button>
             </ion-item>
 

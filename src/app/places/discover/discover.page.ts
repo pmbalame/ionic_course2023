@@ -7,6 +7,7 @@ import { take } from 'rxjs/operators';
 import { PlacesService } from '../places.service';
 import { Place } from '../place.model';
 import { AuthService, UserProfile } from '../../auth/auth.service';
+import { TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-discover',
@@ -37,16 +38,18 @@ export class DiscoverPage implements OnInit, OnDestroy {
   constructor(
     private placesService: PlacesService,
     private menuCtrl: MenuController,
-    private authService: AuthService
+    private authService: AuthService,
+    private translate: TranslateService
   ) {}
+
+  /** Calendar language = app language. */
+  get lang(): string {
+    return this.translate.currentLang || 'pt';
+  }
 
   ngOnInit() {
     this.userProfile$ = this.authService.userProfile;
 
-    // TEMPORARY DEBUG LOG â€” remove once you confirm the profile is loading
-    this.userProfile$.subscribe(profile => {
-      console.log('[DiscoverPage] userProfile$ emitted:', profile);
-    });
 
     this.placesSub = this.placesService.places.subscribe(places => {
       this.loadedPlaces = places;
