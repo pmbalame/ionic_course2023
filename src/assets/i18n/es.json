@@ -326,5 +326,27 @@
     "tipsFor": "Consejos de Reubicación para",
     "emptyTitle": "¿A dónde te mudas?",
     "emptyText": "Selecciona tu destino arriba para obtener tu lista de verificación personalizada."
+  },
+  "offline": {
+    "banner": "Sin conexión. Mostrando datos guardados en el dispositivo.",
+    "pending": "Cambios por sincronizar: {{count}}",
+    "syncing": "Sincronizando cambios…",
+    "synced": "Cambios sincronizados: {{count}}",
+    "failed": "El servidor rechazó {{count}} cambio(s) hechos sin conexión.",
+    "retry": "Reintentar",
+    "discard": "Descartar",
+    "discardTitle": "¿Descartar cambios?",
+    "discardMessage": "Los cambios rechazados por el servidor se borrarán de este dispositivo.",
+    "cancel": "Cancelar",
+    "syncNow": "Sincronizar",
+    "savedOffline": "Guardado en el dispositivo. Se enviará cuando haya conexión.",
+    "notSyncedYet": "Sin sincronizar",
+    "payNeedsConnection": "El pago necesita conexión a internet.",
+    "payNeedsSync": "La reserva aún no llegó al servidor. Espere la sincronización e inténtelo de nuevo.",
+    "loginNeedsConnection": "Necesita conexión a internet para entrar o registrarse.",
+    "offerNeedsConnection": "Publicar una oferta necesita conexión a internet (envío de la foto).",
+    "genericError": "Se produjo un error. Inténtelo de nuevo.",
+    "logoutTitle": "Cambios sin enviar",
+    "logoutMessage": "Hay {{count}} cambio(s) sin enviar. Se guardan en este dispositivo y se enviarán cuando vuelva a entrar con esta cuenta."
   }
 }

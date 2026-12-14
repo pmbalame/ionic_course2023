@@ -326,5 +326,27 @@
     "tipsFor": "Wskazówki dotyczące relokacji do",
     "emptyTitle": "Dokąd się przeprowadzasz?",
     "emptyText": "Wybierz miejsce docelowe powyżej, aby otrzymać spersonalizowaną listę kontrolną."
+  },
+  "offline": {
+    "banner": "Brak połączenia. Wyświetlane są dane zapisane na urządzeniu.",
+    "pending": "Zmiany do synchronizacji: {{count}}",
+    "syncing": "Synchronizowanie zmian…",
+    "synced": "Zsynchronizowano zmiany: {{count}}",
+    "failed": "Serwer odrzucił zmiany wprowadzone offline: {{count}}.",
+    "retry": "Spróbuj ponownie",
+    "discard": "Odrzuć",
+    "discardTitle": "Odrzucić zmiany?",
+    "discardMessage": "Zmiany odrzucone przez serwer zostaną usunięte z tego urządzenia.",
+    "cancel": "Anuluj",
+    "syncNow": "Synchronizuj",
+    "savedOffline": "Zapisano na urządzeniu. Zostanie wysłane po przywróceniu połączenia.",
+    "notSyncedYet": "Niezsynchronizowane",
+    "payNeedsConnection": "Płatność wymaga połączenia z internetem.",
+    "payNeedsSync": "Rezerwacja nie dotarła jeszcze na serwer. Poczekaj na synchronizację i spróbuj ponownie.",
+    "loginNeedsConnection": "Aby się zalogować lub zarejestrować, potrzebne jest połączenie z internetem.",
+    "offerNeedsConnection": "Opublikowanie oferty wymaga połączenia z internetem (wysłanie zdjęcia).",
+    "genericError": "Wystąpił błąd. Spróbuj ponownie.",
+    "logoutTitle": "Niewysłane zmiany",
+    "logoutMessage": "Niewysłane zmiany: {{count}}. Pozostaną na tym urządzeniu i zostaną wysłane przy następnym logowaniu na to konto."
   }
 }

@@ -5,6 +5,8 @@ import { TranslateService } from '@ngx-translate/core';
 import { Observable } from 'rxjs';
 import { filter, map, switchMap, take } from 'rxjs/operators';
 import { AuthService } from '../../auth/auth.service';
+import { NetworkStatusService } from '../offline/network-status.service';
+import { SyncService } from '../offline/sync.service';
 
 /**
  * Address of your Cloud Functions. After "firebase deploy" the terminal prints the
@@ -33,7 +35,9 @@ export class PaysuiteService {
     private sheetCtrl: ActionSheetController,
     private alertCtrl: AlertController,
     private loadingCtrl: LoadingController,
-    private translate: TranslateService
+    private translate: TranslateService,
+    private network: NetworkStatusService,
+    private sync: SyncService
   ) {}
 
   /**
@@ -42,6 +46,11 @@ export class PaysuiteService {
    * customer to the secure PaySuite page. Shows a message if something goes wrong.
    */
   async startPayment(bookingId: string): Promise<void> {
+    // Paying needs the server, and the booking must already be there
+    // (a booking made offline is sent first).
+    if (!(await this.readyToPay())) {
+      return;
+    }
     const method = await this.askMethod();
     if (method === undefined) {
       return; // the customer cancelled
@@ -80,6 +89,30 @@ export class PaysuiteService {
       ),
       map(res => ({ checkoutUrl: res.checkoutUrl, reference: res.reference, amount: res.amount }))
     );
+  }
+
+  /** False (after telling the customer why) when the payment cannot start now. */
+  private async readyToPay(): Promise<boolean> {
+    if (!this.network.deviceSaysOnline) {
+      this.showMessage('offline.payNeedsConnection');
+      return false;
+    }
+    const allSent = await this.sync.flushAndCheck();
+    if (!allSent) {
+      this.showMessage(this.network.isOnline ? 'offline.payNeedsSync' : 'offline.payNeedsConnection');
+      return false;
+    }
+    return true;
+  }
+
+  private showMessage(key: string) {
+    this.alertCtrl
+      .create({
+        header: this.translate.instant('checkout.errorTitle'),
+        message: this.translate.instant(key),
+        buttons: [this.translate.instant('auth.okay')]
+      })
+      .then(a => a.present());
   }
 
   /** Sends the customer to the secure PaySuite page. */

@@ -326,5 +326,27 @@
     "tipsFor": "Consigli per il Trasferimento a",
     "emptyTitle": "Dove ti stai trasferendo?",
     "emptyText": "Seleziona la tua destinazione qui sopra per ottenere la tua lista di controllo personalizzata per il trasferimento."
+  },
+  "offline": {
+    "banner": "Nessuna connessione. Dati salvati sul dispositivo.",
+    "pending": "Modifiche da sincronizzare: {{count}}",
+    "syncing": "Sincronizzazione in corso…",
+    "synced": "Modifiche sincronizzate: {{count}}",
+    "failed": "Il server ha rifiutato {{count}} modifica/e fatte offline.",
+    "retry": "Riprova",
+    "discard": "Scarta",
+    "discardTitle": "Scartare le modifiche?",
+    "discardMessage": "Le modifiche rifiutate dal server saranno eliminate da questo dispositivo.",
+    "cancel": "Annulla",
+    "syncNow": "Sincronizza",
+    "savedOffline": "Salvato sul dispositivo. Verrà inviato quando torna la connessione.",
+    "notSyncedYet": "Non sincronizzato",
+    "payNeedsConnection": "Il pagamento richiede una connessione internet.",
+    "payNeedsSync": "La prenotazione non è ancora arrivata al server. Attendi la sincronizzazione e riprova.",
+    "loginNeedsConnection": "Serve una connessione internet per accedere o registrarsi.",
+    "offerNeedsConnection": "Pubblicare un'offerta richiede una connessione internet (invio della foto).",
+    "genericError": "Si è verificato un errore. Riprova.",
+    "logoutTitle": "Modifiche non inviate",
+    "logoutMessage": "{{count}} modifica/e non ancora inviate. Restano su questo dispositivo e saranno inviate al prossimo accesso con questo account."
   }
 }

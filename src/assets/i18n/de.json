@@ -326,5 +326,27 @@
     "tipsFor": "Umzugstipps für",
     "emptyTitle": "Wohin ziehen Sie um?",
     "emptyText": "Wählen Sie oben Ihr Ziel aus, um Ihre persönliche Checkliste zu erhalten."
+  },
+  "offline": {
+    "banner": "Keine Verbindung. Auf dem Gerät gespeicherte Daten werden angezeigt.",
+    "pending": "Zu synchronisierende Änderungen: {{count}}",
+    "syncing": "Änderungen werden synchronisiert…",
+    "synced": "Änderungen synchronisiert: {{count}}",
+    "failed": "Der Server hat {{count}} offline gemachte Änderung(en) abgelehnt.",
+    "retry": "Erneut versuchen",
+    "discard": "Verwerfen",
+    "discardTitle": "Änderungen verwerfen?",
+    "discardMessage": "Die vom Server abgelehnten Änderungen werden von diesem Gerät gelöscht.",
+    "cancel": "Abbrechen",
+    "syncNow": "Synchronisieren",
+    "savedOffline": "Auf dem Gerät gespeichert. Wird gesendet, sobald eine Verbindung besteht.",
+    "notSyncedYet": "Noch nicht synchronisiert",
+    "payNeedsConnection": "Für die Zahlung ist eine Internetverbindung nötig.",
+    "payNeedsSync": "Die Buchung ist noch nicht auf dem Server. Warten Sie die Synchronisierung ab und versuchen Sie es erneut.",
+    "loginNeedsConnection": "Zum Anmelden oder Registrieren ist eine Internetverbindung nötig.",
+    "offerNeedsConnection": "Zum Veröffentlichen eines Angebots ist eine Internetverbindung nötig (Foto-Upload).",
+    "genericError": "Ein Fehler ist aufgetreten. Bitte erneut versuchen.",
+    "logoutTitle": "Nicht gesendete Änderungen",
+    "logoutMessage": "{{count}} Änderung(en) wurden noch nicht gesendet. Sie bleiben auf diesem Gerät und werden bei der nächsten Anmeldung mit diesem Konto gesendet."
   }
 }

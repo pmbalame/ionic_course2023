@@ -326,5 +326,27 @@
     "tipsFor": "搬迁建议：",
     "emptyTitle": "您准备搬到哪里？",
     "emptyText": "请选择您的目的地，以获取专属搬迁清单。"
+  },
+  "offline": {
+    "banner": "无网络连接，正在显示设备上保存的数据。",
+    "pending": "待同步的更改：{{count}}",
+    "syncing": "正在同步更改…",
+    "synced": "已同步的更改：{{count}}",
+    "failed": "服务器拒绝了 {{count}} 项离线更改。",
+    "retry": "重试",
+    "discard": "放弃",
+    "discardTitle": "放弃更改？",
+    "discardMessage": "服务器拒绝的更改将从此设备中删除。",
+    "cancel": "取消",
+    "syncNow": "同步",
+    "savedOffline": "已保存在设备上，联网后将自动发送。",
+    "notSyncedYet": "尚未同步",
+    "payNeedsConnection": "付款需要网络连接。",
+    "payNeedsSync": "预订尚未到达服务器。请等待同步后重试。",
+    "loginNeedsConnection": "登录或注册需要网络连接。",
+    "offerNeedsConnection": "发布房源需要网络连接（上传照片）。",
+    "genericError": "出现错误，请重试。",
+    "logoutTitle": "未发送的更改",
+    "logoutMessage": "有 {{count}} 项更改尚未发送。它们会保留在此设备上，并在您下次用此账户登录时发送。"
   }
 }

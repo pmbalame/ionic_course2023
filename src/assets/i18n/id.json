@@ -326,5 +326,27 @@
     "tipsFor": "Tips Relokasi untuk",
     "emptyTitle": "Ke mana Anda akan pindah?",
     "emptyText": "Pilih tujuan Anda di atas untuk melihat daftar periksa relokasi yang dipersonalisasi."
+  },
+  "offline": {
+    "banner": "Tidak ada koneksi. Menampilkan data yang tersimpan di perangkat.",
+    "pending": "Perubahan menunggu sinkronisasi: {{count}}",
+    "syncing": "Menyinkronkan perubahan…",
+    "synced": "Perubahan tersinkron: {{count}}",
+    "failed": "Server menolak {{count}} perubahan yang dibuat secara offline.",
+    "retry": "Coba lagi",
+    "discard": "Buang",
+    "discardTitle": "Buang perubahan?",
+    "discardMessage": "Perubahan yang ditolak server akan dihapus dari perangkat ini.",
+    "cancel": "Batal",
+    "syncNow": "Sinkronkan",
+    "savedOffline": "Disimpan di perangkat. Akan dikirim saat ada koneksi.",
+    "notSyncedYet": "Belum tersinkron",
+    "payNeedsConnection": "Pembayaran memerlukan koneksi internet.",
+    "payNeedsSync": "Pemesanan belum sampai ke server. Tunggu sinkronisasi lalu coba lagi.",
+    "loginNeedsConnection": "Anda memerlukan koneksi internet untuk masuk atau mendaftar.",
+    "offerNeedsConnection": "Menerbitkan penawaran memerlukan koneksi internet (unggah foto).",
+    "genericError": "Terjadi kesalahan. Silakan coba lagi.",
+    "logoutTitle": "Perubahan belum terkirim",
+    "logoutMessage": "Ada {{count}} perubahan yang belum terkirim. Perubahan tetap di perangkat ini dan akan dikirim saat Anda masuk lagi dengan akun ini."
   }
 }

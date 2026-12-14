@@ -1,12 +1,14 @@
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouteReuseStrategy } from '@angular/router';
-import { HttpClientModule, HttpClient } from '@angular/common/http';
+import { HttpClientModule, HttpClient, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { IonicModule, IonicRouteStrategy } from '@ionic/angular';
 import { TranslateModule, TranslateLoader } from '@ngx-translate/core';
 import { TranslateHttpLoader } from '@ngx-translate/http-loader';
 import { AppComponent } from './app.component';
 import { AppRoutingModule } from './app-routing.module';
+import { OfflineInterceptor } from './shared/offline/offline.interceptor';
+import { OfflineIndicatorComponent } from './shared/offline/offline-indicator/offline-indicator.component';
 
 
 export function HttpLoaderFactory(http: HttpClient) {
@@ -14,7 +16,7 @@ export function HttpLoaderFactory(http: HttpClient) {
 }
 
 @NgModule({
-  declarations: [AppComponent],
+  declarations: [AppComponent, OfflineIndicatorComponent],
   imports: [
     BrowserModule,
     HttpClientModule,
@@ -31,7 +33,12 @@ export function HttpLoaderFactory(http: HttpClient) {
       defaultLanguage: 'pt'
     })
   ],
-  providers: [{ provide: RouteReuseStrategy, useClass: IonicRouteStrategy }],
+  providers: [
+    { provide: RouteReuseStrategy, useClass: IonicRouteStrategy },
+    // Offline mode: Realtime Database answers are saved on the device and
+    // changes made without network are queued (see shared/offline).
+    { provide: HTTP_INTERCEPTORS, useClass: OfflineInterceptor, multi: true }
+  ],
   bootstrap: [AppComponent],
 })
 export class AppModule {}

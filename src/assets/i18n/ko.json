@@ -326,5 +326,27 @@
     "tipsFor": "이주 팁:",
     "emptyTitle": "어디로 이주하시나요?",
     "emptyText": "맞춤형 체크리스트를 보려면 위에서 목적지를 선택하세요."
+  },
+  "offline": {
+    "banner": "연결 없음. 기기에 저장된 데이터를 표시합니다.",
+    "pending": "동기화 대기 중인 변경: {{count}}",
+    "syncing": "변경 사항 동기화 중…",
+    "synced": "동기화된 변경: {{count}}",
+    "failed": "서버가 오프라인 변경 {{count}}건을 거부했습니다.",
+    "retry": "다시 시도",
+    "discard": "삭제",
+    "discardTitle": "변경 사항을 삭제할까요?",
+    "discardMessage": "서버가 거부한 변경 사항이 이 기기에서 삭제됩니다.",
+    "cancel": "취소",
+    "syncNow": "동기화",
+    "savedOffline": "기기에 저장되었습니다. 연결되면 전송됩니다.",
+    "notSyncedYet": "동기화 안 됨",
+    "payNeedsConnection": "결제하려면 인터넷 연결이 필요합니다.",
+    "payNeedsSync": "예약이 아직 서버에 도착하지 않았습니다. 동기화를 기다린 후 다시 시도하세요.",
+    "loginNeedsConnection": "로그인 또는 가입하려면 인터넷 연결이 필요합니다.",
+    "offerNeedsConnection": "숙소를 게시하려면 인터넷 연결이 필요합니다(사진 업로드).",
+    "genericError": "오류가 발생했습니다. 다시 시도하세요.",
+    "logoutTitle": "전송되지 않은 변경",
+    "logoutMessage": "전송되지 않은 변경이 {{count}}건 있습니다. 이 기기에 보관되며 이 계정으로 다시 로그인하면 전송됩니다."
   }
 }

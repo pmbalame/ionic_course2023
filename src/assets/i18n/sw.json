@@ -326,5 +326,27 @@
     "tipsFor": "Vidokezo vya Kuhamia",
     "emptyTitle": "Unahamia wapi?",
     "emptyText": "Chagua unakoenda hapo juu ili kuona orodha yako binafsi ya maandalizi ya uhamisho."
+  },
+  "offline": {
+    "banner": "Hakuna muunganisho. Inaonyesha data iliyohifadhiwa kwenye kifaa.",
+    "pending": "Mabadiliko yanayosubiri kusawazishwa: {{count}}",
+    "syncing": "Inasawazisha mabadiliko…",
+    "synced": "Mabadiliko yamesawazishwa: {{count}}",
+    "failed": "Seva imekataa mabadiliko {{count}} yaliyofanywa bila mtandao.",
+    "retry": "Jaribu tena",
+    "discard": "Futa",
+    "discardTitle": "Futa mabadiliko?",
+    "discardMessage": "Mabadiliko yaliyokataliwa na seva yatafutwa kwenye kifaa hiki.",
+    "cancel": "Ghairi",
+    "syncNow": "Sawazisha",
+    "savedOffline": "Imehifadhiwa kwenye kifaa. Itatumwa mtandao ukirudi.",
+    "notSyncedYet": "Bado haijasawazishwa",
+    "payNeedsConnection": "Malipo yanahitaji muunganisho wa intaneti.",
+    "payNeedsSync": "Uhifadhi bado haujafika kwenye seva. Subiri usawazishaji kisha ujaribu tena.",
+    "loginNeedsConnection": "Unahitaji intaneti kuingia au kujisajili.",
+    "offerNeedsConnection": "Kuchapisha ofa kunahitaji intaneti (kupakia picha).",
+    "genericError": "Hitilafu imetokea. Jaribu tena.",
+    "logoutTitle": "Mabadiliko ambayo hayajatumwa",
+    "logoutMessage": "Mabadiliko {{count}} bado hayajatumwa. Yatabaki kwenye kifaa hiki na yatatumwa ukiingia tena kwa akaunti hii."
   }
 }

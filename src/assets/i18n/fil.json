@@ -326,5 +326,27 @@
     "tipsFor": "Mga Tip sa Paglipat para sa",
     "emptyTitle": "Saan ka lilipat?",
     "emptyText": "Piliin ang iyong destinasyon sa itaas upang makita ang iyong personal na checklist sa paglipat."
+  },
+  "offline": {
+    "banner": "Walang koneksyon. Ipinapakita ang data na naka-save sa device.",
+    "pending": "Mga pagbabagong hindi pa naka-sync: {{count}}",
+    "syncing": "Sini-sync ang mga pagbabago…",
+    "synced": "Na-sync na mga pagbabago: {{count}}",
+    "failed": "Tinanggihan ng server ang {{count}} pagbabagong ginawa offline.",
+    "retry": "Subukan muli",
+    "discard": "Itapon",
+    "discardTitle": "Itapon ang mga pagbabago?",
+    "discardMessage": "Buburahin sa device na ito ang mga pagbabagong tinanggihan ng server.",
+    "cancel": "Kanselahin",
+    "syncNow": "I-sync",
+    "savedOffline": "Naka-save sa device. Ipapadala kapag may koneksyon na.",
+    "notSyncedYet": "Hindi pa naka-sync",
+    "payNeedsConnection": "Kailangan ng internet para magbayad.",
+    "payNeedsSync": "Hindi pa nakakarating sa server ang booking. Hintayin ang pag-sync at subukan muli.",
+    "loginNeedsConnection": "Kailangan ng internet para mag-log in o mag-sign up.",
+    "offerNeedsConnection": "Kailangan ng internet para mag-publish ng alok (pag-upload ng larawan).",
+    "genericError": "May nangyaring error. Subukan muli.",
+    "logoutTitle": "Mga pagbabagong hindi pa naipadala",
+    "logoutMessage": "May {{count}} pagbabagong hindi pa naipapadala. Mananatili ang mga ito sa device at ipapadala kapag nag-log in ka ulit sa account na ito."
   }
 }

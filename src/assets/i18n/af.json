@@ -326,5 +326,27 @@
     "tipsFor": "Hervestigingswenke vir",
     "emptyTitle": "Waarheen verhuis jy?",
     "emptyText": "Kies jou bestemming hierbo om jou persoonlike hervestigingskontrolelys te sien."
+  },
+  "offline": {
+    "banner": "Geen verbinding nie. Data wat op die toestel gestoor is, word gewys.",
+    "pending": "Veranderinge wat moet sinkroniseer: {{count}}",
+    "syncing": "Sinkroniseer veranderinge…",
+    "synced": "Veranderinge gesinkroniseer: {{count}}",
+    "failed": "Die bediener het {{count}} vanlyn-verandering(e) geweier.",
+    "retry": "Probeer weer",
+    "discard": "Gooi weg",
+    "discardTitle": "Gooi veranderinge weg?",
+    "discardMessage": "Die veranderinge wat die bediener geweier het, sal van hierdie toestel verwyder word.",
+    "cancel": "Kanselleer",
+    "syncNow": "Sinkroniseer",
+    "savedOffline": "Op die toestel gestoor. Dit word gestuur sodra daar verbinding is.",
+    "notSyncedYet": "Nog nie gesinkroniseer nie",
+    "payNeedsConnection": "Betaling het 'n internetverbinding nodig.",
+    "payNeedsSync": "Die bespreking het nog nie die bediener bereik nie. Wag vir sinkronisering en probeer weer.",
+    "loginNeedsConnection": "Jy het 'n internetverbinding nodig om aan te meld of te registreer.",
+    "offerNeedsConnection": "Om 'n aanbod te publiseer het 'n internetverbinding nodig (foto-oplaai).",
+    "genericError": "Iets het fout gegaan. Probeer weer.",
+    "logoutTitle": "Veranderinge nie gestuur nie",
+    "logoutMessage": "{{count}} verandering(e) is nog nie gestuur nie. Hulle bly op hierdie toestel en word gestuur wanneer jy weer met hierdie rekening aanmeld."
   }
 }

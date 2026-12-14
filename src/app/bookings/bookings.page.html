@@ -30,6 +30,10 @@
               </ion-thumbnail>
               <ion-label>
                 <h2><strong>{{ booking.placeTitle }}</strong></h2>
+                <p *ngIf="pendingIds.has(booking.id)" class="pending-sync">
+                  <ion-icon name="cloud-upload-outline"></ion-icon>
+                  {{ 'offline.notSyncedYet' | translate }}
+                </p>
                 <p *ngIf="booking.firstName">
                   <ion-icon name="person-outline"></ion-icon>
                   {{ booking.firstName }} {{ booking.lastName }}

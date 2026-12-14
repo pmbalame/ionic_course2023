@@ -326,5 +326,27 @@
     "tipsFor": "Verhuistips voor",
     "emptyTitle": "Waar gaat u naartoe verhuizen?",
     "emptyText": "Selecteer hierboven uw bestemming om uw persoonlijke checklist te ontvangen."
+  },
+  "offline": {
+    "banner": "Geen verbinding. Op het apparaat opgeslagen gegevens worden getoond.",
+    "pending": "Te synchroniseren wijzigingen: {{count}}",
+    "syncing": "Wijzigingen synchroniseren…",
+    "synced": "Wijzigingen gesynchroniseerd: {{count}}",
+    "failed": "De server heeft {{count}} offline gemaakte wijziging(en) geweigerd.",
+    "retry": "Opnieuw",
+    "discard": "Verwijderen",
+    "discardTitle": "Wijzigingen verwijderen?",
+    "discardMessage": "De door de server geweigerde wijzigingen worden van dit apparaat verwijderd.",
+    "cancel": "Annuleren",
+    "syncNow": "Synchroniseren",
+    "savedOffline": "Opgeslagen op het apparaat. Wordt verzonden zodra er verbinding is.",
+    "notSyncedYet": "Nog niet gesynchroniseerd",
+    "payNeedsConnection": "Betalen vereist een internetverbinding.",
+    "payNeedsSync": "De boeking is nog niet op de server. Wacht op de synchronisatie en probeer opnieuw.",
+    "loginNeedsConnection": "U hebt een internetverbinding nodig om in te loggen of te registreren.",
+    "offerNeedsConnection": "Een aanbod publiceren vereist een internetverbinding (foto uploaden).",
+    "genericError": "Er ging iets mis. Probeer het opnieuw.",
+    "logoutTitle": "Niet verzonden wijzigingen",
+    "logoutMessage": "{{count}} wijziging(en) zijn nog niet verzonden. Ze blijven op dit apparaat en worden verzonden wanneer u weer met dit account inlogt."
   }
 }

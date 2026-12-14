@@ -326,5 +326,27 @@
     "tipsFor": "移住のヒント",
     "emptyTitle": "どこへ移住しますか？",
     "emptyText": "目的地を選択すると、あなた専用の移住チェックリストが表示されます。"
+  },
+  "offline": {
+    "banner": "オフラインです。端末に保存されたデータを表示しています。",
+    "pending": "同期待ちの変更：{{count}}",
+    "syncing": "変更を同期中…",
+    "synced": "同期した変更：{{count}}",
+    "failed": "オフラインでの変更 {{count}} 件がサーバーに拒否されました。",
+    "retry": "再試行",
+    "discard": "破棄",
+    "discardTitle": "変更を破棄しますか？",
+    "discardMessage": "サーバーに拒否された変更はこの端末から削除されます。",
+    "cancel": "キャンセル",
+    "syncNow": "同期",
+    "savedOffline": "端末に保存しました。接続が戻ると送信されます。",
+    "notSyncedYet": "未同期",
+    "payNeedsConnection": "支払いにはインターネット接続が必要です。",
+    "payNeedsSync": "予約はまだサーバーに届いていません。同期を待ってから再試行してください。",
+    "loginNeedsConnection": "ログインまたは登録にはインターネット接続が必要です。",
+    "offerNeedsConnection": "掲載の公開にはインターネット接続が必要です（写真のアップロード）。",
+    "genericError": "エラーが発生しました。もう一度お試しください。",
+    "logoutTitle": "未送信の変更",
+    "logoutMessage": "未送信の変更が {{count}} 件あります。この端末に保存され、このアカウントで再ログインしたときに送信されます。"
   }
 }

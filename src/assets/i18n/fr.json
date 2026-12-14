@@ -326,5 +326,27 @@
     "tipsFor": "Conseils de Relocalisation pour",
     "emptyTitle": "Où allez-vous déménager ?",
     "emptyText": "Sélectionnez votre destination ci-dessus pour obtenir votre liste de contrôle personnalisée."
+  },
+  "offline": {
+    "banner": "Pas de connexion. Données enregistrées sur l'appareil affichées.",
+    "pending": "Modifications à synchroniser : {{count}}",
+    "syncing": "Synchronisation en cours…",
+    "synced": "Modifications synchronisées : {{count}}",
+    "failed": "Le serveur a refusé {{count}} modification(s) faites hors ligne.",
+    "retry": "Réessayer",
+    "discard": "Supprimer",
+    "discardTitle": "Supprimer les modifications ?",
+    "discardMessage": "Les modifications refusées par le serveur seront supprimées de cet appareil.",
+    "cancel": "Annuler",
+    "syncNow": "Synchroniser",
+    "savedOffline": "Enregistré sur l'appareil. Sera envoyé dès que la connexion revient.",
+    "notSyncedYet": "Non synchronisé",
+    "payNeedsConnection": "Le paiement nécessite une connexion internet.",
+    "payNeedsSync": "La réservation n'a pas encore atteint le serveur. Attendez la synchronisation et réessayez.",
+    "loginNeedsConnection": "Une connexion internet est nécessaire pour se connecter ou s'inscrire.",
+    "offerNeedsConnection": "Publier une offre nécessite une connexion internet (envoi de la photo).",
+    "genericError": "Une erreur s'est produite. Réessayez.",
+    "logoutTitle": "Modifications non envoyées",
+    "logoutMessage": "{{count}} modification(s) non envoyées. Elles restent sur cet appareil et seront envoyées à votre prochaine connexion avec ce compte."
   }
 }

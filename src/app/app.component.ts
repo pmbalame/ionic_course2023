@@ -2,10 +2,12 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { AuthService } from './auth/auth.service';
 import { Router } from '@angular/router';
 import { SplashScreen } from '@capacitor/splash-screen';
-import { ActionSheetController, Platform } from '@ionic/angular';
-import { Observable, Subscription, take } from 'rxjs';
+import { ActionSheetController, AlertController, Platform } from '@ionic/angular';
+import { firstValueFrom, Observable, Subscription, take } from 'rxjs';
 import { TranslateService } from '@ngx-translate/core';
 import { AdminService } from './shared/admin/admin.service';
+import { SyncService } from './shared/offline/sync.service';
+import { OfflineDataService } from './shared/offline/offline-data.service';
 
 
 interface LangOption {
@@ -58,7 +60,10 @@ export class AppComponent implements OnInit, OnDestroy {
     private router: Router,
     private translate: TranslateService,
     private actionSheetCtrl: ActionSheetController,
-    private adminService: AdminService
+    private adminService: AdminService,
+    private syncService: SyncService,
+    private offlineData: OfflineDataService,
+    private alertCtrl: AlertController
   ) {
     this.initializeApp();
     this.initializeLanguage();
@@ -151,6 +156,9 @@ initializeLanguage(): void {
   ngOnInit() {
     this.authService.autoLogin().subscribe();
 
+    // Sends the changes made without network as soon as possible.
+    this.syncService.start();
+
     this.authSub = this.authService.userIsAuthenticated.subscribe(isAuth => {
       this.isAuthenticated = isAuth;
       if (!isAuth && this.previousAuthState !== isAuth) {
@@ -169,8 +177,25 @@ initializeLanguage(): void {
     this.isAdmin$ = this.adminService.isCurrentUserAdmin$;
   }
 
-  onLogout() {
-    this.authService.logout();
+  async onLogout() {
+    // Changes made offline belong to this account: they are kept on the device
+    // and sent the next time this account logs in. Try to send them now first.
+    const userId = await firstValueFrom(this.authService.userId);
+    const allSent = await this.syncService.flushAndCheck();
+    if (allSent) {
+      this.authService.logout();
+      return;
+    }
+    const pending = this.offlineData.pendingFor(userId).length;
+    const alert = await this.alertCtrl.create({
+      header: this.translate.instant('offline.logoutTitle'),
+      message: this.translate.instant('offline.logoutMessage', { count: pending }),
+      buttons: [
+        { text: this.translate.instant('offline.cancel'), role: 'cancel' },
+        { text: this.translate.instant('menu.logout'), handler: () => this.authService.logout() }
+      ]
+    });
+    await alert.present();
   }
 
   onLogin() {

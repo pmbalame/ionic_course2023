@@ -437,5 +437,27 @@
   "failed": "Pagamento falhado",
   "unpaid": "Por pagar"
 }
-}
+},
+  "offline": {
+    "banner": "Sem ligação. A mostrar dados guardados no dispositivo.",
+    "pending": "Alterações por sincronizar: {{count}}",
+    "syncing": "A sincronizar alterações…",
+    "synced": "Alterações sincronizadas: {{count}}",
+    "failed": "O servidor recusou {{count}} alteração(ões) feitas sem ligação.",
+    "retry": "Tentar de novo",
+    "discard": "Descartar",
+    "discardTitle": "Descartar alterações?",
+    "discardMessage": "As alterações que o servidor recusou serão apagadas deste dispositivo.",
+    "cancel": "Cancelar",
+    "syncNow": "Sincronizar",
+    "savedOffline": "Guardado no dispositivo. Será enviado quando houver ligação.",
+    "notSyncedYet": "Por sincronizar",
+    "payNeedsConnection": "O pagamento precisa de ligação à internet.",
+    "payNeedsSync": "A reserva ainda não chegou ao servidor. Aguarde a sincronização e tente de novo.",
+    "loginNeedsConnection": "Precisa de ligação à internet para entrar ou criar conta.",
+    "offerNeedsConnection": "Publicar uma oferta precisa de ligação à internet (envio da fotografia).",
+    "genericError": "Ocorreu um erro. Tente novamente.",
+    "logoutTitle": "Alterações por enviar",
+    "logoutMessage": "Há {{count}} alteração(ões) ainda não enviadas. Ficam guardadas neste dispositivo e serão enviadas quando voltar a entrar com esta conta."
+  }
 }

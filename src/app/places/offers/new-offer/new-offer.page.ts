@@ -1,7 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 import { Component, OnInit, ViewChild } from '@angular/core';
-import { LoadingController, IonModal } from '@ionic/angular';
+import { LoadingController, IonModal, AlertController } from '@ionic/angular';
+import { TranslateService } from '@ngx-translate/core';
 import { FormGroup, FormControl, Validators } from '@angular/forms';
 import { PlacesService } from '../../places.service';
 import { Router } from '@angular/router';
@@ -46,7 +47,13 @@ export class NewOfferPage implements OnInit {
   date: Date = new Date();
   Date: Date = new Date();
 
-  constructor(private placeService: PlacesService, private router: Router, private loadingCtrl: LoadingController ) { }
+  constructor(
+    private placeService: PlacesService,
+    private router: Router,
+    private loadingCtrl: LoadingController,
+    private alertCtrl: AlertController,
+    private translate: TranslateService
+  ) { }
 
 
   ngOnInit() {
@@ -106,6 +113,11 @@ export class NewOfferPage implements OnInit {
     if (!this.form.valid){
       return;
     }
+    // The photo goes to the server first (Cloud Function): this needs a connection.
+    if (!navigator.onLine) {
+      this.showOfferError(true);
+      return;
+    }
     this.loadingCtrl
     .create({
       message: 'Creating place...'
@@ -128,13 +140,28 @@ export class NewOfferPage implements OnInit {
           );
       })
     )
-        .subscribe(() =>{
-          loadingEl.dismiss();
-          this.form.reset();
-          this.router.navigate(['/places/tabs/offers']);
-
+        .subscribe({
+          next: () => {
+            loadingEl.dismiss();
+            this.form.reset();
+            this.router.navigate(['/places/tabs/offers']);
+          },
+          error: err => {
+            // Before, an error left the "Creating place..." spinner on screen forever.
+            console.error('[NewOfferPage] could not create the offer:', err);
+            loadingEl.dismiss();
+            this.showOfferError(err && err.status === 0);
+          }
         });
     });
+  }
+
+  private showOfferError(noConnection: boolean) {
+    this.alertCtrl.create({
+      header: this.translate.instant('auth.notice'),
+      message: this.translate.instant(noConnection ? 'offline.offerNeedsConnection' : 'offline.genericError'),
+      buttons: [this.translate.instant('auth.okay')]
+    }).then(a => a.present());
   }
 
   onDateFromChange(event: any) {
