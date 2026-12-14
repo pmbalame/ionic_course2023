@@ -10,6 +10,7 @@ export class Place {
     public availableFrom: Date,
     public availableTo: Date,
     public userId: string,
-    public location:PlaceLocation
-    ) {}
+    public location: PlaceLocation,
+    public rentalType: "short_stay" | "long_term" = "short_stay"
+  ) {}
 }

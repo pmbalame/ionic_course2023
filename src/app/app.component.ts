@@ -2,8 +2,17 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { AuthService } from './auth/auth.service';
 import { Router } from '@angular/router';
 import { SplashScreen } from '@capacitor/splash-screen';
-import { Platform } from '@ionic/angular';
-import { Subscription } from 'rxjs';
+import { ActionSheetController, Platform } from '@ionic/angular';
+import { Observable, Subscription, take } from 'rxjs';
+import { TranslateService } from '@ngx-translate/core';
+import { AdminService } from './shared/admin/admin.service';
+
+
+interface LangOption {
+  code: string;
+  label: string;
+  flag: string;
+}
 
 @Component({
   selector: 'app-root',
@@ -12,35 +21,168 @@ import { Subscription } from 'rxjs';
 })
 export class AppComponent implements OnInit, OnDestroy {
   private authSub: Subscription = new Subscription;
+  private profileSub: Subscription = new Subscription;
   private previousAuthState = false;
-  constructor(
+  isAuthenticated = false;
+  userName = '';
+  currentLang = 'pt';
+
+  isAdmin$!: Observable<boolean>;
+
+  readonly languages: LangOption[] = [
+  { code: 'pt',  label: 'Português',              flag: '🇵🇹' },
+  { code: 'en',  label: 'English',                flag: '🇬🇧' },
+  { code: 'it',  label: 'Italiano',               flag: '🇮🇹' },
+  { code: 'de',  label: 'Deutsch',                flag: '🇩🇪' },
+  { code: 'es',  label: 'Español',                flag: '🇪🇸' },
+  { code: 'fr',  label: 'Français',               flag: '🇫🇷' },
+  { code: 'nl',  label: 'Nederlands',             flag: '🇳🇱' },
+  { code: 'pl',  label: 'Polski',                 flag: '🇵🇱' },
+  { code: 'el',  label: 'Ελληνικά',               flag: '🇬🇷' },
+  { code: 'ru',  label: 'Русский',                flag: '🇷🇺' },
+  { code: 'zh-CN',  label: '中文',                    flag: '🇨🇳' },
+  { code: 'ja',  label: '日本語',                  flag: '🇯🇵' },
+  { code: 'ko',  label: '한국어',                 flag: '🇰🇷' },
+  { code: 'ar',  label: 'العربية',               flag: '🇸🇦' },
+  { code: 'hi',  label: 'हिन्दी',                flag: '🇮🇳' },
+  { code: 'sw',  label: 'Kiswahili',             flag: '🇹🇿' },
+  { code: 'af',  label: 'Afrikaans',             flag: '🇿🇦' },
+  { code: 'am',  label: 'አማርኛ',                 flag: '🇪🇹' },
+  { code: 'fil', label: 'Filipino',              flag: '🇵🇭' },
+  { code: 'id',  label: 'Bahasa Indonesia',      flag: '🇮🇩' }
+];
+
+   constructor(
     private platform: Platform,
-    private authService:AuthService,
-    private router: Router
+    private authService: AuthService,
+    private router: Router,
+    private translate: TranslateService,
+    private actionSheetCtrl: ActionSheetController,
+    private adminService: AdminService
   ) {
     this.initializeApp();
+    this.initializeLanguage();
   }
-  initializeApp(){
+
+  initializeApp() {
     this.platform.ready().then(() => {
       SplashScreen.hide();
     });
   }
-  ngOnInit(){
-   this.authSub = this.authService.userIsAuthenticated.subscribe(isAuth =>{
-    if(!isAuth && this.previousAuthState !== isAuth){
-      this.router.navigateByUrl('/auth');
+
+initializeLanguage(): void {
+  const availableLanguages = this.languages.map(language => language.code);
+
+  this.translate.addLangs(availableLanguages);
+  this.translate.setDefaultLang('pt');
+
+  const savedLang = localStorage.getItem('sd_lang');
+
+  const langToUse =
+    savedLang && availableLanguages.includes(savedLang)
+      ? savedLang
+      : 'pt';
+
+  this.translate.use(langToUse).subscribe({
+    next: translations => {
+      this.currentLang = langToUse;
+      console.log(`Idioma inicial carregado: ${langToUse}`, translations);
+    },
+    error: error => {
+      console.error(
+        `Erro ao carregar o idioma inicial ${langToUse}:`,
+        error
+      );
+
+      this.currentLang = 'pt';
+      localStorage.setItem('sd_lang', 'pt');
+      this.translate.use('pt');
     }
-    this.previousAuthState = isAuth;
+  });
+}
+
+  async openLanguageSwitcher() {
+    const buttons = this.languages.map(lang => ({
+      text: `${lang.flag}  ${lang.label}`,
+      handler: () => this.setLanguage(lang.code)
+    }));
+
+    buttons.push({
+      text: this.translate.instant('menu.cancel') || 'Cancel',
+      handler: () => {},
+      // @ts-ignore
+      role: 'cancel'
+    } as any);
+
+    const actionSheet = await this.actionSheetCtrl.create({
+      header: this.translate.instant('menu.chooseLanguage'),
+      buttons
     });
+    await actionSheet.present();
   }
-  onLogout(){
+
+  setLanguage(code: string): void {
+  if (!this.languages.some(language => language.code === code)) {
+    console.error(`Idioma n\u00E3o suportado: ${code}`);
+    return;
+  }
+
+  this.translate.use(code).subscribe({
+    next: translations => {
+      console.log(`Idioma carregado: ${code}`, translations);
+
+      this.currentLang = code;
+      localStorage.setItem('sd_lang', code);
+    },
+    error: error => {
+      console.error(`Erro ao carregar assets/i18n/${code}.json`, error);
+
+      this.currentLang = 'pt';
+      localStorage.setItem('sd_lang', 'pt');
+      this.translate.use('pt');
+    }
+  });
+}
+
+  get currentLangFlag(): string {
+    return this.languages.find(l => l.code === this.currentLang)?.flag || '\uD83C\uDF0D';
+  }
+
+  ngOnInit() {
+    this.authService.autoLogin().subscribe();
+
+    this.authSub = this.authService.userIsAuthenticated.subscribe(isAuth => {
+      this.isAuthenticated = isAuth;
+      if (!isAuth && this.previousAuthState !== isAuth) {
+        this.router.navigateByUrl('/auth');
+      }
+    });
+
+    this.authService.userIsAuthenticated.pipe(take(1)).subscribe(isAuth => {
+      this.isAuthenticated = isAuth;
+    });
+
+    this.profileSub = this.authService.userProfile.subscribe(profile => {
+      this.userName = profile?.fullName || '';
+    });
+
+    this.isAdmin$ = this.adminService.isCurrentUserAdmin$;
+  }
+
+  onLogout() {
     this.authService.logout();
-   // this.router.navigateByUrl('/auth');
   }
+
+  onLogin() {
+    this.router.navigateByUrl('/auth');
+  }
+
   ngOnDestroy() {
-    if(this.authSub){
+    if (this.authSub) {
       this.authSub.unsubscribe();
     }
-
+    if (this.profileSub) {
+      this.profileSub.unsubscribe();
+    }
   }
 }

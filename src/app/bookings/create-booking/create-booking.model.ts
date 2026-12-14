@@ -7,6 +7,9 @@ export class CreateBooking {
     public guestNumber: number,
     public idNumber: number,
     public startDate: Date,
-    public endDate: Date
+    public endDate: Date,
+    public includeMeals: boolean = false,
+    public includeEvents: boolean = false,
+    public includeHistoricTours: boolean = false
   ) {}
 }

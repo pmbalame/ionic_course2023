@@ -1,0 +1,60 @@
+<ion-header>
+  <ion-toolbar class="stayplus-toolbar">
+    <ion-title>O seu perfil</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="close()" aria-label="Fechar">
+        <ion-icon slot="icon-only" name="close-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="pm">
+
+    <!-- Picture: click to attach or change -->
+    <button type="button" class="pm-avatar" (click)="fileInput.click()" aria-label="Anexar fotografia">
+      <img *ngIf="photo; else initialTpl" [src]="photo" alt="" />
+      <ng-template #initialTpl>
+        <span class="pm-initial">{{ initial }}</span>
+      </ng-template>
+      <span class="pm-camera"><ion-icon name="camera-outline"></ion-icon></span>
+    </button>
+    <input #fileInput type="file" accept="image/*" hidden (change)="onFileSelected($event)" />
+
+    <div class="pm-name">{{ user.name }}</div>
+    <div class="pm-role">{{ user.isAdmin ? 'Administrador' : 'Utilizador' }}</div>
+
+    <button type="button" class="pm-link" (click)="fileInput.click()">
+      {{ photo ? 'Alterar fotografia' : 'Anexar fotografia' }}
+    </button>
+
+    <p class="pm-message" *ngIf="message" [class.error]="messageIsError">{{ message }}</p>
+
+    <ion-button
+      *ngIf="newPhoto"
+      class="pm-btn pm-btn--primary"
+      expand="block"
+      shape="round"
+      [disabled]="saving"
+      (click)="savePhoto()">
+      <ion-spinner *ngIf="saving" name="crescent"></ion-spinner>
+      <span *ngIf="!saving">Guardar fotografia</span>
+    </ion-button>
+
+    <div class="pm-divider"></div>
+
+    <div class="pm-question">Deseja atualizar o seu perfil?</div>
+    <p class="pm-hint">Abra o perfil completo para alterar dados pessoais, contactos e pagamento.</p>
+
+    <div class="pm-actions">
+      <ion-button class="pm-btn pm-btn--primary" expand="block" shape="round" (click)="updateProfile()">
+        Atualizar perfil
+      </ion-button>
+      <ion-button class="pm-btn pm-btn--ghost" expand="block" fill="clear" (click)="close()">
+        Agora não
+      </ion-button>
+    </div>
+
+  </div>
+</ion-content>

@@ -1,12 +1,12 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { MenuController } from '@ionic/angular';
 import { SegmentChangeEventDetail } from '@ionic/core';
-import { Subscription } from 'rxjs';
-import { take} from 'rxjs/operators';
+import { Subscription, Observable } from 'rxjs';
+import { take } from 'rxjs/operators';
 
 import { PlacesService } from '../places.service';
 import { Place } from '../place.model';
-import { AuthService } from '../../auth/auth.service';
+import { AuthService, UserProfile } from '../../auth/auth.service';
 
 @Component({
   selector: 'app-discover',
@@ -15,10 +15,23 @@ import { AuthService } from '../../auth/auth.service';
 })
 export class DiscoverPage implements OnInit, OnDestroy {
   loadedPlaces: Place[] = [];
-  listedLoadedPlaces: Place[]= [];
-  relevantPlaces: Place[]=[];
+  listedLoadedPlaces: Place[] = [];
+  relevantPlaces: Place[] = [];
   filter = 'all';
+  rentalFilter = 'all';
+
+  // Assigned in ngOnInit (not as a field initializer) so authService is
+  // guaranteed to be set by the constructor first.
+  userProfile$!: Observable<UserProfile | null>;
+
+  onRentalFilterChange(event: any) {
+    this.rentalFilter = event.detail.value;
+    this.applyFilter();
+  }
   isLoading = false;
+  today: string = new Date().toISOString();
+  checkInDate: Date | null = null;
+  checkOutDate: Date | null = null;
   private placesSub = new Subscription();
 
   constructor(
@@ -28,80 +41,83 @@ export class DiscoverPage implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit() {
-    this.isLoading = true;  // Show loading spinner
-    this.placesSub = this.placesService.places.subscribe(
-      places => {
-      this.loadedPlaces = places;
-      this.relevantPlaces = this.loadedPlaces;
-      this.listedLoadedPlaces = this.relevantPlaces.slice(1);
-      this.isLoading = false; // Hide loading spinner after data loads
-    },
-    error => {
-      console.log("Error fetching places:", error);
-      this.isLoading = false;
-    });
-  }
+    this.userProfile$ = this.authService.userProfile;
 
- /* ionViewWillEnter() {
-    this.isLoading = true;
-    this.placesService.fetchPlaces().subscribe(() => {
-      this.isLoading = false;
+    // TEMPORARY DEBUG LOG â€” remove once you confirm the profile is loading
+    this.userProfile$.subscribe(profile => {
+      console.log('[DiscoverPage] userProfile$ emitted:', profile);
+    });
+
+    this.placesSub = this.placesService.places.subscribe(places => {
+      this.loadedPlaces = places;
+      this.applyFilter();
     });
   }
-    */
 
   ionViewWillEnter() {
     this.isLoading = true;
-  let fetchedUserId: string | null = null;
-
-  this.authService.userId.pipe(take(1)).subscribe(userId => {
-    fetchedUserId = userId; // Extract the actual userId value
-
-    this.placesService.fetchPlaces().subscribe(
-      places => {
-        console.log("Fetched places: ", places);
-        this.loadedPlaces = places;
-
-        // Apply the filter correctly
-        this.relevantPlaces = this.filter === 'all' ? this.loadedPlaces : this.loadedPlaces.filter(
-          place => place.userId !== fetchedUserId
-        );
-        this.isLoading = false;
-      },
-      error => {
-        console.log("Error fetching places: ", error);
-        this.isLoading = false;
-      }
-    );
-  });
-    setTimeout(() => {
-      document.querySelectorAll("[aria-hidden='true']").forEach(el => el.removeAttribute("aria-hidden"));
-    }, 500);
+    this.authService.userId.pipe(take(1)).subscribe(userId => {
+      this.placesService.fetchPlaces().subscribe(
+        () => { this.isLoading = false; },
+        () => { this.isLoading = false; }
+      );
+    });
   }
-
 
   onOpenMenu() {
     this.menuCtrl.toggle();
   }
 
-  onFilterUpdate(event: CustomEvent<SegmentChangeEventDetail>) {
-     this.filter  = event.detail.value as string; // Store selected filter
-
-  this.authService.userId.pipe(take(1)).subscribe(userId => {
-    if (!this.loadedPlaces.length) return; // Ensure data is loaded before filtering
-
-    if (this.filter === 'all') {
-      this.relevantPlaces = [...this.loadedPlaces];
-    } else {
-      this.relevantPlaces = this.loadedPlaces.filter(place => place.userId !== userId);
+  onCheckInChange(event: any) {
+    this.checkInDate = new Date(event.detail.value);
+    // Reset checkout if it's before new check-in
+    if (this.checkOutDate && this.checkOutDate <= this.checkInDate) {
+      this.checkOutDate = null;
     }
-    this.listedLoadedPlaces = this.relevantPlaces.slice(1);
-  });
+    this.applyFilter();
   }
-  setPlace(title: string, description: string, imageUrl: string) {
-    console.log('Place set:', title, description, imageUrl);
-    // Add your logic here
+
+  onCheckOutChange(event: any) {
+    this.checkOutDate = new Date(event.detail.value);
+    this.applyFilter();
   }
+
+  onFilterUpdate(event: CustomEvent<SegmentChangeEventDetail>) {
+    this.filter = event.detail.value as string;
+    // Reset dates when switching filters
+    if (this.filter === 'all') {
+      this.checkInDate = null;
+      this.checkOutDate = null;
+    }
+    this.applyFilter();
+  }
+
+  private applyFilter() {
+    this.authService.userId.pipe(take(1)).subscribe(userId => {
+      if (this.filter === 'all') {
+        this.relevantPlaces = [...this.loadedPlaces];
+      } else {
+        // Filter: not owned by current user
+        let bookable = this.loadedPlaces.filter(place => place.userId !== userId);
+
+        // Filter by dates if both are selected
+        if (this.checkInDate && this.checkOutDate) {
+          bookable = bookable.filter(place => {
+            const availFrom = new Date(place.availableFrom);
+            const availTo = new Date(place.availableTo);
+            return availFrom <= this.checkInDate! && availTo >= this.checkOutDate!;
+          });
+        } else {
+          // No dates selected â€” show nothing until dates are picked
+          bookable = [];
+        }
+
+        this.relevantPlaces = bookable;
+      }
+      this.listedLoadedPlaces = this.relevantPlaces.slice(1);
+    });
+  }
+
   ngOnDestroy() {
     if (this.placesSub) {
       this.placesSub.unsubscribe();

@@ -19,6 +19,7 @@ export class OffersPage implements OnInit {
   constructor(private placesService: PlacesService, private router: Router) { }
 
   ngOnInit() {
+    
    this.placesSub = this.placesService.places.subscribe(places =>{
     this.offers = places;
    });

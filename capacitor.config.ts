@@ -1,8 +1,8 @@
 import { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'com.iAcores.menu',
-  appName: 'menuplusB',
+  appId: 'com.stayplus.app',
+  appName: 'Stay+',
   webDir: 'www',
   server: {
     androidScheme: 'https'
@@ -10,7 +10,11 @@ const config: CapacitorConfig = {
   "plugins": {
     "Camera": {
       "sync": true
-    }
+    },
+  "FirebaseAuthentication": {
+  "skipNativeAuth": false,
+  "providers": ["google.com", "facebook.com", "twitter.com"]
+}
 
   }
 
@@ -18,3 +22,4 @@ const config: CapacitorConfig = {
 
 
 export default config;
+

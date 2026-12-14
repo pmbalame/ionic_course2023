@@ -1,0 +1,153 @@
+:host {
+  display: block;
+  width: 100%;
+}
+.status-bar {
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  color: white;
+  border-radius: 14px;
+  margin: 12px 16px;
+  overflow: hidden;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.15);
+  transition: all 0.3s ease;
+}
+
+.status-bar-collapsed {
+  display: flex;
+  align-items: center;
+  padding: 10px 14px;
+  gap: 16px;
+
+  .status-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.85rem;
+    white-space: nowrap;
+
+    ion-icon {
+      font-size: 1.1rem;
+      color: #f39c12;
+    }
+
+    &.location ion-icon { color: #e07b39; }
+    &.weather ion-icon { color: #3498db; }
+    &.currency ion-icon { color: #2dd36f; }
+  }
+
+  ion-spinner {
+    width: 18px;
+    height: 18px;
+  }
+
+  .chevron {
+    margin-left: auto;
+    font-size: 1rem;
+    opacity: 0.7;
+  }
+}
+
+.status-bar-expanded {
+  padding: 4px 16px 16px;
+  border-top: 1px solid rgba(255,255,255,0.1);
+  animation: fadeIn 0.3s ease;
+
+  .expanded-section {
+    margin-top: 14px;
+
+    h4 {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin: 0 0 10px 0;
+      color: rgba(255,255,255,0.85);
+    }
+
+    &.error {
+      text-align: center;
+      color: #e74c3c;
+      font-size: 0.85rem;
+
+      a {
+        color: #f39c12;
+        text-decoration: underline;
+      }
+    }
+  }
+
+  .weather-detail {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+
+    .big-icon {
+      font-size: 2.5rem;
+      color: #f39c12;
+    }
+
+    .temp {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .desc {
+      font-size: 0.8rem;
+      color: rgba(255,255,255,0.7);
+      margin: 2px 0 0 0;
+    }
+  }
+
+  .rates-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  .rate-card {
+    background: rgba(255,255,255,0.08);
+    border-radius: 10px;
+    padding: 8px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    .rate-code {
+      font-size: 0.75rem;
+      color: rgba(255,255,255,0.6);
+      font-weight: 600;
+    }
+
+    .rate-value {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #2dd36f;
+    }
+  }
+
+  .refresh-btn {
+    width: 100%;
+    margin-top: 16px;
+    background: rgba(255,255,255,0.1);
+    border: none;
+    border-radius: 10px;
+    padding: 10px;
+    color: white;
+    font-size: 0.85rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
+
+    ion-icon { font-size: 1rem; }
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}

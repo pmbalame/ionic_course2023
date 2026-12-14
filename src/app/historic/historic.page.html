@@ -1,0 +1,75 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start"><ion-back-button defaultHref="/places/tabs/discover"></ion-back-button></ion-buttons>
+    <ion-title>{{ 'historic.title' | translate }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="historic-content">
+
+  <div class="historic-hero">
+    <div class="hero-text">{{ 'historic.heroTitle' | translate }}</div>
+    <div class="hero-sub">{{ 'historic.heroSub' | translate }}</div>
+  </div>
+
+  <div class="chip-scroll">
+    <ion-chip *ngFor="let t of types" [color]="selectedType === t.value ? 'primary' : 'medium'"
+      (click)="onTypeChange(t.value)" style="flex-shrink:0;">
+      <ion-icon [name]="t.icon"></ion-icon><ion-label>{{ t.labelKey | translate }}</ion-label>
+    </ion-chip>
+  </div>
+
+  <div *ngIf="isLoading" style="text-align:center;padding:40px;">
+    <ion-spinner name="crescent" color="primary"></ion-spinner>
+  </div>
+
+  <div class="places-list" *ngIf="!isLoading">
+    <div *ngFor="let place of filtered" class="place-card">
+
+      <div class="card-image-wrap" *ngIf="place.imageUrl">
+        <img [src]="place.imageUrl" [alt]="place.name" class="card-image"/>
+        <div *ngIf="place.unesco" class="unesco-badge">
+          <ion-icon name="globe-outline"></ion-icon> UNESCO
+        </div>
+        <div class="type-overlay">
+          <ion-badge [color]="getTypeColor(place.type)">
+            <ion-icon [name]="getTypeIcon(place.type)"></ion-icon> {{ place.type }}
+          </ion-badge>
+        </div>
+      </div>
+
+      <div class="card-body">
+        <div *ngIf="!place.imageUrl" style="display:flex;gap:6px;margin-bottom:8px;">
+          <ion-badge [color]="getTypeColor(place.type)" style="font-size:10px;">
+            <ion-icon [name]="getTypeIcon(place.type)"></ion-icon> {{ place.type }}
+          </ion-badge>
+          <ion-badge *ngIf="place.unesco" color="warning" style="font-size:10px;">UNESCO</ion-badge>
+        </div>
+
+        <div class="place-name">{{ place.name }}</div>
+        <div class="place-location">
+          <ion-icon name="location-outline"></ion-icon>{{ place.city }}
+          <span *ngIf="place.period" class="period"> · {{ place.period }}</span>
+        </div>
+
+        <p class="place-desc">{{ place.description }}</p>
+
+        <div class="details">
+          <div *ngIf="place.openingHours" class="detail-row">
+            <ion-icon name="time-outline"></ion-icon>{{ place.openingHours }}
+          </div>
+          <div *ngIf="place.entryFee" class="detail-row">
+            <ion-icon name="ticket-outline"></ion-icon>{{ 'historic.entryFee' | translate }}: {{ place.entryFee }}
+          </div>
+        </div>
+
+        <ion-button *ngIf="place.phone" fill="outline" color="primary" size="small"
+          (click)="call(place.phone!)" style="margin-top:8px;">
+          <ion-icon name="call-outline" slot="start"></ion-icon>{{ 'historic.info' | translate }}
+        </ion-button>
+      </div>
+
+    </div>
+  </div>
+
+</ion-content>

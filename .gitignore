@@ -67,3 +67,14 @@ testem.log
 .DS_Store
 Thumbs.db
 functions/ionic-app.json
+
+service-account-key.json
+seed-firestore.js
+
+service-account-key.json
+service-account-key.json.json
+seed-realtime.js
+fix-*.ps1
+install-*.ps1
+apply-*.ps1
+phase1-ux.ps1

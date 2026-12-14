@@ -1,0 +1,59 @@
+﻿<ion-item>
+  <ion-label position="stacked">{{ 'location.country' | translate }}</ion-label>
+  <ion-select
+    [disabled]="isLoadingCountries"
+    (ionChange)="onCountryChange($event.detail.value)"
+    [placeholder]="'location.selectCountry' | translate">
+    <ion-select-option *ngFor="let c of countries" [value]="c.geonameId">{{ c.name }}</ion-select-option>
+  </ion-select>
+  <ion-spinner *ngIf="isLoadingCountries" name="dots" slot="end"></ion-spinner>
+</ion-item>
+
+<ion-item *ngIf="selectedCountry">
+  <ion-label position="stacked">{{ 'location.province' | translate }}</ion-label>
+  <ion-select
+    [disabled]="isLoadingProvinces || provinces.length === 0"
+    (ionChange)="onProvinceChange($event.detail.value)"
+    [placeholder]="'location.selectProvince' | translate">
+    <ion-select-option *ngFor="let p of provinces" [value]="p.geonameId">{{ p.name }}</ion-select-option>
+  </ion-select>
+  <ion-spinner *ngIf="isLoadingProvinces" name="dots" slot="end"></ion-spinner>
+</ion-item>
+
+<ion-item *ngIf="selectedProvince">
+  <ion-label position="stacked">{{ 'location.district' | translate }}</ion-label>
+  <ion-select
+    [disabled]="isLoadingDistricts || districts.length === 0"
+    (ionChange)="onDistrictChange($event.detail.value)"
+    [placeholder]="'location.selectDistrict' | translate">
+    <ion-select-option *ngFor="let d of districts" [value]="d.geonameId">{{ d.name }}</ion-select-option>
+  </ion-select>
+  <ion-spinner *ngIf="isLoadingDistricts" name="dots" slot="end"></ion-spinner>
+</ion-item>
+
+<ion-item *ngIf="selectedDistrict && villages.length > 0">
+  <ion-label position="stacked">{{ 'location.village' | translate }}</ion-label>
+  <ion-select
+    [disabled]="isLoadingVillages"
+    (ionChange)="onVillageChange($event.detail.value)"
+    [placeholder]="'location.selectVillage' | translate">
+    <ion-select-option *ngFor="let v of villages" [value]="v.geonameId">{{ v.name }}</ion-select-option>
+  </ion-select>
+  <ion-spinner *ngIf="isLoadingVillages" name="dots" slot="end"></ion-spinner>
+</ion-item>
+
+<ion-item *ngIf="selectedProvince">
+  <ion-label position="stacked">{{ 'location.cantFind' | translate }}</ion-label>
+  <ion-input
+    [(ngModel)]="searchQuery"
+    (ionInput)="onSearchInput($event.detail.value)"
+    [placeholder]="'location.searchPlaceholder' | translate">
+  </ion-input>
+  <ion-spinner *ngIf="isSearching" name="dots" slot="end"></ion-spinner>
+</ion-item>
+
+<ion-list *ngIf="searchResults.length > 0">
+  <ion-item button *ngFor="let r of searchResults" (click)="selectSearchResult(r)">
+    <ion-label>{{ r.name }}</ion-label>
+  </ion-item>
+</ion-list>

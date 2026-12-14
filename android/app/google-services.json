@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "79264411761",
+    "firebase_url": "https://ioniccourse2023-default-rtdb.firebaseio.com",
+    "project_id": "ioniccourse2023",
+    "storage_bucket": "ioniccourse2023.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:79264411761:android:f8ccdddce6c94bb2d46bd0",
+        "android_client_info": {
+          "package_name": "com.stayplus.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "79264411761-aac1dorvtg9vpsjpavfpm8m6p75lvj33.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.stayplus.app",
+            "certificate_hash": "b9fb1ab16a3c658b7dfcd71012178fea14695253"
+          }
+        },
+        {
+          "client_id": "79264411761-njtgbu64o2j6cna8jjsplt65u9o9jc61.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB3Tw7hViXq9d6RNNOs3ceE9HnVkwgPlf0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "79264411761-njtgbu64o2j6cna8jjsplt65u9o9jc61.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

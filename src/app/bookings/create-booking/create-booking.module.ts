@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { IonicModule } from '@ionic/angular';
 import { ReactiveFormsModule } from '@angular/forms';
 import { CreateBookingComponent } from './create-booking.component';
+import { TranslateModule } from '@ngx-translate/core';
 
 
 
@@ -12,7 +13,7 @@ import { CreateBookingComponent } from './create-booking.component';
     CommonModule,
     CreateBookingModule,
     IonicModule,
-    ReactiveFormsModule,
+    ReactiveFormsModule, TranslateModule
   ]
 })
 export class CreateBookingModule { }

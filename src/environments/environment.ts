@@ -4,7 +4,7 @@
 
 export const environment = {
   production: false,
-  googleMapsAPIKey:'AIzaSyDVoS7GjmajjuDZdEpjen3446_zxeRrsmE',
+  googleMapsAPIKey:'AIzaSyDkSCMjY14Tfku1haUwf_5ri9xYg9uCAZA',
   firebaseAPIKey: 'AIzaSyD_CmAKJrA0jgwwXd1dnP-B7RCJeGxLWGs'
 };
 
@@ -16,4 +16,5 @@ export const environment = {
  * on performance if an error is thrown.
  */
 // import 'zone.js/plugins/zone-error';  // Included with Angular CLI.
+
 

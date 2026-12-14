@@ -1,0 +1,302 @@
+﻿ion-content.cb-content {
+  --background: var(--stayplus-page-bg, #f8f5f1);
+}
+
+.cb-form {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 16px 16px 8px;
+}
+
+.cb-empty {
+  padding: 40px 16px;
+  text-align: center;
+  color: #6f6760;
+}
+
+/* ---------- cards ---------- */
+.cb-card {
+  margin-bottom: 16px;
+  padding: 18px 18px 8px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.07);
+}
+
+.cb-title {
+  margin: 0 0 12px;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--stayplus-ink, #1a1a2e);
+}
+
+.cb-note {
+  margin: -6px 0 12px;
+  font-size: 0.78rem;
+  color: #8a8279;
+}
+
+.cb-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 14px;
+  padding-bottom: 12px;
+}
+
+.cb-wide {
+  grid-column: 1 / -1;
+}
+
+/* ---------- fields (same look as the profile page) ---------- */
+ion-item.field {
+  --background: #faf7f3;
+  --border-radius: 12px;
+  --border-width: 1.5px;
+  --border-style: solid;
+  --border-color: rgba(0, 0, 0, 0.1);
+  --inner-border-width: 0;
+  --highlight-height: 0;
+  --min-height: 58px;
+  --padding-start: 14px;
+  margin: 0;
+
+  &.item-has-focus {
+    --border-color: #c4531e;
+    box-shadow: 0 0 0 3px rgba(196, 83, 30, 0.15);
+  }
+
+  ion-label[position='stacked'] {
+    --color: #6f6760;
+    font-weight: 600;
+  }
+
+  ion-input {
+    --color: var(--stayplus-ink, #1a1a2e);
+    --padding-start: 0;
+    font-size: 0.95rem;
+  }
+}
+
+/* ---------- guests stepper ---------- */
+.cb-guests {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  border: 1.5px solid rgba(0, 0, 0, 0.1);
+  border-radius: 12px;
+  background: #faf7f3;
+}
+
+.cb-guests-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  strong {
+    font-size: 0.92rem;
+    color: var(--stayplus-ink, #1a1a2e);
+  }
+
+  small {
+    font-size: 0.74rem;
+    color: #8a8279;
+  }
+}
+
+.cb-stepper {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.cb-step {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 1.5px solid #c4531e;
+  border-radius: 50%;
+  background: #fff;
+  color: #c4531e;
+  font-size: 1.2rem;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+
+  &:hover:not(:disabled) {
+    background: #c4531e;
+    color: #fff;
+  }
+
+  &:disabled {
+    border-color: rgba(0, 0, 0, 0.15);
+    color: rgba(0, 0, 0, 0.25);
+    cursor: default;
+  }
+}
+
+.cb-count {
+  min-width: 28px;
+  text-align: center;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--stayplus-ink, #1a1a2e);
+}
+
+/* ---------- nights + total ---------- */
+.cb-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin-bottom: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #fff4ee;
+  font-size: 0.88rem;
+  color: #a8431a;
+
+  strong {
+    font-size: 0.95rem;
+  }
+}
+
+/* ---------- toggles ---------- */
+.cb-toggle {
+  --background: transparent;
+  --padding-start: 0;
+  --inner-padding-end: 0;
+
+  ion-label {
+    font-size: 0.95rem;
+  }
+}
+
+/* ---------- footer with the book button ---------- */
+ion-footer.cb-footer {
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+  background: #fff;
+}
+
+.cb-footer-inner {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 10px 16px 14px;
+}
+
+.cb-hint {
+  margin: 0 0 8px;
+  text-align: center;
+  font-size: 0.8rem;
+  color: #c0392b;
+}
+
+.cb-book {
+  --background: #c4531e;
+  --background-hover: #b04b1b;
+  --background-activated: #9c4217;
+  --color: #fff;
+  --border-radius: 999px;
+  --box-shadow: 0 4px 14px rgba(196, 83, 30, 0.4);
+  height: 48px;
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+
+  // the app's global button style paints every ion-button, so style the real inner button
+  &::part(native) {
+    background: #c4531e !important;
+    color: #fff !important;
+    border-radius: 999px;
+  }
+
+  &:hover::part(native) {
+    background: #b04b1b !important;
+  }
+}
+
+/* ---------- phones: one column ---------- */
+@media (max-width: 540px) {
+  .cb-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .cb-wide {
+    grid-column: auto;
+  }
+}
+
+/* ---------- guests: men / women / children ---------- */
+.cb-guests-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 4px 0 10px;
+
+  strong {
+    font-size: 0.92rem;
+    color: var(--stayplus-ink, #1a1a2e);
+  }
+
+  small {
+    font-size: 0.74rem;
+    color: #8a8279;
+  }
+}
+
+.cb-guests {
+  margin-bottom: 8px;
+}
+
+.cb-guests-text {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+
+  ion-icon {
+    font-size: 1.35rem;
+    color: #c4531e;
+  }
+}
+
+.cb-count-input {
+  width: 64px;
+  height: 38px;
+  border: 1.5px solid rgba(0, 0, 0, 0.15);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--stayplus-ink, #1a1a2e);
+  font: inherit;
+  font-size: 1.05rem;
+  font-weight: 700;
+  text-align: center;
+  -moz-appearance: textfield;
+
+  &::-webkit-inner-spin-button,
+  &::-webkit-outer-spin-button {
+    margin: 0;
+    -webkit-appearance: none;
+  }
+
+  &:focus {
+    outline: none;
+    border-color: #c4531e;
+    box-shadow: 0 0 0 3px rgba(196, 83, 30, 0.15);
+  }
+}
+
+.cb-total {
+  margin: 4px 0 12px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-align: right;
+  color: #6f6760;
+}

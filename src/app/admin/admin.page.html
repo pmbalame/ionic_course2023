@@ -1,0 +1,87 @@
+<ion-header>
+  <ion-toolbar class="stayplus-toolbar">
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+
+    <ion-title>
+      <span class="brand-title">
+        <img src="assets/images/logo.png" class="brand-logo" alt="Stay+" />
+        <span>Stay<em>+</em></span>
+      </span>
+    </ion-title>
+
+    <ion-buttons slot="end">
+      <!-- Today's date + connection status, next to the logged-in button -->
+      <div class="status" role="status" aria-live="polite"
+           *ngIf="{ on: online$ | async } as net" [class.offline]="!net.on">
+        <span class="status-date">{{ todayLabel }}</span>
+        <span class="status-net"><span class="dot"></span>{{ net.on ? 'Online' : 'Offline' }}</span>
+      </div>
+
+      <ng-container *ngIf="auth$ | async as auth">
+        <ng-container *ngIf="!auth.loading">
+          <ion-button
+            *ngIf="auth.user as user; else signedOut"
+            class="auth-btn auth-btn--user"
+            fill="solid"
+            shape="round"
+            (click)="openProfileModal(user)">
+            <img *ngIf="user.photoUrl; else personIcon" slot="start" class="auth-avatar" [src]="user.photoUrl" alt="" />
+            <ng-template #personIcon>
+              <ion-icon slot="start" name="person-circle-outline"></ion-icon>
+            </ng-template>
+            <span class="auth-btn-text">
+              <small>{{ user.isAdmin ? 'Sessão iniciada como Admin' : 'Sessão iniciada' }}</small>
+              <strong>{{ user.name }}</strong>
+            </span>
+          </ion-button>
+
+          <ng-template #signedOut>
+            <ion-button class="auth-btn" fill="solid" shape="round" (click)="goTo('/auth')">
+              Entrar
+            </ion-button>
+          </ng-template>
+        </ng-container>
+      </ng-container>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content scrollY="false">
+  <div class="admin-body">
+    <ion-segment [value]="segment$ | async" class="stayplus-segment">
+      <ion-segment-button value="overview" routerLink="/admin/overview">
+        <ion-label>Visão geral</ion-label>
+      </ion-segment-button>
+
+      <ion-segment-button value="dashboard" routerLink="/admin/dashboard">
+        <ion-label>Painel</ion-label>
+      </ion-segment-button>
+
+      <ion-segment-button value="users" routerLink="/admin/users">
+        <ion-label>Utilizadores</ion-label>
+      </ion-segment-button>
+
+      <ion-segment-button value="listings" routerLink="/admin/listings">
+        <ion-label>Anúncios</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+
+    <div class="admin-outlet">
+      <ion-router-outlet></ion-router-outlet>
+    </div>
+  </div>
+</ion-content>
+
+<ion-footer>
+  <div class="footer-inner">
+    <nav class="footer-links">
+      <a routerLink="/contact">Contacte-nos</a>
+      <a routerLink="/support">Suporte</a>
+      <a routerLink="/places">Voltar à app</a>
+    </nav>
+
+    <span class="footer-copy">© {{ year }} Stay+. Todos os direitos reservados.</span>
+  </div>
+</ion-footer>

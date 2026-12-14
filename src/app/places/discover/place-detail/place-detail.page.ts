@@ -110,7 +110,7 @@ export class PlaceDetailPage implements OnInit, OnDestroy {
         .subscribe(
           place => {
             this.place = place;
-            this.isBookable = place.userId !== fetchedUserId;
+            this.isBookable = new Date(place.availableTo) >= new Date();
             this.isLoading = false; // ✅ Stop loading spinner
           },
           error => {
@@ -222,3 +222,5 @@ export class PlaceDetailPage implements OnInit, OnDestroy {
     }
   }
 }
+
+

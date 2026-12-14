@@ -1,0 +1,135 @@
+<ion-content>
+  <ng-container *ngIf="!loading && !error">
+
+    <!-- Hero -->
+    <div class="hero">
+      <div class="hero-bg"></div>
+      <div class="hero-overlay"></div>
+      <div class="hero-content">
+        <div class="hero-label">Visão geral</div>
+        <div class="hero-title">Gestão do Stay+<br />num só lugar</div>
+        <div class="hero-sub">Anúncios, reservas e utilizadores da plataforma</div>
+      </div>
+    </div>
+
+    <!-- Search -->
+    <div class="search-wrap">
+      <div class="search-box">
+        <ion-icon name="search-outline" class="search-icon"></ion-icon>
+        <input
+          type="text"
+          placeholder="Pesquisar anúncios ou reservas..."
+          (input)="onSearch($any($event.target).value)" />
+      </div>
+    </div>
+
+    <!-- Summary -->
+    <div class="section">
+      <div class="section-head">
+        <span class="section-title">Resumo</span>
+      </div>
+      <div class="cards-row">
+        <div class="dest-card" role="button" tabindex="0"
+             (click)="goTo('users')" (keydown.enter)="goTo('users')">
+          <div class="dest-img">👥</div>
+          <div class="dest-info">
+            <div class="stat-value">{{ userCount }}</div>
+            <div class="stat-label">Utilizadores</div>
+          </div>
+        </div>
+
+        <div class="dest-card" role="button" tabindex="0"
+             (click)="goTo('users')" (keydown.enter)="goTo('users')">
+          <div class="dest-img">🛡️</div>
+          <div class="dest-info">
+            <div class="stat-value">{{ adminCount }}</div>
+            <div class="stat-label">Administradores</div>
+          </div>
+        </div>
+
+        <div class="dest-card" role="button" tabindex="0"
+             (click)="goTo('listings')" (keydown.enter)="goTo('listings')">
+          <div class="dest-img">🏠</div>
+          <div class="dest-info">
+            <div class="stat-value">{{ offerCount }}</div>
+            <div class="stat-label">Anúncios</div>
+          </div>
+        </div>
+
+        <div class="dest-card">
+          <div class="dest-img">📅</div>
+          <div class="dest-info">
+            <div class="stat-value">{{ bookingCount }}</div>
+            <div class="stat-label">Reservas</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent offers -->
+    <div class="section">
+      <div class="section-head">
+        <span class="section-title">Anúncios recentes</span>
+        <span class="section-link" (click)="goTo('listings')">Ver todos →</span>
+      </div>
+
+      <div class="cards-row" *ngIf="recentOffers.length">
+        <div class="dest-card" *ngFor="let o of recentOffers; trackBy: trackById"
+             (click)="goTo('listings')">
+          <div class="dest-img">
+            <img *ngIf="o.imageUrl; else offerFallback" [src]="o.imageUrl" alt="" />
+            <ng-template #offerFallback>🏡</ng-template>
+          </div>
+          <div class="dest-info">
+            <div class="dest-name">{{ o.title || 'Sem título' }}</div>
+            <div class="dest-loc" *ngIf="dateRange(o.availableFrom, o.availableTo) as range">{{ range }}</div>
+            <div class="dest-price" *ngIf="priceLabel(o.price) as price">Desde {{ price }}/noite</div>
+          </div>
+        </div>
+      </div>
+      <p class="empty" *ngIf="!recentOffers.length">Nenhum anúncio encontrado.</p>
+    </div>
+
+    <!-- Recent bookings -->
+    <div class="section">
+      <div class="section-head">
+        <span class="section-title">Reservas recentes</span>
+      </div>
+
+      <div class="stay-grid" *ngIf="recentBookings.length">
+        <div class="stay-card" *ngFor="let b of recentBookings; trackBy: trackById">
+          <div class="stay-body">
+            <span class="stay-tag">Reserva</span>
+            <div class="stay-name">{{ b.placeTitle || 'Reserva' }}</div>
+            <div class="stay-loc" *ngIf="guestName(b) as guest">{{ guest }}</div>
+            <div class="stay-row">
+              <div class="stay-price">{{ dateRange(b.bookedFrom, b.bookedTo) }}</div>
+              <div class="stay-rating" *ngIf="b.guestNumber">{{ b.guestNumber }} hóspede(s)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="empty" *ngIf="!recentBookings.length">Nenhuma reserva encontrada.</p>
+    </div>
+
+  </ng-container>
+
+  <div class="loading-state" *ngIf="loading">
+    <ion-spinner name="crescent" class="stayplus-spinner"></ion-spinner>
+  </div>
+
+  <div class="error-state" *ngIf="!loading && error">
+    <p>Não foi possível carregar os dados.</p>
+    <ion-button fill="outline" (click)="load()">Tentar novamente</ion-button>
+  </div>
+</ion-content>
+
+<!-- Full-screen image intro (zooms, then fades out as the page objects come in) -->
+<div class="intro" *ngIf="showIntro" [class.leaving]="introLeaving" (click)="skipIntro()">
+  <div class="intro-bg"></div>
+  <div class="intro-overlay"></div>
+  <div class="intro-card">
+    <img src="assets/images/logo.png" class="intro-logo" alt="Stay+" />
+    <div class="intro-tagline">Visão geral</div>
+  </div>
+</div>

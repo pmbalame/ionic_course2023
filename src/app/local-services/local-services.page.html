@@ -1,0 +1,99 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>{{ 'localServices.title' | translate }}</ion-title>
+  </ion-toolbar>
+  <ion-toolbar>
+    <ion-segment [(ngModel)]="selectedCategory" (ionChange)="onCategoryChange()" scrollable>
+      <ion-segment-button value="all">
+        <ion-icon name="grid-outline"></ion-icon>
+        <ion-label>{{ 'localServices.filterAll' | translate }}</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="taxi">
+        <ion-icon name="car-outline"></ion-icon>
+        <ion-label>{{ 'localServices.filterTaxi' | translate }}</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="car_rental">
+        <ion-icon name="key-outline"></ion-icon>
+        <ion-label>{{ 'localServices.filterCarRental' | translate }}</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="delivery">
+        <ion-icon name="bicycle-outline"></ion-icon>
+        <ion-label>{{ 'localServices.filterDelivery' | translate }}</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="cleaning">
+        <ion-icon name="sparkles-outline"></ion-icon>
+        <ion-label>{{ 'localServices.filterCleaning' | translate }}</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="security">
+        <ion-icon name="shield-checkmark-outline"></ion-icon>
+        <ion-label>{{ 'localServices.filterSecurity' | translate }}</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="loading-container" *ngIf="isLoading">
+    <ion-spinner color="primary"></ion-spinner>
+    <p>{{ 'localServices.loading' | translate }}</p>
+  </div>
+
+  <div class="services-container" *ngIf="!isLoading">
+    <div class="category-header" *ngFor="let category of visibleCategories">
+      <div class="category-title">
+        <ion-icon [name]="category.icon" [style.color]="category.color"></ion-icon>
+        <h3>{{category.label}}</h3>
+      </div>
+      <div class="service-cards">
+        <ion-card class="service-card" *ngFor="let service of category.services">
+          <div class="service-card-header" [style.background]="category.color">
+            <ion-icon [name]="category.icon"></ion-icon>
+            <span class="service-badge">{{category.label}}</span>
+          </div>
+          <ion-card-content>
+            <h4>{{service.name}}</h4>
+            <p class="service-city">
+              <ion-icon name="location-outline"></ion-icon>
+              {{service.city}}
+            </p>
+            <p class="service-description">{{service.description}}</p>
+            <p class="service-price" *ngIf="service.price">
+              <ion-icon name="pricetag-outline"></ion-icon>
+              {{service.price}}
+            </p>
+            <p class="service-hours" *ngIf="service.hours">
+              <ion-icon name="time-outline"></ion-icon>
+              {{service.hours}}
+            </p>
+            <div class="service-actions">
+              <ion-button size="small" fill="solid" color="primary"
+                (click)="callService(service.phone)" *ngIf="service.phone">
+                <ion-icon name="call-outline" slot="start"></ion-icon>
+                {{ 'localServices.call' | translate }}
+              </ion-button>
+              <ion-button size="small" fill="outline" color="success"
+                (click)="whatsapp(service.whatsapp)" *ngIf="service.whatsapp">
+                <ion-icon name="logo-whatsapp" slot="start"></ion-icon>
+                WhatsApp
+              </ion-button>
+              <ion-button size="small" fill="outline" color="tertiary"
+                (click)="openWeb(service.website)" *ngIf="service.website">
+                <ion-icon name="globe-outline" slot="start"></ion-icon>
+                {{ 'localServices.website' | translate }}
+              </ion-button>
+            </div>
+          </ion-card-content>
+        </ion-card>
+      </div>
+    </div>
+
+    <div class="empty-state" *ngIf="visibleCategories.length === 0">
+      <ion-icon name="search-outline"></ion-icon>
+      <h3>{{ 'localServices.noneFound' | translate }}</h3>
+      <p>{{ 'localServices.tryDifferent' | translate }}</p>
+    </div>
+  </div>
+</ion-content>

@@ -1,44 +1,11 @@
-import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { BehaviorSubject, of } from 'rxjs';
-import { take, map, tap, switchMap } from 'rxjs/operators';
+import { Injectable } from "@angular/core";
+import { HttpClient } from "@angular/common/http";
+import { BehaviorSubject, of } from "rxjs";
+import { take, map, tap, switchMap } from "rxjs/operators";
 
-import { Place } from './place.model';
-import { AuthService } from '../auth/auth.service';
-import { PlaceLocation } from './location.model';
-
-// [
-//   new Place(
-//     'p1',
-//     'Manhattan Mansion',
-//     'In the heart of New York City.',
-//     'https://lonelyplanetimages.imgix.net/mastheads/GettyImages-538096543_medium.jpg?sharp=10&vib=20&w=1200',
-//     149.99,
-//     new Date('2019-01-01'),
-//     new Date('2019-12-31'),
-//     'abc'
-//   ),
-//   new Place(
-//     'p2',
-//     "L'Amour Toujours",
-//     'A romantic place in Paris!',
-//     'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e6/Paris_Night.jpg/1024px-Paris_Night.jpg',
-//     189.99,
-//     new Date('2019-01-01'),
-//     new Date('2019-12-31'),
-//     'abc'
-//   ),
-//   new Place(
-//     'p3',
-//     'The Foggy Palace',
-//     'Not your average city trip!',
-//     'https://upload.wikimedia.org/wikipedia/commons/0/01/San_Francisco_with_two_bridges_and_the_fog.jpg',
-//     99.99,
-//     new Date('2019-01-01'),
-//     new Date('2019-12-31'),
-//     'abc'
-//   )
-// ]
+import { Place } from "./place.model";
+import { AuthService } from "../auth/auth.service";
+import { PlaceLocation } from "./location.model";
 
 interface PlaceData {
   availableFrom: string;
@@ -49,10 +16,11 @@ interface PlaceData {
   title: string;
   userId: string;
   location: PlaceLocation;
+  rentalType: string;
 }
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: "root"
 })
 export class PlacesService {
   private _places = new BehaviorSubject<Place[]>([]);
@@ -64,83 +32,69 @@ export class PlacesService {
   constructor(private authService: AuthService, private http: HttpClient) {}
 
   fetchPlaces() {
-    return this.authService.token.pipe(
-      take(1),
-      switchMap(token => {
-      return this.http.get<{ [key: string]: PlaceData }>(
-          `https://ioniccourse2023-default-rtdb.firebaseio.com/offered-places.json?auth=${token}`
-        );
-    }),
-        map(resData => {
-          const places = [];
-          for (const key in resData) {
-            if (Object.hasOwnProperty.call(resData, key)) {
-              places.push(
-                new Place(
-                  key,
-                  resData[key].title,
-                  resData[key].description,
-                  resData[key].imageUrl,
-                  resData[key].price,
-                  new Date(resData[key].availableFrom),
-                  new Date(resData[key].availableTo),
-                  resData[key].userId,
-                  resData[key].location
-                )
-              );
-            }
+    return this.http.get<{ [key: string]: PlaceData }>(
+      "https://ioniccourse2023-default-rtdb.firebaseio.com/offered-places.json"
+    ).pipe(
+      map(resData => {
+        const places = [];
+        for (const key in resData) {
+          if (Object.hasOwnProperty.call(resData, key)) {
+            places.push(new Place(
+              key,
+              resData[key].title,
+              resData[key].description,
+              resData[key].imageUrl,
+              resData[key].price,
+              new Date(resData[key].availableFrom),
+              new Date(resData[key].availableTo),
+              resData[key].userId,
+              resData[key].location,
+              ((resData[key].rentalType || "short_stay") as "short_stay" | "long_term") as "short_stay" | "long_term"
+            ));
           }
-          return places;
-          // return [];
-        }),
-        tap(places => {
-          this._places.next(places);
-        })
-      );
+        }
+        return places;
+      }),
+      tap(places => {
+        this._places.next(places);
+      })
+    );
   }
 
   getPlace(id: string) {
-    return this.authService.token.pipe(
-      take(1),
-      switchMap(token => {
-        console.log("Using token:", token); // Debugging
-      return this.http
-        .get<PlaceData>(
-          `https://ioniccourse2023-default-rtdb.firebaseio.com/offered-places/${id}.json?auth=${token}`
-        )
-    }),
-        map(placeData => {
-          if (!placeData) {
-            throw new Error("No place data found!");
-          }
-          return new Place(
-            id,
-            placeData?.title,
-            placeData?.description,
-            placeData?.imageUrl,
-            placeData.price,
-            new Date(placeData.availableFrom),
-            new Date(placeData.availableTo),
-            placeData.userId,
-            placeData.location
-          );
-        })
-      );
+    return this.http.get<PlaceData>(
+      `https://ioniccourse2023-default-rtdb.firebaseio.com/offered-places/${id}.json`
+    ).pipe(
+      map(placeData => {
+        if (!placeData) throw new Error("No place data found!");
+        return new Place(
+          id,
+          placeData.title,
+          placeData.description,
+          placeData.imageUrl,
+          placeData.price,
+          new Date(placeData.availableFrom),
+          new Date(placeData.availableTo),
+          placeData.userId,
+          placeData.location,
+          (placeData.rentalType || "short_stay") as "short_stay" | "long_term"
+        );
+      })
+    );
   }
 
   uploadImage(image: File) {
     const uploadData = new FormData();
-    uploadData.append('image', image);
+    uploadData.append("image", image);
     return this.authService.token.pipe(
       take(1),
       switchMap(token => {
-      return this.http.post<{imageUrl: string, imagePath: string}>(
-        'https://us-central1-ioniccourse2023.cloudfunctions.net/storeImage',
-        uploadData, {headers: {Authorization: 'Bearer ' + token}}
-      );
-    })
-  );
-
+        return this.http.post<{imageUrl: string, imagePath: string}>(
+          "https://us-central1-ioniccourse2023.cloudfunctions.net/storeImage",
+          uploadData, {headers: {Authorization: "Bearer " + token}}
+        );
+      })
+    );
   }
 
   addPlace(
@@ -150,72 +104,61 @@ export class PlacesService {
     dateFrom: Date,
     dateTo: Date,
     location: PlaceLocation,
-    imageUrl: string
+    imageUrl: string,
+    rentalType: string = "short_stay"
   ) {
     let generatedId: string;
     let fetchedUserId: string;
-    let newPlace : Place;
+    let newPlace: Place;
     return this.authService.userId.pipe(
       take(1),
       switchMap(userId => {
-          fetchedUserId = userId!;
-          return this.authService.token;
+        fetchedUserId = userId!;
+        return this.authService.token;
       }),
       take(1),
       switchMap(token => {
-      if (!fetchedUserId){
-        throw new Error('No user found!');
-      }
-      newPlace = new Place(
-        Math.random().toString(),
-        title,
-        description,
-        imageUrl,
-        price,
-        dateFrom,
-        dateTo,
-        fetchedUserId,
-        location
-      );
-      return this.http
-        .post<{ name: string }>(
-          `https://ioniccourse2023-default-rtdb.firebaseio.com/offered-places.json?auth=${token}`,
-          {
-            ...newPlace,
-            id: null
-          }
-        )
-  }),
-          switchMap(resData => {
-            generatedId = resData.name;
-            return this.places;
-          }),
-          take(1),
-          tap(places => {
-            newPlace.id = generatedId;
-            this._places.next(places.concat(newPlace));
-          })
+        if (!fetchedUserId) {
+          throw new Error("No user found!");
+        }
+        newPlace = new Place(
+          Math.random().toString(),
+          title,
+          description,
+          imageUrl,
+          price,
+          dateFrom,
+          dateTo,
+          fetchedUserId,
+          location,
+          rentalType as "short_stay" | "long_term"
         );
-
-
-    // return this.places.pipe(
-    //   take(1),
-    //   delay(1000),
-    //   tap(places => {
-    //     this._places.next(places.concat(newPlace));
-    //   })
-    // );
+        return this.http.post<{ name: string }>(
+          `https://ioniccourse2023-default-rtdb.firebaseio.com/offered-places.json?auth=${token}`,
+          { ...newPlace, id: null }
+        );
+      }),
+      switchMap(resData => {
+        generatedId = resData.name;
+        return this.places;
+      }),
+      take(1),
+      tap(places => {
+        newPlace.id = generatedId;
+        this._places.next(places.concat(newPlace));
+      })
+    );
   }
 
   updatePlace(placeId: string, title: string, description: string) {
     let updatedPlaces: Place[];
-    let fetchedToken: string ;
+    let fetchedToken: string;
     return this.authService.token.pipe(
       take(1),
       switchMap(token => {
-      fetchedToken = token!;
-      return this.places;
-    }),
+        fetchedToken = token!;
+        return this.places;
+      }),
       take(1),
       switchMap(places => {
         if (!places || places.length <= 0) {
@@ -237,7 +180,8 @@ export class PlacesService {
           oldPlace.availableFrom,
           oldPlace.availableTo,
           oldPlace.userId,
-          oldPlace.location
+          oldPlace.location,
+          oldPlace.rentalType
         );
         return this.http.put(
           `https://ioniccourse2023-default-rtdb.firebaseio.com/offered-places/${placeId}.json?auth=${fetchedToken}`,
@@ -250,3 +194,6 @@ export class PlacesService {
     );
   }
 }
+
+
+

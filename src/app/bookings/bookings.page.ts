@@ -3,6 +3,7 @@ import { Subscription } from 'rxjs';
 import { Booking } from './booking.model';
 import { BookingService } from './booking.service';
 import { IonItemSliding, LoadingController} from '@ionic/angular';
+import { PaysuiteService } from '../shared/payments/paysuite.service';
 
 @Component({
   selector: 'app-bookings',
@@ -14,7 +15,11 @@ export class BookingsPage implements OnInit, OnDestroy {
   isLoading = false;
   private bookingSub: Subscription = new Subscription;
 
-  constructor(private bookingService: BookingService, private loadingCtrl: LoadingController) { }
+  constructor(
+    private bookingService: BookingService,
+    private loadingCtrl: LoadingController,
+    private paysuite: PaysuiteService
+  ) {}
 
   ngOnInit() {
    this.bookingSub = this.bookingService.bookings.subscribe(bookings =>{
@@ -42,6 +47,12 @@ export class BookingsPage implements OnInit, OnDestroy {
 
 
   }
+
+  /** "Pay now": asks how to pay and sends the customer to the secure PaySuite page. */
+  pay(bookingId: string) {
+    this.paysuite.startPayment(bookingId);
+  }
+
   ngOnDestroy(){
     if(this.bookingSub){
       this.bookingSub.unsubscribe();

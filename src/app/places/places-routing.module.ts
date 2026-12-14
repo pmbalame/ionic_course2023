@@ -2,6 +2,7 @@ import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 
 import { PlacesPage } from './places.page';
+import { AuthGuard } from '../auth/auth.guard';
 
 const routes: Routes = [
   {
@@ -31,11 +32,13 @@ const routes: Routes = [
 
           {
             path: 'new',
-            loadChildren: () => import('./offers/new-offer/new-offer.module').then(m => m.NewOfferPageModule)
+            loadChildren: () => import('./offers/new-offer/new-offer.module').then(m => m.NewOfferPageModule),
+            canLoad: [AuthGuard]
           },
           {
             path: 'edit/:placeId',
-            loadChildren: () => import('./offers/edit-offer/edit-offer.module').then(m => m.EditOfferPageModule)
+            loadChildren: () => import('./offers/edit-offer/edit-offer.module').then(m => m.EditOfferPageModule),
+            canLoad: [AuthGuard]
           }
         ]
       },

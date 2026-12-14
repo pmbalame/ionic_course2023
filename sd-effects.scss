@@ -1,0 +1,51 @@
+/* ═══════════════════════════════════════════════════════════
+   STAYDISCOVER — Global Loading & Submit Effects
+   Append to bottom of src/global.scss
+   ═══════════════════════════════════════════════════════════ */
+
+.sd-spinner {
+  display: inline-flex; align-items: center; justify-content: center;
+  position: relative; width: 48px; height: 48px;
+  &::before, &::after { content: ''; position: absolute; border-radius: 50%; }
+  &::before { inset: 0; border: 3px solid transparent; border-top-color: #C4531E; animation: sd-spin 1.2s linear infinite; }
+  &::after  { inset: 8px; border: 3px solid transparent; border-top-color: #E8A020; animation: sd-spin 1.8s linear infinite reverse; }
+  .sd-dot { position: absolute; inset: 18px; border-radius: 50%; background: #1D9E75; animation: sd-pulse 1.2s ease-in-out infinite; }
+}
+
+.sd-loading-overlay {
+  position: fixed; inset: 0; background: rgba(26,24,20,0.88);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  z-index: 9999; gap: 20px; backdrop-filter: blur(4px);
+  .sd-loading-logo { width: 80px; height: 80px; object-fit: contain; animation: sd-breathe 2s ease-in-out infinite; filter: drop-shadow(0 4px 16px rgba(196,83,30,0.5)); }
+  .sd-loading-text { color: rgba(255,255,255,0.7); font-size: 13px; letter-spacing: 2px; font-family: Arial; }
+}
+
+ion-button.sd-submitting {
+  --background: #993C1D; --opacity: 0.85;
+  position: relative; overflow: hidden;
+  &::after { content: ''; position: absolute; top: 0; left: -100%; right: 0; bottom: 0;
+    background: linear-gradient(90deg, transparent 0%, rgba(232,160,32,0.3) 50%, transparent 100%);
+    animation: sd-shimmer 1.2s ease-in-out infinite; }
+}
+
+.sd-success-flash { animation: sd-flash 0.6s ease-out; }
+
+.sd-skeleton {
+  background: linear-gradient(90deg, #2A2520 25%, #3A3028 50%, #2A2520 75%);
+  background-size: 200% 100%; animation: sd-skeleton-wave 1.5s ease-in-out infinite; border-radius: 8px;
+}
+
+.sd-progress {
+  height: 3px; background: #2A2520; border-radius: 2px; overflow: hidden;
+  &::after { content: ''; display: block; height: 100%;
+    background: linear-gradient(90deg, #C4531E, #E8A020, #1D9E75);
+    animation: sd-progress 2s ease-in-out infinite; border-radius: 2px; }
+}
+
+@keyframes sd-spin         { to { transform: rotate(360deg); } }
+@keyframes sd-pulse        { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.4); opacity: 0.5; } }
+@keyframes sd-breathe      { 0%,100% { transform: scale(1); filter: drop-shadow(0 4px 16px rgba(196,83,30,0.5)); } 50% { transform: scale(1.08); filter: drop-shadow(0 8px 28px rgba(196,83,30,0.8)); } }
+@keyframes sd-shimmer      { 0% { left: -100%; } 100% { left: 100%; } }
+@keyframes sd-flash        { 0% { background: rgba(29,158,117,0.4); } 100% { background: transparent; } }
+@keyframes sd-skeleton-wave{ 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+@keyframes sd-progress     { 0% { width: 0%; margin-left: 0; } 50% { width: 70%; margin-left: 15%; } 100% { width: 0%; margin-left: 100%; } }

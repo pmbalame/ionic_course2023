@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
-import { Component, OnInit } from '@angular/core';
-import { LoadingController } from '@ionic/angular';
+import { Component, OnInit, ViewChild } from '@angular/core';
+import { LoadingController, IonModal } from '@ionic/angular';
 import { FormGroup, FormControl, Validators } from '@angular/forms';
 import { PlacesService } from '../../places.service';
 import { Router } from '@angular/router';
@@ -37,6 +37,10 @@ function base64toBlob(base64Data: any, contentType: any) {
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 export class NewOfferPage implements OnInit {
   form: FormGroup | any;
+  @ViewChild('modalFrom') modalFrom!: IonModal;
+  @ViewChild('modalTo') modalTo!: IonModal;
+  minDate: string = new Date().toISOString();
+  minDateTo: string = new Date(new Date().setDate(new Date().getDate() + 7)).toISOString();
   startDate: string | any;
   endDate: string | any;
   date: Date = new Date();
@@ -59,22 +63,19 @@ export class NewOfferPage implements OnInit {
         updateOn: 'blur',
         validators: [Validators.required, Validators.min(1)]
       }),
-      dateFrom: new FormControl(null, {
-        updateOn: 'blur',
-        validators: [Validators.required]
-      }),
-      dateTo: new FormControl(null, {
-        updateOn: 'blur',
-        validators: [Validators.required]
-      }),
+      dateFrom: new FormControl(new Date().toISOString(), { validators: [Validators.required] }),
+      dateTo: new FormControl(null, { validators: [Validators.required] }),
       location: new FormControl(null, {validators:[Validators.required]}),
+      rentalType: new FormControl('short_stay', { validators: [Validators.required] }),
       image: new FormControl(null)
-    });
+    })
+    ;
   }
   onLocationPicked(location: PlaceLocation){
     this.form.patchValue({location:location});
-
   }
+
+ 
   onImagePicked(imageData:string | File){
     let imageFile;
     if (typeof imageData === 'string') {
@@ -96,10 +97,15 @@ export class NewOfferPage implements OnInit {
   }
 
   onCreateOffer(){
-    if (!this.form.valid || !this.form.get('image').value){
+    console.log('Form valid:', this.form.valid);
+    console.log('Image value:', this.form.get('image').value);
+    Object.keys(this.form.controls).forEach(key => {
+      const ctrl = this.form.controls[key];
+      console.log(key, '- valid:', ctrl.valid, '- value:', ctrl.value, '- errors:', ctrl.errors);
+    });
+    if (!this.form.valid){
       return;
     }
-    //console.log(this.form.value);
     this.loadingCtrl
     .create({
       message: 'Creating place...'
@@ -117,7 +123,8 @@ export class NewOfferPage implements OnInit {
           new Date(this.form.value.dateFrom),
           new Date(this.form.value.dateTo),
           this.form.value.location,
-          uploadRes.imageUrl
+          uploadRes.imageUrl,
+          this.form.value.rentalType
           );
       })
     )
@@ -129,4 +136,39 @@ export class NewOfferPage implements OnInit {
         });
     });
   }
+
+  onDateFromChange(event: any) {
+    if (this.modalFrom) this.modalFrom.dismiss();
+  const value = event.detail.value;
+  this.form.patchValue({ dateFrom: value });
+  this.form.get('dateFrom').markAsTouched();
+  const newDateTo = new Date(value);
+  newDateTo.setDate(newDateTo.getDate() + 7);
+  this.minDateTo = newDateTo.toISOString();
+  this.form.patchValue({ dateTo: newDateTo.toISOString() });
+  }
+
+  onDateToChange(event: any) {
+    if (this.modalTo) this.modalTo.dismiss();
+    const value = event.detail.value;
+    this.form.patchValue({ dateTo: value });
+    this.form.get('dateTo').markAsTouched();
+  }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

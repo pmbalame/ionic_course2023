@@ -1,9 +1,21 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, OnDestroy } from '@angular/core';
 import { environment } from '../../environments/environment';
-import { BehaviorSubject, from } from 'rxjs';
-import { map, tap } from 'rxjs/operators';
+import { BehaviorSubject, from, of } from 'rxjs';
+import { map, tap, switchMap, catchError } from 'rxjs/operators';
 import { Preferences } from '@capacitor/preferences';
+import { Capacitor } from '@capacitor/core';
+import { FirebaseAuthentication } from '@capacitor-firebase/authentication';
+import { initializeApp, getApps } from 'firebase/app';
+import {
+  getAuth,
+  signInWithPopup,
+  GoogleAuthProvider,
+  FacebookAuthProvider,
+  TwitterAuthProvider,
+  OAuthProvider,
+  UserCredential
+} from 'firebase/auth';
 import { User } from './user.model';
 
 export interface AuthResponseData {
@@ -15,6 +27,7 @@ export interface AuthResponseData {
   expiresIn: string;
   registered?: boolean;
 }
+
 export interface AuthErrorResponse {
   error: {
     error: {
@@ -23,149 +36,557 @@ export interface AuthErrorResponse {
   };
 }
 
+export interface UserProfile {
+  fullName?: string;
+  email?: string;
+  profileType?: string;
+  ageRange?: string;
+  birthday?: string;
+  gender?: string;
+  nationality?: string;
+  idNumber?: string;
+  occupation?: string;
+  phone?: string;
+  emergencyPhone?: string;
+  country?: string;
+  city?: string;
+  paymentMethod?: string;
+  paymentAccount?: string;
+  paymentName?: string;
+  [key: string]: any;
+}
+
+interface NormalizedSocialUser {
+  uid: string;
+  email: string;
+  displayName: string;
+  idToken: string;
+}
+
+interface StoredAuthData {
+  userId: string;
+  token: string;
+  tokenExpirationDate: string;   // when the raw Firebase ID token expires (~1hr from issue)
+  sessionExpirationDate: string; // when the APP should force a real logout (7 days from login)
+  email: string;
+  refreshToken?: string;         // only present for email/password logins
+  authMethod: 'password' | 'google' | 'facebook' | 'twitter' | 'apple';
+}
+
+// How long the user stays logged into the app without re-entering credentials.
+const SESSION_DURATION_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
+
+// Refresh the ID token a few minutes before it actually expires, not at the last second.
+const TOKEN_REFRESH_MARGIN_MS = 5 * 60 * 1000; // 5 min
 
 @Injectable({
   providedIn: 'root'
 })
 export class AuthService implements OnDestroy {
   private _user = new BehaviorSubject<User | null>(null);
-  private activeLogoutTimer: any;
+  private _userProfile = new BehaviorSubject<UserProfile | null>(null);
+  private refreshTimer: any;
+  private currentAuthMethod: StoredAuthData['authMethod'] | null = null;
+
+  // True once autoLogin() has finished its restoration attempt (success or
+  // fail) at app startup. Guards that depend on knowing "are we logged in
+  // or not" (like adminGuard) should wait for this before checking auth
+  // state, otherwise a guard evaluated on a fresh page load can race ahead
+  // of session restoration and incorrectly conclude "not logged in".
+  private _authReady = new BehaviorSubject<boolean>(false);
+  get authReady$() {
+    return this._authReady.asObservable();
+  }
 
   get userIsAuthenticated() {
-    return this._user.asObservable().pipe(
-      map(user => {
-        return !!user?.token;
-      })
-    );
+    return this._user.asObservable().pipe(map(user => !!user?.token));
   }
 
   get userId() {
-    return this._user.asObservable().pipe(
-      map(user => {
-        return user?.id || null;
-      })
-    );
+    return this._user.asObservable().pipe(map(user => user?.id || null));
   }
 
   get token() {
-    return this._user.asObservable().pipe(
-      map(user => {
-        return user?.token || null;
-      })
-    );
+    return this._user.asObservable().pipe(map(user => user?.token || null));
+  }
+
+  get userProfile() {
+    return this._userProfile.asObservable();
   }
 
   constructor(private http: HttpClient) {}
 
+  /**
+   * Call this once on app startup (see app.component.ts). Tries, in order:
+   *   1. A live native/web Firebase Auth session (covers Google/Facebook/X/Apple
+   *      logins, since those SDKs already persist their own session across app
+   *      kills/restarts independently of our own Preferences bookkeeping).
+   *   2. Our own stored email/password session in Preferences, honoring the
+   *      7-day sessionExpirationDate rather than the raw 1hr token expiry.
+   */
   autoLogin() {
+    return this.tryRestoreSocialSession().pipe(
+      switchMap(restored => {
+        if (restored) return of(true);
+        return this.tryRestoreStoredSession();
+      }),
+      tap(() => this._authReady.next(true))
+    );
+  }
+
+  private tryRestoreSocialSession() {
+    if (Capacitor.isNativePlatform()) {
+      return from(FirebaseAuthentication.getCurrentUser()).pipe(
+        switchMap(result => {
+          const user = result?.user;
+          if (!user) return of(false);
+          return from(FirebaseAuthentication.getIdToken()).pipe(
+            switchMap(tokenResult => this.hydrateFromSocialUser(user.uid, user.email || '', tokenResult.token, 'google')),
+            map(() => true)
+          );
+        }),
+        catchError(() => of(false))
+      );
+    }
+
+    this.ensureFirebaseApp();
+    const currentUser = getAuth().currentUser;
+    if (!currentUser) return of(false);
+
+    return from(currentUser.getIdToken()).pipe(
+      switchMap(idToken => this.hydrateFromSocialUser(currentUser.uid, currentUser.email || '', idToken, 'google')),
+      map(() => true),
+      catchError(() => of(false))
+    );
+  }
+
+  private hydrateFromSocialUser(uid: string, email: string, idToken: string, method: StoredAuthData['authMethod']) {
+    // Social sessions rely on the native/web SDK's own long-lived persistence,
+    // so we still set a 7-day app-level boundary for consistency, but the
+    // underlying SDK will keep giving us fresh tokens well beyond that if the
+    // user keeps using the app (refreshed on every foreground/app-resume).
+    const tokenExpirationTime = new Date(Date.now() + 60 * 60 * 1000);
+    const sessionExpirationTime = new Date(Date.now() + SESSION_DURATION_MS);
+    const appUser = new User(uid, email, idToken, tokenExpirationTime);
+
+    this.currentAuthMethod = method;
+    this._user.next(appUser);
+    this.storeAuthData({
+      userId: uid,
+      token: idToken,
+      tokenExpirationDate: tokenExpirationTime.toISOString(),
+      sessionExpirationDate: sessionExpirationTime.toISOString(),
+      email,
+      authMethod: method
+    });
+    this.scheduleTokenRefresh(tokenExpirationTime, sessionExpirationTime);
+
+    return this.fetchUserProfile(uid, idToken);
+  }
+
+  private tryRestoreStoredSession() {
     return from(Preferences.get({ key: 'authData' })).pipe(
-      map(storedData => {
-        if (!storedData || !storedData.value) {
-          return null;
+      switchMap(storedData => {
+        if (!storedData || !storedData.value) return of(false);
+
+        const parsed = JSON.parse(storedData.value) as StoredAuthData;
+        const sessionExpiration = new Date(parsed.sessionExpirationDate);
+
+        // 7-day app-level boundary reached: force a real login.
+        if (sessionExpiration <= new Date()) {
+          Preferences.remove({ key: 'authData' });
+          return of(false);
         }
-        const parsedData = JSON.parse(storedData.value) as {
-          token: string;
-          tokenExpirationDate: string;
-          userId: string;
-          email: string;
-        };
-        const expirationTime = new Date(parsedData.tokenExpirationDate);
-        if (expirationTime <= new Date()) {
-          return null;
+
+        this.currentAuthMethod = parsed.authMethod;
+        const tokenExpiration = new Date(parsed.tokenExpirationDate);
+        const appUser = new User(parsed.userId, parsed.email, parsed.token, tokenExpiration);
+
+        // Optimistically restore the UI immediately, even if the cached ID
+        // token itself has gone stale (likely, if the app was closed a while)
+        // — then refresh it silently right away.
+        this._user.next(appUser);
+        this.scheduleTokenRefresh(tokenExpiration, sessionExpiration);
+
+        const profileFetch = this.fetchUserProfile(parsed.userId, parsed.token);
+
+        if (tokenExpiration <= new Date() && parsed.refreshToken) {
+          return this.refreshEmailPasswordToken(parsed.refreshToken, sessionExpiration).pipe(
+            switchMap(() => profileFetch),
+            map(() => true)
+          );
         }
-        const user = new User(
-          parsedData.userId,
-          parsedData.email,
-          parsedData.token,
-          expirationTime
-        );
-        return user;
+
+        return profileFetch.pipe(map(() => true));
       }),
-      tap(user => {
-        if (user) {
-          this._user.next(user);
-          this.autoLogout(user.tokenDuration);
-        }
-      }),
-      map(user => {
-        return !!user;
-      })
+      catchError(() => of(false))
     );
   }
 
   signup(email: string, password: string) {
-    return this.http
-      .post<AuthResponseData>(
-        `https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${environment.firebaseAPIKey}`,
-        { email: email, password: password, returnSecureToken: true }
-      )
-      .pipe(tap(this.setUserData.bind(this)));
+    return this.http.post<AuthResponseData>(
+      `https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${environment.firebaseAPIKey}`,
+      { email, password, returnSecureToken: true }
+    ).pipe(tap(this.setUserData.bind(this)));
   }
 
   login(email: string, password: string) {
-    return this.http
-      .post<AuthResponseData>(
-        `https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${environment.firebaseAPIKey}`,
-        { email: email, password: password, returnSecureToken: true }
+    return this.http.post<AuthResponseData>(
+      `https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${environment.firebaseAPIKey}`,
+      { email, password, returnSecureToken: true }
+    ).pipe(
+      tap(this.setUserData.bind(this)),
+      switchMap((resData: AuthResponseData) =>
+        this.fetchUserProfile(resData.localId, resData.idToken).pipe(
+          map(() => resData)
+        )
       )
-      .pipe(tap(this.setUserData.bind(this)));
+    );
+  }
+
+  private ensureFirebaseApp() {
+    if (getApps().length === 0) {
+      initializeApp({
+        apiKey: 'AIzaSyDkSCMjY14Tfku1haUwf_5ri9xYg9uCAZA',
+        authDomain: 'ioniccourse2023.firebaseapp.com',
+        databaseURL: 'https://ioniccourse2023-default-rtdb.firebaseio.com',
+        projectId: 'ioniccourse2023',
+        storageBucket: 'ioniccourse2023.appspot.com',
+        messagingSenderId: '79264411761',
+        appId: '1:79264411761:web:32ef4908bb359763d46bd0'
+      });
+      console.log('[AuthService] Firebase app initialized locally (fallback path).');
+    }
+  }
+
+  signInWithGoogle() {
+    if (Capacitor.isNativePlatform()) {
+      return from(FirebaseAuthentication.signInWithGoogle()).pipe(
+        switchMap(result => this.handleNativeSocialResult(result, 'google')),
+        catchError(err => {
+          console.error('[AuthService] signInWithGoogle (native) failed:', err);
+          return of(null);
+        })
+      );
+    }
+    return this.signInWithPopupWeb(new GoogleAuthProvider(), 'signInWithGoogle', 'google');
+  }
+
+  signInWithFacebook() {
+    if (Capacitor.isNativePlatform()) {
+      return from(FirebaseAuthentication.signInWithFacebook()).pipe(
+        switchMap(result => this.handleNativeSocialResult(result, 'facebook')),
+        catchError(err => {
+          console.error('[AuthService] signInWithFacebook (native) failed:', err);
+          return of(null);
+        })
+      );
+    }
+    return this.signInWithPopupWeb(new FacebookAuthProvider(), 'signInWithFacebook', 'facebook');
+  }
+
+  signInWithApple() {
+    if (Capacitor.isNativePlatform()) {
+      return from(FirebaseAuthentication.signInWithApple()).pipe(
+        switchMap(result => this.handleNativeSocialResult(result, 'apple')),
+        catchError(err => {
+          console.error('[AuthService] signInWithApple (native) failed:', err);
+          return of(null);
+        })
+      );
+    }
+    return this.signInWithPopupWeb(new OAuthProvider('apple.com'), 'signInWithApple', 'apple');
+  }
+
+  signInWithTwitter() {
+    if (Capacitor.isNativePlatform()) {
+      return from(FirebaseAuthentication.signInWithTwitter()).pipe(
+        switchMap(result => this.handleNativeSocialResult(result, 'twitter')),
+        catchError(err => {
+          console.error('[AuthService] signInWithTwitter (native) failed:', err);
+          return of(null);
+        })
+      );
+    }
+    return this.signInWithPopupWeb(new TwitterAuthProvider(), 'signInWithTwitter', 'twitter');
+  }
+
+  private signInWithPopupWeb(
+    provider: GoogleAuthProvider | FacebookAuthProvider | TwitterAuthProvider | OAuthProvider,
+    callerName: string,
+    method: StoredAuthData['authMethod']
+  ) {
+    this.ensureFirebaseApp();
+    const auth = getAuth();
+
+    return from(signInWithPopup(auth, provider)).pipe(
+      switchMap((credential: UserCredential) => {
+        return from(credential.user.getIdToken()).pipe(
+          switchMap(idToken => {
+            const normalized: NormalizedSocialUser = {
+              uid: credential.user.uid,
+              email: credential.user.email || '',
+              displayName: credential.user.displayName || '',
+              idToken
+            };
+            return this.finalizeSocialLogin(normalized, method);
+          })
+        );
+      }),
+      catchError(err => {
+        console.error(`[AuthService] ${callerName} (web) failed:`, err);
+        return of(null);
+      })
+    );
+  }
+
+  private handleNativeSocialResult(result: any, method: StoredAuthData['authMethod']) {
+    const user = result?.user;
+    const credential = result?.credential;
+
+    if (!user || !credential?.idToken) {
+      return of(null);
+    }
+
+    return from(FirebaseAuthentication.getIdToken()).pipe(
+      switchMap(tokenResult => {
+        const normalized: NormalizedSocialUser = {
+          uid: user.uid,
+          email: user.email || '',
+          displayName: user.displayName || '',
+          idToken: tokenResult.token
+        };
+        return this.finalizeSocialLogin(normalized, method);
+      })
+    );
+  }
+
+  private finalizeSocialLogin(user: NormalizedSocialUser, method: StoredAuthData['authMethod']) {
+    const tokenExpirationTime = new Date(Date.now() + 60 * 60 * 1000);
+    const sessionExpirationTime = new Date(Date.now() + SESSION_DURATION_MS);
+    const appUser = new User(user.uid, user.email, user.idToken, tokenExpirationTime);
+
+    this.currentAuthMethod = method;
+    this._user.next(appUser);
+    this.storeAuthData({
+      userId: user.uid,
+      token: user.idToken,
+      tokenExpirationDate: tokenExpirationTime.toISOString(),
+      sessionExpirationDate: sessionExpirationTime.toISOString(),
+      email: user.email,
+      authMethod: method
+    });
+    this.scheduleTokenRefresh(tokenExpirationTime, sessionExpirationTime);
+
+    return this.fetchUserProfile(user.uid, user.idToken).pipe(
+      switchMap(profile => {
+        if (profile) {
+          return of(profile);
+        }
+        const seedProfile: UserProfile = {
+          fullName: user.displayName,
+          email: user.email
+        };
+        return this.saveUserProfile(user.uid, user.idToken, seedProfile).pipe(
+          map(() => seedProfile)
+        );
+      })
+    );
+  }
+
+  signOutSocial() {
+    if (Capacitor.isNativePlatform()) {
+      return from(FirebaseAuthentication.signOut()).pipe(
+        catchError(err => {
+          console.error('[AuthService] signOutSocial (native) failed:', err);
+          return of(null);
+        })
+      );
+    }
+    return from(getAuth().signOut()).pipe(
+      catchError(err => {
+        console.error('[AuthService] signOutSocial (web) failed:', err);
+        return of(null);
+      })
+    );
+  }
+
+  sendVerificationEmail(idToken: string) {
+    return this.http.post(
+      `https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key=${environment.firebaseAPIKey}`,
+      { requestType: 'VERIFY_EMAIL', idToken }
+    );
+  }
+
+  checkEmailVerified(idToken: string) {
+    return this.http.post<any>(
+      `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${environment.firebaseAPIKey}`,
+      { idToken }
+    ).pipe(map((res: any) => res.users[0].emailVerified as boolean));
+  }
+
+  saveUserProfile(userId: string, token: string, profileData: any) {
+    return this.http.put(
+      `https://ioniccourse2023-default-rtdb.firebaseio.com/users/${userId}.json?auth=${token}`,
+      profileData
+    ).pipe(
+      tap(() => this._userProfile.next(profileData)),
+      catchError(err => {
+        console.error('[AuthService] saveUserProfile failed:', err);
+        return of(null);
+      })
+    );
+  }
+
+  fetchUserProfile(userId: string, token: string) {
+    return this.http.get<UserProfile>(
+      `https://ioniccourse2023-default-rtdb.firebaseio.com/users/${userId}.json?auth=${token}`
+    ).pipe(
+      tap((profile: UserProfile) => {
+        console.log('[AuthService] fetchUserProfile result:', profile);
+        this._userProfile.next(profile || null);
+      }),
+      catchError(err => {
+        console.error('[AuthService] fetchUserProfile failed:', err);
+        this._userProfile.next(null);
+        return of(null);
+      })
+    );
   }
 
   logout() {
-    if (this.activeLogoutTimer) {
-      clearTimeout(this.activeLogoutTimer);
-    }
+    if (this.refreshTimer) clearTimeout(this.refreshTimer);
     this._user.next(null);
+    this._userProfile.next(null);
+    this.currentAuthMethod = null;
     Preferences.remove({ key: 'authData' });
+    this.signOutSocial().subscribe();
   }
 
   ngOnDestroy() {
-    if (this.activeLogoutTimer) {
-      clearTimeout(this.activeLogoutTimer);
-    }
+    if (this.refreshTimer) clearTimeout(this.refreshTimer);
   }
 
-  private autoLogout(duration: number) {
-    if (this.activeLogoutTimer) {
-      clearTimeout(this.activeLogoutTimer);
-    }
-    this.activeLogoutTimer = setTimeout(() => {
+  /**
+   * Schedules a SILENT token refresh shortly before the raw Firebase ID
+   * token expires (~1hr), rather than logging the user out. Only forces a
+   * real logout once the 7-day app-level session boundary is reached.
+   */
+  private scheduleTokenRefresh(tokenExpiration: Date, sessionExpiration: Date) {
+    if (this.refreshTimer) clearTimeout(this.refreshTimer);
+
+    if (sessionExpiration <= new Date()) {
       this.logout();
-    }, duration);
+      return;
+    }
+
+    const msUntilRefresh = Math.max(
+      tokenExpiration.getTime() - Date.now() - TOKEN_REFRESH_MARGIN_MS,
+      0
+    );
+
+    this.refreshTimer = setTimeout(() => {
+      this.performSilentRefresh(sessionExpiration);
+    }, msUntilRefresh);
+  }
+
+  private performSilentRefresh(sessionExpiration: Date) {
+    if (sessionExpiration <= new Date()) {
+      this.logout();
+      return;
+    }
+
+    if (this.currentAuthMethod === 'password') {
+      Preferences.get({ key: 'authData' }).then(stored => {
+        if (!stored?.value) { this.logout(); return; }
+        const parsed = JSON.parse(stored.value) as StoredAuthData;
+        if (!parsed.refreshToken) { this.logout(); return; }
+        this.refreshEmailPasswordToken(parsed.refreshToken, sessionExpiration).subscribe({
+          error: () => this.logout()
+        });
+      });
+      return;
+    }
+
+    // Social: ask the native/web SDK for a fresh token (it manages its own
+    // long-lived session internally, so this should succeed as long as the
+    // user hasn't explicitly signed out of that provider elsewhere).
+    const refresh$ = Capacitor.isNativePlatform()
+      ? from(FirebaseAuthentication.getIdToken({ forceRefresh: true })).pipe(map(r => r.token))
+      : from(getAuth().currentUser?.getIdToken(true) ?? Promise.reject('no current user'));
+
+    refresh$.pipe(
+      switchMap(newToken => {
+        const currentUser = this._user.value;
+        if (!currentUser) return of(null);
+
+        const newTokenExpiration = new Date(Date.now() + 60 * 60 * 1000);
+        const updatedUser = new User(currentUser.id, currentUser.email, newToken, newTokenExpiration);
+        this._user.next(updatedUser);
+        this.storeAuthData({
+          userId: currentUser.id,
+          token: newToken,
+          tokenExpirationDate: newTokenExpiration.toISOString(),
+          sessionExpirationDate: sessionExpiration.toISOString(),
+          email: currentUser.email,
+          authMethod: this.currentAuthMethod!
+        });
+        this.scheduleTokenRefresh(newTokenExpiration, sessionExpiration);
+        return of(newToken);
+      }),
+      catchError(err => {
+        console.error('[AuthService] Silent social token refresh failed:', err);
+        this.logout();
+        return of(null);
+      })
+    ).subscribe();
+  }
+
+  private refreshEmailPasswordToken(refreshToken: string, sessionExpiration: Date) {
+    return this.http.post<any>(
+      `https://securetoken.googleapis.com/v1/token?key=${environment.firebaseAPIKey}`,
+      `grant_type=refresh_token&refresh_token=${refreshToken}`,
+      { headers: { 'Content-Type': 'application/x-www-form-urlencoded' } }
+    ).pipe(
+      tap(res => {
+        const newTokenExpiration = new Date(Date.now() + Number(res.expires_in) * 1000);
+        const updatedUser = new User(res.user_id, this._user.value?.email || '', res.id_token, newTokenExpiration);
+        this.currentAuthMethod = 'password';
+        this._user.next(updatedUser);
+        this.storeAuthData({
+          userId: res.user_id,
+          token: res.id_token,
+          tokenExpirationDate: newTokenExpiration.toISOString(),
+          sessionExpirationDate: sessionExpiration.toISOString(),
+          email: this._user.value?.email || '',
+          refreshToken: res.refresh_token,
+          authMethod: 'password'
+        });
+        this.scheduleTokenRefresh(newTokenExpiration, sessionExpiration);
+      })
+    );
   }
 
   private setUserData(userData: AuthResponseData) {
-    const expirationTime = new Date(
-      new Date().getTime() + +userData.expiresIn * 1000
-    );
-    const user = new User(
-      userData.localId,
-      userData.email,
-      userData.idToken,
-      expirationTime
-    );
+    const tokenExpirationTime = new Date(Date.now() + +userData.expiresIn * 1000);
+    const sessionExpirationTime = new Date(Date.now() + SESSION_DURATION_MS);
+    const user = new User(userData.localId, userData.email, userData.idToken, tokenExpirationTime);
+
+    this.currentAuthMethod = 'password';
     this._user.next(user);
-    this.autoLogout(user.tokenDuration);
-    this.storeAuthData(
-      userData.localId,
-      userData.idToken,
-      expirationTime.toISOString(),
-      userData.email
-    );
+    this.storeAuthData({
+      userId: userData.localId,
+      token: userData.idToken,
+      tokenExpirationDate: tokenExpirationTime.toISOString(),
+      sessionExpirationDate: sessionExpirationTime.toISOString(),
+      email: userData.email,
+      refreshToken: userData.refreshToken,
+      authMethod: 'password'
+    });
+    this.scheduleTokenRefresh(tokenExpirationTime, sessionExpirationTime);
   }
 
-  private storeAuthData(
-    userId: string,
-    token: string,
-    tokenExpirationDate: string,
-    email: string
-  ) {
-    const data = JSON.stringify({
-      userId: userId,
-      token: token,
-      tokenExpirationDate: tokenExpirationDate,
-      email: email
-    });
-    Preferences.set({ key: 'authData', value: data });
+  private storeAuthData(data: StoredAuthData) {
+    Preferences.set({ key: 'authData', value: JSON.stringify(data) });
   }
 }

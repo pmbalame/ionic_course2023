@@ -1,0 +1,14 @@
+ion-toolbar { --background: #1A1814; --color: white; }
+.edu-content { --background: #F5F0E8; }
+.edu-hero { background: linear-gradient(135deg, #3B6D11, #1D9E75); padding: 20px 16px 16px;
+  .hero-text { color: white; font-size: 18px; font-weight: 600; margin-bottom: 4px; }
+  .hero-sub  { color: rgba(255,255,255,0.75); font-size: 13px; } }
+.chip-scroll { display: flex; gap: 8px; padding: 12px 12px 4px; overflow-x: auto; ion-chip { flex-shrink: 0; } }
+.places-list { padding: 8px 12px 80px; display: flex; flex-direction: column; gap: 10px; }
+.place-card { background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  .place-name { font-size: 15px; font-weight: 600; color: #1A1814; margin: 8px 0 4px; }
+  .place-address { font-size: 12px; color: #7A7570; display: flex; align-items: center; gap: 4px; margin-bottom: 4px; ion-icon { font-size: 13px; color: #C4531E; } }
+  .detail-row { font-size: 12px; color: #7A7570; display: flex; align-items: center; gap: 4px; margin-bottom: 8px; ion-icon { font-size: 13px; } }
+  .courses { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 10px; }
+  .course-tag { background: #E1F5EE; color: #085041; font-size: 11px; padding: 2px 8px; border-radius: 12px; font-weight: 500; }
+  .btn-row { display: flex; gap: 8px; } }

@@ -1,0 +1,105 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start"><ion-back-button defaultHref="/places/tabs/discover"></ion-back-button></ion-buttons>
+    <ion-title>{{ 'healthcare.title' | translate }}</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="toggle24h()" [color]="show24hOnly ? 'warning' : 'light'">
+        <ion-icon name="moon-outline" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="healthcare-content">
+
+  <!-- EMERGENCY NUMBERS STRIP -->
+  <div class="emergency-strip">
+    <div class="emergency-label">{{ 'healthcare.emergency' | translate }}</div>
+    <div class="emergency-row">
+      <div *ngFor="let e of emergencyNumbers" class="emergency-btn" (click)="call(e.number)">
+        <ion-icon [name]="e.icon" [color]="e.color"></ion-icon>
+        <div class="e-label">{{ e.labelKey | translate }}</div>
+        <div class="e-number">{{ e.number }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 24H FILTER NOTICE -->
+  <div *ngIf="show24hOnly" class="filter-notice">
+    <ion-icon name="moon-outline"></ion-icon>
+    {{ 'healthcare.show24hNotice' | translate }}
+  </div>
+
+  <!-- TYPE FILTER CHIPS -->
+  <div class="chip-scroll">
+    <ion-chip *ngFor="let t of types"
+      [color]="selectedType === t.value ? 'primary' : 'medium'"
+      (click)="onTypeChange(t.value)"
+      style="flex-shrink: 0;">
+      <ion-icon [name]="t.icon"></ion-icon>
+      <ion-label>{{ t.labelKey | translate }}</ion-label>
+    </ion-chip>
+  </div>
+
+  <!-- LOADING -->
+  <div *ngIf="isLoading" style="text-align:center; padding:40px;">
+    <ion-spinner name="crescent" color="primary"></ion-spinner>
+  </div>
+
+  <!-- PLACES LIST -->
+  <div class="places-list" *ngIf="!isLoading">
+
+    <div *ngIf="filtered.length === 0" style="text-align:center; padding:40px;">
+      <ion-icon name="medical-outline" style="font-size:48px; color:#ccc;"></ion-icon>
+      <p style="color:#7A7570; margin-top:12px;">{{ 'healthcare.noneFound' | translate }}</p>
+    </div>
+
+    <div *ngFor="let place of filtered" class="place-card">
+
+      <!-- BADGES ROW -->
+      <div class="badge-row">
+        <ion-badge [color]="getTypeColor(place.type)" class="type-badge">
+          <ion-icon [name]="getTypeIcon(place.type)"></ion-icon>
+          {{ place.type }}
+        </ion-badge>
+        <ion-badge color="success" *ngIf="place.open24h" class="hours-badge">
+          <ion-icon name="moon-outline"></ion-icon> 24h
+        </ion-badge>
+        <ion-badge color="danger" *ngIf="place.emergency" class="hours-badge">
+          <ion-icon name="pulse-outline"></ion-icon> {{ 'healthcare.urgency' | translate }}
+        </ion-badge>
+      </div>
+
+      <!-- NAME AND ADDRESS -->
+      <div class="place-name">{{ place.name }}</div>
+      <div class="place-address">
+        <ion-icon name="location-outline"></ion-icon>
+        {{ place.address }}
+      </div>
+
+      <!-- SPECIALISMS -->
+      <div *ngIf="place.specialisms?.length" class="specialisms">
+        <span *ngFor="let s of place.specialisms" class="specialism-tag">{{ s }}</span>
+      </div>
+
+      <!-- OPENING HOURS -->
+      <div *ngIf="place.openingHours && !place.open24h" class="opening-hours">
+        <ion-icon name="time-outline"></ion-icon> {{ place.openingHours }}
+      </div>
+
+      <!-- CALL BUTTONS -->
+      <div class="call-row">
+        <ion-button fill="outline" color="primary" size="small" (click)="call(place.phone)">
+          <ion-icon name="call-outline" slot="start"></ion-icon>
+          {{ 'healthcare.call' | translate }}
+        </ion-button>
+        <ion-button *ngIf="place.emergencyPhone" fill="solid" color="danger" size="small" (click)="call(place.emergencyPhone)">
+          <ion-icon name="pulse-outline" slot="start"></ion-icon>
+          {{ 'healthcare.emergency' | translate }}
+        </ion-button>
+      </div>
+
+    </div>
+  </div>
+
+</ion-content>

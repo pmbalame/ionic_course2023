@@ -1,4 +1,4 @@
-export class Booking {
+﻿export class Booking {
   constructor(
     public id: string,
     public placeId: string,
@@ -9,6 +9,15 @@ export class Booking {
     public lastName: string,
     public guestNumber: number,
     public bookedFrom: Date,
-    public bookedTo: Date
+    public bookedTo: Date,
+    // 'unpaid' | 'pending' | 'paid' | 'failed'. Only the server can set 'paid' (see the Firebase rules).
+    public paymentStatus: string = 'unpaid',
+    public includeMeals: boolean = false,
+    public includeEvents: boolean = false,
+    public includeHistoricTours: boolean = false,
+    // How many of the guests are men, women and children (guestNumber is the total).
+    public guestsMen: number = 0,
+    public guestsWomen: number = 0,
+    public guestsChildren: number = 0
   ) {}
 }
