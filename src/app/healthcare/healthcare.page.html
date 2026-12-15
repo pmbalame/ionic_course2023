@@ -48,6 +48,10 @@
 
   <!-- PLACES LIST -->
   <div class="places-list" *ngIf="!isLoading">
+    <div class="sp-empty" *ngIf="filtered.length === 0">
+      <ion-icon name="file-tray-outline"></ion-icon>
+      <p>{{ 'common.emptyList' | translate }}</p>
+    </div>
 
     <div *ngIf="filtered.length === 0" style="text-align:center; padding:40px;">
       <ion-icon name="medical-outline" style="font-size:48px; color:#ccc;"></ion-icon>

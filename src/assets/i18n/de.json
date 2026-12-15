@@ -357,7 +357,8 @@
   "common": {
     "done": "Done",
     "cancel": "Cancel",
-    "close": "Close"
+    "close": "Close",
+    "emptyList": "Nothing here yet."
   },
   "host": {
     "becomeHost": "Become a host",

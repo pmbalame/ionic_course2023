@@ -37,8 +37,13 @@
     </div>
   </div>
 
+  <div class="sp-empty" *ngIf="!isLoading && (!booking || allMenuItems.length === 0)">
+    <ion-icon name="restaurant-outline"></ion-icon>
+    <p>{{ 'common.emptyList' | translate }}</p>
+  </div>
+
   <!-- DAY GRID -->
-  <div class="day-list" *ngIf="!isLoading">
+  <div class="day-list" *ngIf="!isLoading && allMenuItems.length > 0">
     <div class="day-card" *ngFor="let day of daySlots">
 
       <div class="day-header">

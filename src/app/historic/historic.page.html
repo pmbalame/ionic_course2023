@@ -24,6 +24,10 @@
   </div>
 
   <div class="places-list" *ngIf="!isLoading">
+    <div class="sp-empty" *ngIf="filtered.length === 0">
+      <ion-icon name="file-tray-outline"></ion-icon>
+      <p>{{ 'common.emptyList' | translate }}</p>
+    </div>
     <div *ngFor="let place of filtered" class="place-card">
 
       <div class="card-image-wrap" *ngIf="place.imageUrl">

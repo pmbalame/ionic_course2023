@@ -7,6 +7,10 @@
  *   node scripts/reset-data.js --confirm         apaga ofertas, reservas e pagamentos
  *   node scripts/reset-data.js --users --confirm também apaga os utilizadores que não
  *                                                são administradores (perfil + conta de login)
+ *   node scripts/reset-data.js --all --confirm   aplicação "fresh": apaga TODOS os nós da base
+ *                                                de dados (conteúdos, entidades, chats, sorteios,
+ *                                                anúncios, ...) e todas as contas que não são de
+ *                                                administrador. Mantém só os administradores.
  *
  * Antes de apagar, guarda uma cópia completa em backups/rtdb-<data>.json
  * (a pasta backups/ não vai para o Git).
@@ -14,7 +18,7 @@
  * Precisa da chave da conta de serviço do Firebase, que NUNCA vai para o Git:
  *   service-account-key.json na raiz do projecto (ou indique outro ficheiro com --key caminho).
  *
- * Mantém sempre: conteúdos (events, jobListings, healthcare, education, faith,
+ * Sem --all mantém: conteúdos (events, jobListings, healthcare, education, faith,
  * historic, authorities) e os papéis de administrador (roles).
  */
 const fs = require('fs');
@@ -35,7 +39,8 @@ const TRANSACTIONAL_NODES = [
 
 const args = process.argv.slice(2);
 const confirm = args.includes('--confirm');
-const includeUsers = args.includes('--users');
+const wipeAll = args.includes('--all');
+const includeUsers = wipeAll || args.includes('--users');
 const keyArg = args.indexOf('--key');
 
 function findKey() {
@@ -65,14 +70,26 @@ async function main() {
 
   console.log(confirm ? '\n*** MODO REAL: os registos serão apagados ***\n' : '\n(Simulação: nada é apagado. Use --confirm para apagar.)\n');
 
-  for (const node of TRANSACTIONAL_NODES) {
+  // With --all every top-level node goes, except users/roles (handled below, admins are kept).
+  const nodes = wipeAll
+    ? Object.keys(snapshot).filter(n => n !== 'users' && n !== 'roles')
+    : TRANSACTIONAL_NODES;
+  for (const node of nodes) {
     console.log(`  ${node.padEnd(16)} ${count(snapshot[node])} registo(s) a apagar`);
   }
 
   let usersToDelete = [];
   if (includeUsers) {
-    usersToDelete = Object.keys(snapshot.users || {}).filter(uid => !adminUids.has(uid));
-    const withoutType = usersToDelete.filter(uid => !(snapshot.users[uid] || {}).profileType).length;
+    // Profiles in the database plus login accounts that never created a profile.
+    const uids = new Set(Object.keys(snapshot.users || {}));
+    let pageToken;
+    do {
+      const page = await admin.auth().listUsers(1000, pageToken);
+      page.users.forEach(u => uids.add(u.uid));
+      pageToken = page.pageToken;
+    } while (pageToken);
+    usersToDelete = [...uids].filter(uid => !adminUids.has(uid));
+    const withoutType = usersToDelete.filter(uid => !((snapshot.users || {})[uid] || {}).profileType).length;
     console.log(`  users            ${usersToDelete.length} utilizador(es) a apagar (${withoutType} sem tipo de perfil); ${adminUids.size} administrador(es) mantido(s)`);
   } else {
     const all = Object.keys(snapshot.users || {});
@@ -93,7 +110,7 @@ async function main() {
   console.log(`\nCópia de segurança: ${file}`);
 
   const updates = {};
-  for (const node of TRANSACTIONAL_NODES) updates[node] = null;
+  for (const node of nodes) updates[node] = null;
   for (const uid of usersToDelete) {
     updates[`users/${uid}`] = null;
     updates[`roles/${uid}`] = null;

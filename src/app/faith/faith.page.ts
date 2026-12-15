@@ -75,44 +75,11 @@ export class FaithPage implements OnInit {
     return map[type] || 'medium';
   }
 
+  /** No built-in sample data: the list comes only from the database (fresh app). */
+
   getSampleData(): FaithPlace[] {
-    return [
-      { id: 'f1', name: 'Catedral de Nossa Senhora de Fatima', type: 'catholic', city: 'Maputo',
-        address: 'Av. Eduardo Mondlane, Maputo', phone: '+258 21 490107',
-        schedule: 'Missa: Dom 07h, 09h, 11h, 18h30 | Seg-Sab 06h30',
-        languages: ['Portugues'], imageUrl: 'https://images.unsplash.com/photo-1548625361-58a9d86b2e2d?w=800' },
-      { id: 'f2', name: 'Igreja de Santo Antonio de Polana', type: 'catholic', city: 'Maputo',
-        address: 'Av. Julius Nyerere, Polana, Maputo', phone: '+258 21 491234',
-        schedule: 'Missa: Dom 08h, 10h, 18h | Sab 18h30',
-        languages: ['Portugues', 'Ingles'] },
-      { id: 'f3', name: 'Mesquita Central de Maputo', type: 'mosque', city: 'Maputo',
-        address: 'Av. 24 de Julho, Maputo', phone: '+258 21 320555',
-        schedule: 'Salah diaria. Jumua: Sex 13h00',
-        languages: ['Portugues', 'Arabe'], imageUrl: 'https://images.unsplash.com/photo-1585503418537-88331351ad99?w=800' },
-      { id: 'f4', name: 'Mesquita de Maxaquene', type: 'mosque', city: 'Maputo',
-        address: 'Bairro Maxaquene, Maputo',
-        schedule: 'Salah 5 vezes por dia. Jumua: Sex 12h30',
-        languages: ['Portugues', 'Macua'] },
-      { id: 'f5', name: 'Igreja Metodista Unida', type: 'protestant', city: 'Maputo',
-        address: 'Av. Karl Marx, Maputo', phone: '+258 21 300678',
-        schedule: 'Culto: Dom 08h e 10h30 | Estudo Biblico: Qua 18h',
-        languages: ['Portugues', 'Ronga'] },
-      { id: 'f6', name: 'Igreja Universal do Reino de Deus', type: 'protestant', city: 'Maputo',
-        address: 'Av. Acordos de Lusaka, Maputo', phone: '+258 21 401234',
-        schedule: 'Dom-Sex: 07h, 10h, 15h, 18h, 20h',
-        languages: ['Portugues'] },
-      { id: 'f7', name: 'Centro Comunitario Polana', type: 'community', city: 'Maputo',
-        address: 'Rua das Flores, Polana, Maputo', phone: '+258 21 490999',
-        schedule: 'Seg-Sex 08h-17h | Sab 09h-13h',
-        languages: ['Portugues', 'Ingles'] },
-      { id: 'f8', name: 'Catedral Nossa Senhora de Fatima Beira', type: 'catholic', city: 'Beira',
-        address: 'Rua Major Serpa Pinto, Beira',
-        schedule: 'Missa: Dom 07h, 09h, 17h',
-        imageUrl: 'https://images.unsplash.com/photo-1510076857177-7470076d4098?w=800' },
-      { id: 'f9', name: 'Mesquita de Nacala', type: 'mosque', city: 'Nacala',
-        address: 'Centro de Nacala, Nacala',
-        schedule: 'Salah diaria. Jumua: Sex 12h30',
-        languages: ['Macua', 'Portugues'] },
-    ];
+
+    return [];
+
   }
 }

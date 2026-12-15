@@ -24,7 +24,7 @@
   <div *ngIf="!isLoading && filteredEvents.length === 0"
        style="text-align:center; padding: 60px 20px;">
     <ion-icon name="calendar-outline" style="font-size: 48px; color: #ccc;"></ion-icon>
-    <p style="color: #7A7570; margin-top: 12px;">Nenhum evento encontrado</p>
+    <p style="color: #7A7570; margin-top: 12px;">{{ 'common.emptyList' | translate }}</p>
   </div>
 
   <div style="padding: 8px 12px 80px;" *ngIf="!isLoading && filteredEvents.length > 0">
