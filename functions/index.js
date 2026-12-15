@@ -1,7 +1,13 @@
-﻿'use strict';
+'use strict';
 
 /**
- * PaySuite integration for Stay+.
+ * Payments for Stay+:
+ *  - e2Payments: M-Pesa / e-Mola. The customer gets a prompt on the phone and types the PIN
+ *    (payMobile). Simple sign-up for small businesses.
+ *  - PaySuite (optional): its own payment page, also for cards (createPayment + webhook).
+ * Each one is switched on simply by setting its secrets; "none" keeps it off.
+ *
+ * PaySuite details:
  *
  * Why this runs on a server: the PaySuite API token is secret. If it were in the
  * Ionic app, anyone could read it in the browser and create or refund payments.
@@ -26,6 +32,11 @@ const PAYSUITE_API = 'https://paysuite.tech/api/v1';
 // Set with:  firebase functions:secrets:set PAYSUITE_TOKEN   (never write them in code)
 const PAYSUITE_TOKEN = defineSecret('PAYSUITE_TOKEN');
 const PAYSUITE_WEBHOOK_SECRET = defineSecret('PAYSUITE_WEBHOOK_SECRET');
+// e2Payments (M-Pesa / e-Mola push to the phone). Answer "none" for any you do not have yet.
+const E2PAYMENTS_CLIENT_ID = defineSecret('E2PAYMENTS_CLIENT_ID');
+const E2PAYMENTS_CLIENT_SECRET = defineSecret('E2PAYMENTS_CLIENT_SECRET');
+const E2PAYMENTS_MPESA_WALLET = defineSecret('E2PAYMENTS_MPESA_WALLET');
+const E2PAYMENTS_EMOLA_WALLET = defineSecret('E2PAYMENTS_EMOLA_WALLET');
 
 // Where PaySuite may send the customer back after paying. Add your real site address.
 const ALLOWED_RETURN_ORIGINS = ['http://localhost:8100', 'http://localhost:8101'];
@@ -114,11 +125,179 @@ function safeReturnUrl(value) {
 /* ------------------------------------------------------------------ */
 /* 1) App asks for a payment link                                       */
 /* ------------------------------------------------------------------ */
-function paymentsConfigured() {
-  const token = (PAYSUITE_TOKEN.value() || '').trim();
-  return token.length >= 20 && !/^(none|nenhum|placeholder|x+)$/i.test(token);
+/* ------------------------------------------------------------------ */
+/* Which payment services are set up                                    */
+/* ------------------------------------------------------------------ */
+/*
+ * A secret left as "none" (or anything too short) means "not contracted yet".
+ * The app asks paymentMethods first and only offers what really works.
+ */
+function secretSet(secret, minLength) {
+  let value = '';
+  try {
+    value = (secret.value() || '').trim();
+  } catch (e) {
+    return false;
+  }
+  return value.length >= (minLength || 3) && !/^(none|nenhum|placeholder|x+|-)$/i.test(value);
 }
 
+function paysuiteConfigured() {
+  return secretSet(PAYSUITE_TOKEN, 20);
+}
+
+function e2Configured(method) {
+  const wallet = method === 'emola' ? E2PAYMENTS_EMOLA_WALLET : E2PAYMENTS_MPESA_WALLET;
+  return secretSet(E2PAYMENTS_CLIENT_ID, 6) && secretSet(E2PAYMENTS_CLIENT_SECRET, 10) && secretSet(wallet, 3);
+}
+
+class HttpError extends Error {
+  constructor(code, message) {
+    super(message);
+    this.code = code;
+  }
+}
+
+/** Who is asking? Verify the Firebase login token. */
+async function callerUid(req) {
+  const idToken = (req.get('Authorization') || '').replace(/^Bearer\s+/i, '');
+  try {
+    return (await admin.auth().verifyIdToken(idToken)).uid;
+  } catch (e) {
+    throw new HttpError(401, 'Sessão inválida. Inicie sessão novamente.');
+  }
+}
+
+/**
+ * Everything both payment services check first: the booking exists, is the caller's,
+ * is not paid or blocked, and the amount (worked out HERE, never sent by the app).
+ */
+async function loadPayableBooking(uid, bookingId) {
+  if (typeof bookingId !== 'string' || !/^[-\w]{10,40}$/.test(bookingId)) {
+    throw new HttpError(400, 'Reserva inválida.');
+  }
+  const bookingSnap = await db().ref(`bookings/${bookingId}`).get();
+  if (!bookingSnap.exists()) {
+    throw new HttpError(404, 'Reserva não encontrada.');
+  }
+  const booking = bookingSnap.val();
+  if (booking.userId !== uid) {
+    throw new HttpError(403, 'Esta reserva não é sua.');
+  }
+  if (booking.paymentStatus === 'paid') {
+    throw new HttpError(409, 'Esta reserva já foi paga.');
+  }
+  if (booking.blocked) {
+    throw new HttpError(409, 'Esta reserva excede o limite anual do plano grátis e não pode ser paga.');
+  }
+
+  const offer = (await db().ref(`offered-places/${booking.placeId}`).get()).val();
+  const fullAmount = computeAmount(booking, offer);
+  const discount = await serverDiscount(booking, offer, uid, bookingId);
+  const amount = Math.round(fullAmount * (100 - discount)) / 100;
+  if (!(amount >= 1)) {
+    throw new HttpError(422, 'Não foi possível calcular o valor desta reserva.');
+  }
+  // More guests than the place allows? (50 when the place sets no limit)
+  const maxGuests = Number(offer && offer.maxGuests) >= 1 ? Number(offer.maxGuests) : 50;
+  const guests = Number(booking.guestNumber);
+  if (!(guests >= 1 && guests <= maxGuests)) {
+    throw new HttpError(422, 'Número de hóspedes inválido para este alojamento.');
+  }
+  return { booking, offer, fullAmount, discount, amount };
+}
+
+/** Unique reference (letters and numbers only, max 50 characters). */
+function newReference(bookingId) {
+  return ('BK' + bookingId.replace(/[^A-Za-z0-9]/g, '') + Date.now().toString(36)).slice(0, 50);
+}
+
+/**
+ * The money arrived: confirm the booking, once. Used by the PaySuite webhook and by the
+ * M-Pesa / e-Mola push. Returns 'paid', 'already' or the reason it was not confirmed.
+ */
+async function confirmPaid(reference, record, collectedAmount, extra) {
+  const paymentRef = db().ref(`payments/${reference}`);
+  if (Math.abs(Number(collectedAmount) - Number(record.amount)) > 0.009) {
+    console.error('[confirmPaid] amount mismatch', reference, collectedAmount, record.amount);
+    await paymentRef.update({ flag: 'amount_mismatch', reportedAmount: Number(collectedAmount) });
+    return 'amount_mismatch';
+  }
+  // The booking must still be what was paid for (same place and dates). If it changed,
+  // the money arrived but the booking is NOT confirmed: an admin reviews the "flag".
+  const current = (await db().ref(`bookings/${record.bookingId}`).get()).val();
+  const snap = record.snapshot || {};
+  if (
+    !current ||
+    current.placeId !== snap.placeId ||
+    current.bookedFrom !== snap.bookedFrom ||
+    current.bookedTo !== snap.bookedTo
+  ) {
+    console.error('[confirmPaid] booking changed after the payment started', reference);
+    await paymentRef.update({ flag: 'booking_changed' });
+    return 'booking_changed';
+  }
+  // Only the first success counts (a service may report the same payment twice).
+  const tx = await paymentRef.child('status').transaction(cur => (cur === 'paid' ? undefined : 'paid'));
+  if (!tx.committed) {
+    return 'already';
+  }
+  await paymentRef.update(Object.assign({ paidAt: admin.database.ServerValue.TIMESTAMP }, extra || {}));
+  await db().ref(`bookings/${record.bookingId}`).update({
+    paymentStatus: 'paid',
+    paidAt: admin.database.ServerValue.TIMESTAMP,
+    paymentReference: reference
+  });
+  return 'paid';
+}
+
+async function markFailed(reference, record, extra) {
+  const paymentRef = db().ref(`payments/${reference}`);
+  const tx = await paymentRef.child('status').transaction(cur => (cur === 'pending' ? 'failed' : undefined));
+  if (tx.committed) {
+    if (extra) {
+      await paymentRef.update(extra);
+    }
+    // Do not overwrite a newer attempt that already replaced this one.
+    const booking = (await db().ref(`bookings/${record.bookingId}`).get()).val();
+    if (booking && booking.paymentReference === reference) {
+      await db().ref(`bookings/${record.bookingId}`).update({ paymentStatus: 'failed' });
+    }
+  }
+}
+
+function sendError(res, err, where) {
+  if (err instanceof HttpError) {
+    return fail(res, err.code, err.message);
+  }
+  console.error(`[${where}] unexpected error`, err);
+  return fail(res, 500, 'Erro inesperado. Tente novamente.');
+}
+
+/* ------------------------------------------------------------------ */
+/* 0) What can the customer pay with?                                   */
+/* ------------------------------------------------------------------ */
+exports.paymentMethods = functions
+  .region(REGION)
+  .runWith({ secrets: [PAYSUITE_TOKEN, E2PAYMENTS_CLIENT_ID, E2PAYMENTS_CLIENT_SECRET, E2PAYMENTS_MPESA_WALLET, E2PAYMENTS_EMOLA_WALLET] })
+  .https.onRequest(async (req, res) => {
+    if (cors(req, res)) {
+      return;
+    }
+    const paysuite = paysuiteConfigured();
+    return res.json({
+      status: 'success',
+      // direct push to the phone (e2Payments) when set up, else through the PaySuite page
+      mpesa: e2Configured('mpesa') ? 'push' : paysuite ? 'checkout' : false,
+      emola: e2Configured('emola') ? 'push' : paysuite ? 'checkout' : false,
+      card: paysuite ? 'checkout' : false,
+      other: paysuite ? 'checkout' : false
+    });
+  });
+
+/* ------------------------------------------------------------------ */
+/* 1) PaySuite: app asks for a payment page link                        */
+/* ------------------------------------------------------------------ */
 exports.createPayment = functions
   .region(REGION)
   .runWith({ secrets: [PAYSUITE_TOKEN] })
@@ -129,52 +308,28 @@ exports.createPayment = functions
     if (req.method !== 'POST') {
       return fail(res, 405, 'Use POST.');
     }
-    // No payment provider contracted yet (token left as a placeholder such as "none").
-    if (!paymentsConfigured()) {
+    // No PaySuite contract yet (token left as a placeholder such as "none").
+    if (!paysuiteConfigured()) {
       return fail(res, 503, 'Pagamentos online ainda não disponíveis. Escolha pagar depois / no local.');
     }
 
     try {
-      // Who is asking? Verify the Firebase login token.
-      const idToken = (req.get('Authorization') || '').replace(/^Bearer\s+/i, '');
-      let uid;
-      try {
-        uid = (await admin.auth().verifyIdToken(idToken)).uid;
-      } catch (e) {
-        return fail(res, 401, 'Sessão inválida. Inicie sessão novamente.');
-      }
-
+      const uid = await callerUid(req);
       const { bookingId, method, returnUrl } = req.body || {};
-      if (typeof bookingId !== 'string' || !/^[-\w]{10,40}$/.test(bookingId)) {
-        return fail(res, 400, 'Reserva inválida.');
-      }
       if (method !== undefined && method !== null && !ALLOWED_METHODS.includes(method)) {
         return fail(res, 400, 'Método de pagamento inválido.');
       }
-
-      // The booking must exist and belong to the person asking.
-      const bookingSnap = await db().ref(`bookings/${bookingId}`).get();
-      if (!bookingSnap.exists()) {
-        return fail(res, 404, 'Reserva não encontrada.');
-      }
-      const booking = bookingSnap.val();
-      if (booking.userId !== uid) {
-        return fail(res, 403, 'Esta reserva não é sua.');
-      }
-      if (booking.paymentStatus === 'paid') {
-        return fail(res, 409, 'Esta reserva já foi paga.');
-      }
-      if (booking.blocked) {
-        return fail(res, 409, 'Esta reserva excede o limite anual do plano grátis e não pode ser paga.');
-      }
+      const { booking, fullAmount, discount, amount } = await loadPayableBooking(uid, bookingId);
 
       // Still-valid link for the same booking? Hand it back instead of creating another.
       if (booking.paymentReference) {
         const prev = (await db().ref(`payments/${booking.paymentReference}`).get()).val();
         if (
           prev &&
+          prev.provider !== 'e2payments' &&
           prev.status === 'pending' &&
           prev.uid === uid &&
+          prev.checkoutUrl &&
           (!method || prev.method === method) &&
           Date.now() - Number(prev.createdAt) < REUSE_PENDING_MS
         ) {
@@ -188,24 +343,7 @@ exports.createPayment = functions
         }
       }
 
-      const offer = (await db().ref(`offered-places/${booking.placeId}`).get()).val();
-      const fullAmount = computeAmount(booking, offer);
-      const discount = await serverDiscount(booking, offer, uid, bookingId);
-      const amount = Math.round(fullAmount * (100 - discount)) / 100;
-      if (!(amount >= 1)) {
-        return fail(res, 422, 'Não foi possível calcular o valor desta reserva.');
-      }
-
-      // More guests than the place allows? (10 when the place sets no limit, like the app)
-      const maxGuests = Number(offer && offer.maxGuests) >= 1 ? Number(offer.maxGuests) : 50;
-      const guests = Number(booking.guestNumber);
-      if (!(guests >= 1 && guests <= maxGuests)) {
-        return fail(res, 422, 'Número de hóspedes inválido para este alojamento.');
-      }
-
-      // Unique reference (letters and numbers only, max 50 characters).
-      const reference = ('BK' + bookingId.replace(/[^A-Za-z0-9]/g, '') + Date.now().toString(36)).slice(0, 50);
-
+      const reference = newReference(bookingId);
       const payload = {
         amount: amount.toFixed(2),
         reference,
@@ -238,6 +376,7 @@ exports.createPayment = functions
       await db().ref(`payments/${reference}`).set({
         uid,
         bookingId,
+        provider: 'paysuite',
         amount,
         fullAmount,
         discountPercent: discount,
@@ -246,27 +385,14 @@ exports.createPayment = functions
         paysuiteId: json.data.id,
         checkoutUrl: json.data.checkout_url,
         // What the price was calculated from. The webhook checks the booking still matches.
-        snapshot: {
-          placeId: booking.placeId,
-          bookedFrom: booking.bookedFrom,
-          bookedTo: booking.bookedTo
-        },
+        snapshot: { placeId: booking.placeId, bookedFrom: booking.bookedFrom, bookedTo: booking.bookedTo },
         createdAt: admin.database.ServerValue.TIMESTAMP
       });
-      await db().ref(`bookings/${bookingId}`).update({
-        paymentStatus: 'pending',
-        paymentReference: reference
-      });
+      await db().ref(`bookings/${bookingId}`).update({ paymentStatus: 'pending', paymentReference: reference });
 
-      return res.json({
-        status: 'success',
-        checkoutUrl: json.data.checkout_url,
-        reference,
-        amount
-      });
+      return res.json({ status: 'success', checkoutUrl: json.data.checkout_url, reference, amount });
     } catch (err) {
-      console.error('[createPayment] unexpected error', err);
-      return fail(res, 500, 'Erro inesperado. Tente novamente.');
+      return sendError(res, err, 'createPayment');
     }
   });
 
@@ -287,7 +413,9 @@ exports.paysuiteWebhook = functions
     if (req.method !== 'POST') {
       return res.status(405).send('Use POST.');
     }
-
+    if (!secretSet(PAYSUITE_WEBHOOK_SECRET, 8)) {
+      return res.status(503).send('Not configured.');
+    }
     // Only believe messages that PaySuite signed with our secret.
     if (!req.rawBody || !signatureMatches(req.rawBody, req.get('X-Signature'), PAYSUITE_WEBHOOK_SECRET.value())) {
       console.warn('[paysuiteWebhook] bad signature');
@@ -299,62 +427,18 @@ exports.paysuiteWebhook = functions
       if (!data || typeof data.reference !== 'string') {
         return res.status(200).json({ ignored: 'no reference' });
       }
-
-      const paymentRef = db().ref(`payments/${data.reference}`);
-      const record = (await paymentRef.get()).val();
+      const record = (await db().ref(`payments/${data.reference}`).get()).val();
       if (!record) {
         // Not ours (or already cleaned up). Answer 200 so PaySuite stops retrying.
         return res.status(200).json({ ignored: 'unknown reference' });
       }
-
       if (event === 'payment.success') {
-        // The amount PaySuite collected must match what we asked for.
-        if (Math.abs(Number(data.amount) - Number(record.amount)) > 0.009) {
-          console.error('[paysuiteWebhook] amount mismatch', data, record);
-          await paymentRef.update({ flag: 'amount_mismatch', reportedAmount: Number(data.amount) });
-          return res.status(200).json({ ignored: 'amount mismatch' });
-        }
-
-        // The booking must still be what was paid for (nobody changed the dates or the place
-        // after getting the link). If it changed, the money arrived but we do NOT confirm
-        // the booking: an admin has to review it (see the "flag" on the payment).
-        const current = (await db().ref(`bookings/${record.bookingId}`).get()).val();
-        const snap = record.snapshot || {};
-        if (
-          !current ||
-          current.placeId !== snap.placeId ||
-          current.bookedFrom !== snap.bookedFrom ||
-          current.bookedTo !== snap.bookedTo
-        ) {
-          console.error('[paysuiteWebhook] booking changed after the link was created', data.reference);
-          await paymentRef.update({ flag: 'booking_changed' });
-          return res.status(200).json({ ignored: 'booking changed' });
-        }
-
-        // Only the first success counts (PaySuite may send the same event again).
-        const tx = await paymentRef.child('status').transaction(cur => (cur === 'paid' ? undefined : 'paid'));
-        if (tx.committed) {
-          await paymentRef.update({
-            paidAt: admin.database.ServerValue.TIMESTAMP,
-            paysuiteId: data.id || record.paysuiteId
-          });
-          await db().ref(`bookings/${record.bookingId}`).update({
-            paymentStatus: 'paid',
-            paidAt: admin.database.ServerValue.TIMESTAMP,
-            paymentReference: data.reference
-          });
-        }
-      } else if (event === 'payment.failed') {
-        const tx = await paymentRef.child('status').transaction(cur => (cur === 'pending' ? 'failed' : undefined));
-        if (tx.committed) {
-          // Do not overwrite a newer attempt that already replaced this one.
-          const booking = (await db().ref(`bookings/${record.bookingId}`).get()).val();
-          if (booking && booking.paymentReference === data.reference) {
-            await db().ref(`bookings/${record.bookingId}`).update({ paymentStatus: 'failed' });
-          }
-        }
+        const result = await confirmPaid(data.reference, record, data.amount, { paysuiteId: data.id || record.paysuiteId || null });
+        return res.status(200).json({ received: true, result });
       }
-
+      if (event === 'payment.failed') {
+        await markFailed(data.reference, record);
+      }
       return res.status(200).json({ received: true });
     } catch (err) {
       console.error('[paysuiteWebhook] unexpected error', err);
@@ -363,9 +447,184 @@ exports.paysuiteWebhook = functions
     }
   });
 
+/* ------------------------------------------------------------------ */
+/* 3) e2Payments: M-Pesa / e-Mola push straight to the customer's phone */
+/* ------------------------------------------------------------------ */
+/*
+ * How it works (from e2Payments' official SDK, github.com/Explicador/e2Payments-php-sdk):
+ *   POST {E2_API}/oauth/token  {grant_type:'client_credentials', client_id, client_secret}
+ *        -> {token_type, access_token, expires_in}
+ *   POST {E2_API}/v1/c2b/mpesa-payment/{walletId}  {client_id, amount, phone, reference}
+ * The customer gets a prompt on the phone and types the PIN. The call only answers when the
+ * payment is done or refused (up to ~3 minutes): 200/201 = paid, 400 = refused (no balance,
+ * wrong PIN, time out), 401/403 = our credentials or wallet are wrong.
+ * e-Mola uses the same call on /v1/c2b/emola-payment/{walletId} with an e-Mola wallet.
+ */
+const E2_API = 'https://e2payments.explicador.co.mz';
+const E2_PATHS = { mpesa: 'mpesa-payment', emola: 'emola-payment' };
+// Mozambique: M-Pesa (Vodacom) 84/85, e-Mola (Movitel) 86/87.
+const E2_PREFIXES = { mpesa: ['84', '85'], emola: ['86', '87'] };
+const E2_WAIT_MS = 170 * 1000;
+// One push at a time per booking (a second tap must not charge twice).
+const E2_LOCK_MS = 4 * 60 * 1000;
+
+let e2Token = null; // { value, expiresAt } cached while the function instance is warm
+
+async function e2AccessToken() {
+  if (e2Token && e2Token.expiresAt > Date.now() + 60000) {
+    return e2Token.value;
+  }
+  const response = await fetch(`${E2_API}/oauth/token`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify({
+      grant_type: 'client_credentials',
+      client_id: E2PAYMENTS_CLIENT_ID.value().trim(),
+      client_secret: E2PAYMENTS_CLIENT_SECRET.value().trim()
+    })
+  });
+  const json = await response.json().catch(() => null);
+  if (!response.ok || !json || !json.access_token) {
+    console.error('[e2Payments] token refused', response.status, json && (json.message || json.error));
+    throw new HttpError(502, 'O serviço de pagamentos não aceitou as credenciais. Contacte o suporte.');
+  }
+  const seconds = Number(json.expires_in) > 0 ? Number(json.expires_in) : 3600;
+  e2Token = { value: `${json.token_type || 'Bearer'} ${json.access_token}`, expiresAt: Date.now() + seconds * 1000 };
+  return e2Token.value;
+}
+
+/** "+258 84 123 4567" -> "841234567". Empty string when it is not a number of that wallet. */
+function normalizePhone(value, method) {
+  let digits = String(value || '').replace(/\D/g, '');
+  if (digits.length === 12 && digits.startsWith('258')) {
+    digits = digits.slice(3);
+  }
+  return digits.length === 9 && E2_PREFIXES[method].includes(digits.slice(0, 2)) ? digits : '';
+}
+
+/** Readable reason from e2Payments' answer (it varies), without leaking internals. */
+function e2Reason(json) {
+  const text = json && (json.message || json.error || (json.response && json.response.message));
+  return typeof text === 'string' ? text.slice(0, 160) : '';
+}
+
+exports.payMobile = functions
+  .region(REGION)
+  .runWith({
+    secrets: [E2PAYMENTS_CLIENT_ID, E2PAYMENTS_CLIENT_SECRET, E2PAYMENTS_MPESA_WALLET, E2PAYMENTS_EMOLA_WALLET],
+    timeoutSeconds: 240
+  })
+  .https.onRequest(async (req, res) => {
+    if (cors(req, res)) {
+      return;
+    }
+    if (req.method !== 'POST') {
+      return fail(res, 405, 'Use POST.');
+    }
+    const { bookingId, method, phone } = req.body || {};
+    if (!E2_PATHS[method]) {
+      return fail(res, 400, 'Método de pagamento inválido.');
+    }
+    if (!e2Configured(method)) {
+      return fail(res, 503, 'Este método de pagamento ainda não está disponível. Escolha pagar depois / no local.');
+    }
+
+    let lockRef = null;
+    try {
+      const uid = await callerUid(req);
+      const msisdn = normalizePhone(phone, method);
+      if (!msisdn) {
+        return fail(res, 400, method === 'mpesa'
+          ? 'Número M-Pesa inválido (deve começar por 84 ou 85, 9 dígitos).'
+          : 'Número e-Mola inválido (deve começar por 86 ou 87, 9 dígitos).');
+      }
+      const { booking, fullAmount, discount, amount } = await loadPayableBooking(uid, bookingId);
+      // Mobile wallets charge whole meticais.
+      const charge = Math.round(amount);
+
+      lockRef = db().ref(`paymentLocks/${bookingId}`);
+      const lock = await lockRef.transaction(cur => (cur && Date.now() - Number(cur) < E2_LOCK_MS ? undefined : Date.now()));
+      if (!lock.committed) {
+        lockRef = null; // not ours: leave it
+        return fail(res, 409, 'Já existe um pagamento em curso para esta reserva. Confirme no telemóvel ou aguarde alguns minutos.');
+      }
+
+      const reference = newReference(bookingId);
+      const record = {
+        uid,
+        bookingId,
+        provider: 'e2payments',
+        method,
+        // only the last 3 digits are kept, the full number is not needed afterwards
+        phoneEnd: msisdn.slice(-3),
+        amount: charge,
+        fullAmount,
+        discountPercent: discount,
+        status: 'pending',
+        snapshot: { placeId: booking.placeId, bookedFrom: booking.bookedFrom, bookedTo: booking.bookedTo },
+        createdAt: admin.database.ServerValue.TIMESTAMP
+      };
+      await db().ref(`payments/${reference}`).set(record);
+      await db().ref(`bookings/${bookingId}`).update({ paymentStatus: 'pending', paymentReference: reference });
+
+      const wallet = (method === 'emola' ? E2PAYMENTS_EMOLA_WALLET : E2PAYMENTS_MPESA_WALLET).value().trim().replace(/^#/, '');
+      const token = await e2AccessToken();
+
+      let response;
+      let json = null;
+      try {
+        response = await fetch(`${E2_API}/v1/c2b/${E2_PATHS[method]}/${encodeURIComponent(wallet)}`, {
+          method: 'POST',
+          headers: { Authorization: token, 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({
+            client_id: E2PAYMENTS_CLIENT_ID.value().trim(),
+            amount: String(charge),
+            phone: msisdn,
+            reference: reference.slice(0, 20)
+          }),
+          signal: AbortSignal.timeout(E2_WAIT_MS)
+        });
+        json = await response.json().catch(() => null);
+      } catch (e) {
+        // No answer in time: we do not know if the customer paid. Keep it pending and flagged,
+        // an admin checks it in the e2Payments panel with the reference.
+        console.error('[payMobile] no answer from e2Payments', reference, e && e.name);
+        await db().ref(`payments/${reference}`).update({ flag: 'no_answer' });
+        return fail(res, 504, `Não recebemos a confirmação a tempo. Se o valor foi descontado, contacte o suporte com a referência ${reference}.`);
+      }
+
+      if (response.status === 200 || response.status === 201) {
+        const result = await confirmPaid(reference, record, charge, {
+          e2Id: (json && (json.id || json.transaction_id || (json.response && json.response.transaction_id))) || null
+        });
+        if (result === 'paid' || result === 'already') {
+          return res.json({ status: 'success', paid: true, reference, amount: charge });
+        }
+        return fail(res, 409, `Pagamento recebido, mas a reserva mudou entretanto. O suporte vai rever (referência ${reference}).`);
+      }
+
+      if (response.status === 401 || response.status === 403) {
+        e2Token = null;
+        console.error('[payMobile] e2Payments refused our credentials or wallet', response.status, e2Reason(json));
+        await markFailed(reference, record, { failReason: 'config' });
+        return fail(res, 502, 'O serviço de pagamentos não está bem configurado. Contacte o suporte.');
+      }
+
+      console.warn('[payMobile] payment refused', reference, response.status, e2Reason(json));
+      await markFailed(reference, record, { failReason: e2Reason(json) || `http_${response.status}` });
+      return fail(res, 402, 'O pagamento não foi concluído (saldo insuficiente, PIN errado, pedido recusado ou tempo esgotado). Tente novamente.');
+    } catch (err) {
+      return sendError(res, err, 'payMobile');
+    } finally {
+      if (lockRef) {
+        await lockRef.remove().catch(() => undefined);
+      }
+    }
+  });
+
 
 /* ------------------------------------------------------------------ */
-/* 3) Stay+ SaaS: yearly usage and free-plan limits                     */
+/* 4) Stay+ SaaS: yearly usage and free-plan limits                     */
 /* ------------------------------------------------------------------ */
 /*
  * Keep these numbers in step with src/app/shared/saas/plans.ts

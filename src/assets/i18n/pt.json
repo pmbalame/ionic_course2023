@@ -827,5 +827,25 @@
     "place_place": "Detalhe do alojamento",
     "place_bookings": "Reservas",
     "place_content": "Conteúdos"
+  },
+  "checkout": {
+    "payNow": "Pagar agora",
+    "title": "Como quer pagar?",
+    "other": "Outros métodos (mKesh, Ponto24...)",
+    "cancel": "Cancelar",
+    "starting": "A abrir o pagamento...",
+    "errorTitle": "Pagamento",
+    "genericError": "Não foi possível iniciar o pagamento. Tente novamente.",
+    "paid": "Pago",
+    "pending": "Pagamento pendente",
+    "failed": "Pagamento falhado",
+    "unpaid": "Por pagar",
+    "confirmOnPhone": "Confirme o pagamento no seu telemóvel: introduza o PIN {{wallet}} quando aparecer o pedido. Não feche a aplicação…",
+    "phoneTitle": "Número {{wallet}}",
+    "phoneHint": "Número que vai pagar (começa por {{prefixes}}). Vai receber um pedido de confirmação no telemóvel.",
+    "phoneInvalid": "Número inválido: 9 dígitos, a começar por {{prefixes}}.",
+    "paidTitle": "Pagamento confirmado",
+    "paidMessage": "Recebemos {{amount}} MT. Referência: {{reference}}. A sua reserva está paga.",
+    "unavailable": "Os pagamentos online ainda não estão disponíveis. Pode pagar no local ao fornecedor."
   }
 }

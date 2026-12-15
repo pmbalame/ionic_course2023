@@ -123,9 +123,12 @@ export class BookingsPage implements OnInit, OnDestroy {
 
   }
 
-  /** "Pay now": asks how to pay and sends the customer to the secure PaySuite page. */
-  pay(bookingId: string) {
-    this.paysuite.startPayment(bookingId);
+  /** "Pay now": M-Pesa / e-Mola prompt on the phone, or the secure PaySuite page. */
+  async pay(bookingId: string) {
+    const paid = await this.paysuite.startPayment(bookingId);
+    if (paid) {
+      this.bookingService.fetchBookings().subscribe({ error: () => undefined });
+    }
   }
 
   ngOnDestroy(){

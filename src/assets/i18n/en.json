@@ -820,5 +820,25 @@
     "place_place": "Place detail",
     "place_bookings": "Bookings",
     "place_content": "Content"
+  },
+  "checkout": {
+    "payNow": "Pay now",
+    "title": "How do you want to pay?",
+    "other": "Other methods (mKesh, Ponto24...)",
+    "cancel": "Cancel",
+    "starting": "Opening the payment...",
+    "errorTitle": "Payment",
+    "genericError": "Could not start the payment. Please try again.",
+    "paid": "Paid",
+    "pending": "Payment pending",
+    "failed": "Payment failed",
+    "unpaid": "Unpaid",
+    "confirmOnPhone": "Confirm the payment on your phone: enter your {{wallet}} PIN when the prompt appears. Do not close the app…",
+    "phoneTitle": "{{wallet}} number",
+    "phoneHint": "Number that will pay (starts with {{prefixes}}). You will get a confirmation prompt on the phone.",
+    "phoneInvalid": "Invalid number: 9 digits, starting with {{prefixes}}.",
+    "paidTitle": "Payment confirmed",
+    "paidMessage": "We received {{amount}} MT. Reference: {{reference}}. Your booking is paid.",
+    "unavailable": "Online payments are not available yet. You can pay the provider on site."
   }
 }
