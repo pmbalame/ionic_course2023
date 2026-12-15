@@ -25,7 +25,9 @@
  */
 const fs = require('fs');
 const path = require('path');
-const admin = require('firebase-admin');
+const { initializeApp, cert } = require('firebase-admin/app');
+const { getDatabase } = require('firebase-admin/database');
+const { getAuth } = require('firebase-admin/auth');
 
 const DATABASE_URL = 'https://ioniccourse2023-default-rtdb.firebaseio.com';
 
@@ -74,8 +76,9 @@ function count(value) {
 
 async function main() {
   const keyPath = findKey();
-  admin.initializeApp({ credential: admin.credential.cert(require(keyPath)), databaseURL: DATABASE_URL });
-  const db = admin.database();
+  initializeApp({ credential: cert(require(keyPath)), databaseURL: DATABASE_URL });
+  const db = getDatabase();
+  const auth = getAuth();
 
   const snapshot = (await db.ref('/').get()).val() || {};
   const roles = snapshot.roles || {};
@@ -97,7 +100,7 @@ async function main() {
     const uids = new Set(Object.keys(snapshot.users || {}));
     let pageToken;
     do {
-      const page = await admin.auth().listUsers(1000, pageToken);
+      const page = await auth.listUsers(1000, pageToken);
       page.users.forEach(u => uids.add(u.uid));
       pageToken = page.pageToken;
     } while (pageToken);
@@ -134,7 +137,7 @@ async function main() {
   if (usersToDelete.length) {
     // Also the login accounts, so that each person registers again and chooses Guest or Host.
     for (let i = 0; i < usersToDelete.length; i += 1000) {
-      const res = await admin.auth().deleteUsers(usersToDelete.slice(i, i + 1000));
+      const res = await auth.deleteUsers(usersToDelete.slice(i, i + 1000));
       console.log(`Contas de login apagadas: ${res.successCount} (falhas: ${res.failureCount})`);
     }
   }
