@@ -12,11 +12,14 @@ import { ShareModule } from '../../shared/shared.module';
 import { ScrollingModule } from '@angular/cdk/scrolling';
 import {CdkVirtualScrollViewport} from "@angular/cdk/scrolling";
 
+import { SaasModule } from '../../shared/saas/saas.module';
+
 @NgModule({
   imports: [
     CommonModule,
     FormsModule,
     IonicModule,
+    SaasModule,
     DiscoverPageRoutingModule,
     ScrollingModule,
     CdkVirtualScrollViewport,

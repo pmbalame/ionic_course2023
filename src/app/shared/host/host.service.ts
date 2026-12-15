@@ -62,7 +62,8 @@ export class HostService {
           handler: () => {
             this.becomeHost().then(ok => {
               if (ok) {
-                this.router.navigateByUrl('/places/tabs/offers');
+                // First the entity (name, logo, theme), then the offers.
+                this.router.navigate(['/entity'], { queryParams: { setup: 1 } });
               }
             });
           }

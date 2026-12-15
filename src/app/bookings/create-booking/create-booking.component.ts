@@ -2,10 +2,14 @@
 import { Router } from '@angular/router';
 import { AlertController, LoadingController, ModalController } from '@ionic/angular';
 import { TranslateService } from '@ngx-translate/core';
-import { map, switchMap } from 'rxjs/operators';
+import { map, switchMap, take } from 'rxjs/operators';
 import { Place } from '../../places/place.model';
 import { BookingService } from '../booking.service';
 import { PaysuiteService } from '../../shared/payments/paysuite.service';
+import { AuthService } from '../../auth/auth.service';
+import { PlanService } from '../../shared/saas/plan.service';
+import { applyDiscount, Promotion, PromotionService, totalDiscount } from '../../shared/saas/promotion.service';
+import { firstValueFrom } from 'rxjs';
 
 /** Used when a place has no "maxGuests" field (groups are welcome). */
 const DEFAULT_MAX_GUESTS = 50;
@@ -58,10 +62,33 @@ export class CreateBookingComponent implements OnInit {
     private translate: TranslateService,
     private bookingService: BookingService,
     private paysuite: PaysuiteService,
-    private router: Router
+    private router: Router,
+    private auth: AuthService,
+    private plans: PlanService,
+    private promotions: PromotionService
   ) {}
 
+  /** Discount of a premium client, in percent. */
+  premiumPercent = 0;
+  /** Promotion won in a raffle of this entity, if any. */
+  promo: Promotion | null = null;
+
+  get discountPercent(): number {
+    return totalDiscount(this.premiumPercent, this.promo ? this.promo.discountPercent : 0);
+  }
+
+  get discountedTotal(): number {
+    return applyDiscount(this.estimatedTotal, this.discountPercent);
+  }
+
+  private async loadDiscounts() {
+    this.premiumPercent = this.plans.clientPlan.bookingDiscountPercent;
+    const entityId = this.selectedPlace && this.selectedPlace.entityId;
+    this.promo = entityId ? await this.promotions.bestFor(entityId).catch(() => null) : null;
+  }
+
   ngOnInit() {
+    this.loadDiscounts();
     const place = this.selectedPlace || {};
     const maxGuests = Number(place.maxGuests);
     this.maxGuests = maxGuests >= 1 ? Math.floor(maxGuests) : DEFAULT_MAX_GUESTS;
@@ -210,6 +237,17 @@ export class CreateBookingComponent implements OnInit {
     const loading = await this.loadingCtrl.create({ message: this.translate.instant('createBooking.saving') });
     await loading.present();
 
+    // Yearly limits of the free plans (client and entity).
+    const entityId: string = (this.selectedPlace && this.selectedPlace.entityId) || '';
+    const limitKey = await this.limitProblem(entityId);
+    if (limitKey) {
+      await loading.dismiss();
+      this.isSaving = false;
+      await this.showLimit(limitKey.key, limitKey.limit);
+      return;
+    }
+    const promo = this.promo;
+
     this.bookingService
       .addBooking(
         this.selectedPlace.id,
@@ -225,7 +263,8 @@ export class CreateBookingComponent implements OnInit {
           includeEvents: this.includeEvents,
           includeHistoricTours: this.includeHistoricTours
         },
-        { ...this.guests }
+        { ...this.guests },
+        { entityId, discountPercent: this.discountPercent, promoId: promo ? promo.id : '' }
       )
       .pipe(
         // the ID / passport number is stored privately, outside bookings/
@@ -235,6 +274,9 @@ export class CreateBookingComponent implements OnInit {
       )
       .subscribe({
         next: created => {
+          if (promo) {
+            this.promotions.markUsed(promo.id, created.id).catch(() => undefined);
+          }
           loading.dismiss();
           this.isSaving = false;
           this.afterBooked(created.id);
@@ -276,6 +318,46 @@ export class CreateBookingComponent implements OnInit {
     } else {
       this.router.navigateByUrl('/bookings');
     }
+  }
+
+  /** Which yearly limit (if any) stops this booking. Offline: checked later by the server. */
+  private async limitProblem(entityId: string): Promise<{ key: string; limit: number } | null> {
+    if (!navigator.onLine) {
+      return null;
+    }
+    const uid = await firstValueFrom(this.auth.userId.pipe(take(1)));
+    if (uid) {
+      const mine = await this.plans.checkClientBooking(uid);
+      if (!mine.allowed) {
+        return { key: 'plans.limitClientBookings', limit: mine.limit || 0 };
+      }
+    }
+    if (entityId) {
+      const theirs = await this.plans.checkEntityBookings(entityId);
+      if (!theirs.allowed) {
+        return { key: 'plans.limitEntityBookings', limit: theirs.limit || 0 };
+      }
+    }
+    return null;
+  }
+
+  private async showLimit(key: string, limit: number) {
+    const t = (k: string, p?: object) => this.translate.instant(k, p) as string;
+    const alert = await this.alertCtrl.create({
+      header: t('plans.limitTitle'),
+      message: t(key, { limit }),
+      buttons: [
+        { text: t('common.close'), role: 'cancel' },
+        {
+          text: t('plans.seePlans'),
+          handler: () => {
+            this.modalCtrl.dismiss(null, 'cancel');
+            this.router.navigateByUrl('/plans');
+          }
+        }
+      ]
+    });
+    await alert.present();
   }
 
   private async showError() {

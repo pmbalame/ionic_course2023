@@ -5,6 +5,8 @@
 export const environment = {
   production: false,
   googleMapsAPIKey:'AIzaSyDkSCMjY14Tfku1haUwf_5ri9xYg9uCAZA',
+  // White-label build for ONE entity: put its short name (slug) here; '' = whole Stay+ marketplace.
+  tenantSlug: '',
   firebaseAPIKey: 'AIzaSyD_CmAKJrA0jgwwXd1dnP-B7RCJeGxLWGs'
 };
 

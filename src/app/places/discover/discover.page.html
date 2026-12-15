@@ -17,6 +17,20 @@
 <ion-content [fullscreen]="true" padding>
   <app-live-status-bar></app-live-status-bar>
 
+  <!-- Tenant mode: the entity this app/link is dedicated to -->
+  <div class="tenant-banner" *ngIf="tenant">
+    <img *ngIf="tenant.logo" [src]="tenant.logo" alt="logo" />
+    <div class="tenant-banner__text">
+      <strong>{{ tenant.name }}</strong>
+      <small *ngIf="tenant.city">{{ tenant.city }}</small>
+    </div>
+    <ion-button *ngIf="tenantWhatsapp" fill="clear" color="success" [href]="tenantWhatsapp" target="_blank">
+      <ion-icon name="logo-whatsapp" slot="icon-only"></ion-icon>
+    </ion-button>
+  </div>
+
+  <app-ad-slot placement="discover"></app-ad-slot>
+
   <ion-segment (ionChange)="onFilterUpdate($event)" class="stayplus-segment" value="all">
     <ion-segment-button value="all">{{ 'discover.allPlaces' | translate }}</ion-segment-button>
     <ion-segment-button value="bookable">{{ 'discover.bookablePlaces' | translate }}</ion-segment-button>
@@ -112,6 +126,9 @@
         <ion-card class="stayplus-featured-card">
           <ion-img [src]="relevantPlaces[0].imageUrl"></ion-img>
           <ion-card-header>
+            <ion-badge color="warning" class="featured-badge" *ngIf="isFeatured(relevantPlaces[0])">
+              <ion-icon name="star"></ion-icon> {{ 'saas.featured' | translate }}
+            </ion-badge>
             <ion-card-title>{{ relevantPlaces[0].title }}</ion-card-title>
             <ion-card-subtitle>{{ relevantPlaces[0].price | number: '1.0-2' }} MT <span class="per-night">{{ (relevantPlaces[0].rentalType === 'long_term' ? 'offers.perMonth' : 'offers.perNight') | translate }}</span></ion-card-subtitle>
           </ion-card-header>
@@ -141,7 +158,10 @@
               <ion-img [src]="place.imageUrl"></ion-img>
             </ion-thumbnail>
             <ion-label>
-              <h2>{{ place.title }}</h2>
+              <h2>
+                {{ place.title }}
+                <ion-icon *ngIf="isFeatured(place)" name="star" color="warning" class="featured-star"></ion-icon>
+              </h2>
               <p class="list-price">{{ place.price | number: '1.0-2' }} MT {{ (place.rentalType === 'long_term' ? 'offers.perMonth' : 'offers.perNight') | translate }}</p>
               <p>{{ place.description }}</p>
             </ion-label>

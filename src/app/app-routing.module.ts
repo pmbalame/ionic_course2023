@@ -3,6 +3,7 @@ import { PreloadAllModules, RouterModule, Routes } from '@angular/router';
 import { AuthGuard } from './auth/auth.guard';
 import { webOnlyGuard } from './shared/platform/web-only.guard';
 import { adminGuard } from './shared/admin/admin.guard';
+import { hostGuard } from './shared/host/host.guard';
 
 const routes: Routes = [
 
@@ -22,6 +23,14 @@ const routes: Routes = [
     loadChildren: () => import('./profile/profile.module').then( m => m.ProfilePageModule),
     canLoad: [AuthGuard]
   },
+  // ---- Stay+ SaaS ----
+  {
+    path: 'entity',
+    loadChildren: () => import('./entity/entity.module').then(m => m.EntityPageModule),
+    canLoad: [AuthGuard],
+    canActivate: [hostGuard]
+  },
+  { path: 'plans', loadChildren: () => import('./plans/plans.module').then(m => m.PlansPageModule) },
   {
     path: 'meal-plan',
     loadChildren: () => import('./meal-plan/meal-plan.module').then( m => m.MealPlanPageModule)
@@ -79,7 +88,8 @@ const routes: Routes = [
     loadChildren: () => import('./support/support.module').then( m => m.SupportPageModule),
     canActivate: [webOnlyGuard],
     canLoad: [AuthGuard]
-  },  {
+  },
+  {
     path: 'contact',
     loadChildren: () => import('./contact/contact.module').then( m => m.ContactPageModule)
   },

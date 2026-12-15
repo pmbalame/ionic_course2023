@@ -89,8 +89,15 @@
       <div class="cb-summary" *ngIf="nights > 0">
         <span>{{ (nights === 1 ? 'createBooking.nightsOne' : 'createBooking.nightsMany') | translate: { count: nights } }}</span>
         <strong *ngIf="estimatedTotal > 0">
-          {{ 'createBooking.estimatedTotal' | translate }}: {{ estimatedTotal | number:'1.0-2' }} MZN
+          {{ 'createBooking.estimatedTotal' | translate }}:
+          <s *ngIf="discountPercent > 0">{{ estimatedTotal | number:'1.0-2' }}</s>
+          {{ discountedTotal | number:'1.0-2' }} MT
         </strong>
+      </div>
+      <div class="cb-promo" *ngIf="nights > 0 && discountPercent > 0">
+        <ion-icon name="pricetag-outline"></ion-icon>
+        <span *ngIf="promo">{{ 'raffles.promoApplied' | translate: { percent: promo.discountPercent } }}</span>
+        <span *ngIf="premiumPercent > 0">{{ 'plans.premiumDiscountApplied' | translate: { percent: premiumPercent } }}</span>
       </div>
     </section>
 

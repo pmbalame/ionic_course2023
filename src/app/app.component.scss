@@ -1,5 +1,9 @@
 .menu-title {
   display: flex;
+  padding: 0 12px;
+
+  .menu-logo-icon { font-size: 30px; color: var(--ion-color-primary); }
+  .menu-entity-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   align-items: center;
   gap: 10px;
 

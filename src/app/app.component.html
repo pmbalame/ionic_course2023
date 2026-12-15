@@ -3,10 +3,21 @@
 
     <ion-header>
       <ion-toolbar>
-        <div class="menu-title">
-          <img src="assets/logo/logo_title.png" alt="logo" class="menu-logo" />
-          <span>Stay<span class="plus">+</span></span>
-        </div>
+        <ng-container *ngIf="brand$ | async as brand">
+          <!-- Entity brand (tenant link / white-label, or the host's own entity) -->
+          <div class="menu-title" *ngIf="brand.entity; else stayplusTitle">
+            <img *ngIf="brand.logo" [src]="brand.logo" alt="logo" class="menu-logo" />
+            <ion-icon *ngIf="!brand.logo" name="storefront-outline" class="menu-logo-icon"></ion-icon>
+            <span class="menu-entity-name">{{ brand.name }}</span>
+          </div>
+          <app-powered-by *ngIf="brand.entity" [compact]="true"></app-powered-by>
+        </ng-container>
+        <ng-template #stayplusTitle>
+          <div class="menu-title">
+            <img src="assets/logo/logo_title.png" alt="logo" class="menu-logo" />
+            <span>Stay<span class="plus">+</span></span>
+          </div>
+        </ng-template>
       </ion-toolbar>
     </ion-header>
 
@@ -56,6 +67,42 @@
           <ion-item lines="none" routerLink="/places/tabs/offers">
             <ion-icon name="card-outline" slot="start"></ion-icon>
             <ion-label>{{ 'places.tabMyOffers' | translate }}</ion-label>
+          </ion-item>
+        </ion-menu-toggle>
+
+        <ion-menu-toggle *ngIf="isAuthenticated && (isHost$ | async)">
+          <ion-item lines="none" routerLink="/entity">
+            <ion-icon name="storefront-outline" slot="start"></ion-icon>
+            <ion-label>{{ 'entity.title' | translate }}</ion-label>
+          </ion-item>
+        </ion-menu-toggle>
+
+        <ion-menu-toggle *ngIf="isAuthenticated">
+          <ion-item lines="none" routerLink="/chats">
+            <ion-icon name="chatbubbles-outline" slot="start"></ion-icon>
+            <ion-label>{{ 'chat.title' | translate }}</ion-label>
+          </ion-item>
+        </ion-menu-toggle>
+
+        <ion-menu-toggle *ngIf="isAuthenticated">
+          <ion-item lines="none" routerLink="/raffles">
+            <ion-icon name="gift-outline" slot="start"></ion-icon>
+            <ion-label>{{ 'raffles.menu' | translate }}</ion-label>
+          </ion-item>
+        </ion-menu-toggle>
+
+        <ion-menu-toggle>
+          <ion-item lines="none" routerLink="/plans">
+            <ion-icon name="star-outline" slot="start"></ion-icon>
+            <ion-label>{{ 'plans.title' | translate }}</ion-label>
+            <ion-badge slot="end" color="warning" *ngIf="isAuthenticated && (clientPlan$ | async) === 'premium'">Premium</ion-badge>
+          </ion-item>
+        </ion-menu-toggle>
+
+        <ion-menu-toggle *ngIf="(brand$ | async)?.tenantMode && !branding.tenantLocked">
+          <ion-item lines="none" (click)="branding.leaveTenant()" button>
+            <ion-icon name="globe-outline" slot="start"></ion-icon>
+            <ion-label>{{ 'saas.seeAllStayplus' | translate }}</ion-label>
           </ion-item>
         </ion-menu-toggle>
 

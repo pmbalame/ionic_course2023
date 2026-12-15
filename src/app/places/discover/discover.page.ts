@@ -8,6 +8,9 @@ import { PlacesService } from '../places.service';
 import { Place } from '../place.model';
 import { AuthService, UserProfile } from '../../auth/auth.service';
 import { TranslateService } from '@ngx-translate/core';
+import { BrandingService } from '../../shared/saas/branding.service';
+import { EntityService } from '../../shared/saas/entity.service';
+import { Entity, whatsappLink } from '../../shared/saas/entity.model';
 
 @Component({
   selector: 'app-discover',
@@ -39,8 +42,23 @@ export class DiscoverPage implements OnInit, OnDestroy {
     private placesService: PlacesService,
     private menuCtrl: MenuController,
     private authService: AuthService,
-    private translate: TranslateService
+    private translate: TranslateService,
+    private branding: BrandingService,
+    private entities: EntityService
   ) {}
+
+  /** Entity the app is dedicated to (tenant link / white-label), if any. */
+  tenant: Entity | null = null;
+  /** Premium entities, shown first with a "Featured" badge. */
+  featured = new Set<string>();
+
+  get tenantWhatsapp(): string {
+    return this.tenant?.whatsapp ? whatsappLink(this.tenant.whatsapp, this.tenant.name) : '';
+  }
+
+  isFeatured(place: Place): boolean {
+    return !!place.entityId && this.featured.has(place.entityId);
+  }
 
   /** Calendar language = app language. */
   get lang(): string {
@@ -53,6 +71,14 @@ export class DiscoverPage implements OnInit, OnDestroy {
 
     this.placesSub = this.placesService.places.subscribe(places => {
       this.loadedPlaces = places;
+      this.applyFilter();
+    });
+    this.placesSub.add(this.branding.tenant$.subscribe(t => {
+      this.tenant = t;
+      this.applyFilter();
+    }));
+    this.entities.featuredEntityIds().then(ids => {
+      this.featured = ids;
       this.applyFilter();
     });
   }
@@ -117,6 +143,20 @@ export class DiscoverPage implements OnInit, OnDestroy {
 
         this.relevantPlaces = bookable;
       }
+      // Tenant mode: only this entity's offers.
+      if (this.tenant) {
+        const id = this.tenant.id;
+        this.relevantPlaces = this.relevantPlaces.filter(p => p.entityId === id);
+      }
+      // Short stay / long term
+      if (this.rentalFilter !== 'all') {
+        this.relevantPlaces = this.relevantPlaces.filter(p => p.rentalType === this.rentalFilter);
+      }
+      // Featured (premium) entities first; the rest keep their order.
+      this.relevantPlaces = [
+        ...this.relevantPlaces.filter(p => this.isFeatured(p)),
+        ...this.relevantPlaces.filter(p => !this.isFeatured(p))
+      ];
       this.listedLoadedPlaces = this.relevantPlaces.slice(1);
     });
   }

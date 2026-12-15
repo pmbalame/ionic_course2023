@@ -49,3 +49,18 @@ ion-skeleton-text {
   h3 { font-size: 18px; font-weight: 600; color: #1A1814; margin-bottom: 8px; }
   p  { font-size: 14px; color: #7A7570; line-height: 1.5; max-width: 260px; }
 }
+
+.tenant-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(var(--ion-color-primary-rgb), 0.08);
+
+  img { width: 44px; height: 44px; object-fit: contain; border-radius: 8px; background: #fff; }
+  &__text { flex: 1; display: flex; flex-direction: column; small { color: var(--ion-color-medium); } }
+}
+.featured-badge { margin-bottom: 6px; }
+.featured-star { font-size: 14px; vertical-align: middle; }

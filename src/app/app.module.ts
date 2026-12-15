@@ -8,6 +8,7 @@ import { IonicModule, IonicRouteStrategy } from '@ionic/angular';
 import { TranslateModule, TranslateLoader } from '@ngx-translate/core';
 import { TranslateHttpLoader } from '@ngx-translate/http-loader';
 import { AppComponent } from './app.component';
+import { SaasModule } from './shared/saas/saas.module';
 import { AppRoutingModule } from './app-routing.module';
 import { OfflineInterceptor } from './shared/offline/offline.interceptor';
 import { OfflineIndicatorComponent } from './shared/offline/offline-indicator/offline-indicator.component';
@@ -29,6 +30,7 @@ export function HttpLoaderFactory(http: HttpClient) {
       innerHTMLTemplatesEnabled: true
     }),
     AppRoutingModule,
+    SaasModule,
     TranslateModule.forRoot({
       loader: {
         provide: TranslateLoader,

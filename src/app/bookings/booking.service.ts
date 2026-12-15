@@ -41,6 +41,16 @@ export interface BookingExtras {
   includeHistoricTours: boolean;
 }
 
+/** Extra data saved with a booking (SaaS). */
+export interface BookingMeta {
+  /** Entity that owns the booked place. */
+  entityId?: string;
+  /** Discount in percent (premium client and/or raffle prize). */
+  discountPercent?: number;
+  /** promotions/{promoId} used, if any. */
+  promoId?: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class BookingService {
   private _bookings = new BehaviorSubject<Booking[]>([]);
@@ -62,7 +72,8 @@ export class BookingService {
     dateFrom: Date,
     dateTo: Date,
     extras?: BookingExtras,
-    guests?: GuestMix
+    guests?: GuestMix,
+    meta: BookingMeta = {}
   ): Observable<Booking> {
     let generatedId: string;
     let newBooking: Booking;
@@ -99,7 +110,15 @@ export class BookingService {
         );
         return this.http.post<{ name: string }>(
           `${RTDB_BASE}/bookings.json?auth=${token}`,
-          { ...newBooking, id: null }
+          {
+            ...newBooking,
+            id: null,
+            entityId: meta.entityId || '',
+            createdAt: new Date().toISOString(),
+            // promotion won in a raffle / premium discount (checked again by the payment function)
+            discountPercent: meta.discountPercent || 0,
+            promoId: meta.promoId || ''
+          }
         );
       }),
       switchMap(resData => {

@@ -9,6 +9,9 @@ import { AdminService } from './shared/admin/admin.service';
 import { SyncService } from './shared/offline/sync.service';
 import { OfflineDataService } from './shared/offline/offline-data.service';
 import { HostService } from './shared/host/host.service';
+import { Brand, BrandingService } from './shared/saas/branding.service';
+import { PlanService } from './shared/saas/plan.service';
+import { PlanId } from './shared/saas/plans';
 
 
 interface LangOption {
@@ -32,6 +35,8 @@ export class AppComponent implements OnInit, OnDestroy {
 
   isAdmin$!: Observable<boolean>;
   isHost$!: Observable<boolean>;
+  brand$!: Observable<Brand>;
+  clientPlan$!: Observable<PlanId>;
 
   readonly languages: LangOption[] = [
   { code: 'pt',  label: 'Português',              flag: '🇵🇹' },
@@ -66,7 +71,9 @@ export class AppComponent implements OnInit, OnDestroy {
     private syncService: SyncService,
     private offlineData: OfflineDataService,
     private alertCtrl: AlertController,
-    private hostService: HostService
+    private hostService: HostService,
+    public branding: BrandingService,
+    private planService: PlanService
   ) {
     this.initializeApp();
     this.initializeLanguage();
@@ -179,6 +186,9 @@ initializeLanguage(): void {
 
     this.isAdmin$ = this.adminService.isCurrentUserAdmin$;
     this.isHost$ = this.hostService.isHost$;
+    this.brand$ = this.branding.brand$;
+    this.clientPlan$ = this.planService.clientPlan$;
+    this.branding.init().catch(err => console.warn('[Branding] could not load the entity brand', err));
   }
 
   onBecomeHost() {

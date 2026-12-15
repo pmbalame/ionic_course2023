@@ -7,6 +7,8 @@ import { switchMap } from 'rxjs/operators';
 
 import { PlacesService } from '../../places.service';
 import { PlaceLocation } from '../../location.model';
+import { EntityService } from '../../../shared/saas/entity.service';
+import { PlanService } from '../../../shared/saas/plan.service';
 
 /** Turns a "data:image/...;base64,..." string (or plain base64) into a Blob to upload. */
 export function dataUrlToBlob(data: string): Blob {
@@ -60,8 +62,18 @@ export class NewOfferPage implements OnInit {
     private router: Router,
     private loadingCtrl: LoadingController,
     private alertCtrl: AlertController,
-    private translate: TranslateService
+    private translate: TranslateService,
+    private entities: EntityService,
+    private plans: PlanService
   ) {}
+
+  /** Every offer belongs to an entity: without one, the host first sets it up. */
+  async ionViewWillEnter() {
+    const entity = await this.entities.loadMyEntity();
+    if (!entity) {
+      this.router.navigate(['/entity'], { queryParams: { setup: 1 } });
+    }
+  }
 
   ngOnInit() {
     this.form = new FormGroup({
@@ -126,7 +138,7 @@ export class NewOfferPage implements OnInit {
 
   // ------------------------------------------------------------------ publish
 
-  onCreateOffer() {
+  async onCreateOffer() {
     this.submitted = true;
     this.form.markAllAsTouched();
     if (this.form.invalid) {
@@ -136,6 +148,17 @@ export class NewOfferPage implements OnInit {
     // The photo goes to the server first (Cloud Function): this needs a connection.
     if (!navigator.onLine) {
       this.showAlert('offline.offerNeedsConnection');
+      return;
+    }
+
+    const entity = await this.entities.loadMyEntity();
+    if (!entity) {
+      this.router.navigate(['/entity'], { queryParams: { setup: 1 } });
+      return;
+    }
+    const check = await this.plans.checkEntityOffers(entity.id);
+    if (!check.allowed) {
+      this.showLimitAlert(check.limit || 0);
       return;
     }
 
@@ -154,7 +177,8 @@ export class NewOfferPage implements OnInit {
               new Date(v.dateTo + 'T23:59:59'),
               v.location,
               uploadRes.imageUrl,
-              v.rentalType
+              v.rentalType,
+              entity.id
             )
           )
         )
@@ -172,6 +196,19 @@ export class NewOfferPage implements OnInit {
           }
         });
     });
+  }
+
+  private async showLimitAlert(limit: number) {
+    const t = (k: string, p?: object) => this.translate.instant(k, p) as string;
+    const alert = await this.alertCtrl.create({
+      header: t('plans.limitTitle'),
+      message: t('plans.limitOffers', { limit }),
+      buttons: [
+        { text: t('common.close'), role: 'cancel' },
+        { text: t('plans.seePlans'), handler: () => this.router.navigateByUrl('/plans') }
+      ]
+    });
+    await alert.present();
   }
 
   private showAlert(key: string) {

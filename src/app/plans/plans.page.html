@@ -1,0 +1,60 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start"><ion-menu-button></ion-menu-button></ion-buttons>
+    <ion-title>{{ 'plans.title' | translate }}</ion-title>
+  </ion-toolbar>
+  <ion-toolbar>
+    <ion-segment [value]="segment" (ionChange)="segment = $any($event.detail.value)">
+      <ion-segment-button value="client"><ion-label>{{ 'plans.forClients' | translate }}</ion-label></ion-segment-button>
+      <ion-segment-button value="entity"><ion-label>{{ 'plans.forEntities' | translate }}</ion-label></ion-segment-button>
+    </ion-segment>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <p class="intro">{{ (segment === 'client' ? 'plans.introClients' : 'plans.introEntities') | translate }}</p>
+
+  <div class="current" *ngIf="isAuthenticated && (segment === 'client' || isHost)">
+    {{ 'plans.yourPlan' | translate }}:
+    <ion-badge [color]="currentPlan === 'premium' ? 'warning' : 'medium'">
+      {{ (currentPlan === 'premium' ? 'plans.premium' : 'plans.free') | translate }}
+    </ion-badge>
+    <span class="usage" *ngIf="segment === 'client' && clientBookings">
+      · {{ 'plans.usageBookingsYear' | translate: { used: clientBookings.used, limit: clientBookings.limit ?? '∞' } }}
+    </span>
+  </div>
+
+  <div class="cards">
+    <div class="card" [class.card--current]="isAuthenticated && currentPlan === 'free'">
+      <h2>{{ 'plans.free' | translate }}</h2>
+      <div class="price">0 <small>MT</small></div>
+    </div>
+    <div class="card card--premium" [class.card--current]="isAuthenticated && currentPlan === 'premium'">
+      <h2><ion-icon name="star"></ion-icon> {{ 'plans.premium' | translate }}</h2>
+      <div class="price">
+        {{ (segment === 'client' ? clientPrices.premium : entityPrices.premium) | number }} <small>MT / {{ 'plans.month' | translate }}</small>
+      </div>
+    </div>
+  </div>
+
+  <table class="compare">
+    <thead>
+      <tr><th></th><th>{{ 'plans.free' | translate }}</th><th>{{ 'plans.premium' | translate }}</th></tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let row of (segment === 'client' ? clientRows : entityRows)">
+        <td>{{ row.key | translate }}</td>
+        <td>{{ row.free }}</td>
+        <td class="prem">{{ row.premium }}</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <ion-button expand="block" color="warning" class="cta" (click)="requestPremium()" [disabled]="sending"
+    *ngIf="currentPlan !== 'premium' && (segment === 'client' || isHost || !isAuthenticated)">
+    <ion-icon name="star" slot="start"></ion-icon>{{ 'plans.goPremium' | translate }}
+  </ion-button>
+  <p class="hint" *ngIf="segment === 'entity' && isAuthenticated && !isHost">{{ 'plans.entityNeedsHost' | translate }}</p>
+
+  <app-powered-by></app-powered-by>
+</ion-content>

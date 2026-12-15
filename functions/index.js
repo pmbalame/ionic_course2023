@@ -71,6 +71,37 @@ function computeAmount(booking, offer) {
   return Math.round(pricePerNight * nights * 100) / 100;
 }
 
+/*
+ * Discounts are NOT taken from the booking (the app could send anything): they are worked
+ * out again here, from the client's plan and from a raffle promotion he really won.
+ * Keep PREMIUM_CLIENT_DISCOUNT in step with CLIENT_PLANS.premium in src/app/shared/saas/plans.ts.
+ */
+const PREMIUM_CLIENT_DISCOUNT = 5;
+const MAX_DISCOUNT = 90;
+
+async function serverDiscount(booking, offer, uid, bookingId) {
+  let percent = 0;
+  const sub = (await db().ref(`subscriptions/${uid}`).get()).val();
+  const premium = sub && sub.plan === 'premium' && (!sub.until || new Date(sub.until).getTime() >= Date.now());
+  if (premium) {
+    percent += PREMIUM_CLIENT_DISCOUNT;
+  }
+  if (booking.promoId) {
+    const promo = (await db().ref(`promotions/${booking.promoId}`).get()).val();
+    const valid =
+      promo &&
+      promo.uid === uid &&
+      promo.entityId &&
+      offer && promo.entityId === offer.entityId &&
+      new Date(promo.validUntil).getTime() >= new Date(booking.createdAt || Date.now()).getTime() &&
+      (!promo.used || promo.usedOnBooking === bookingId);
+    if (valid) {
+      percent += Number(promo.discountPercent) || 0;
+    }
+  }
+  return Math.min(MAX_DISCOUNT, Math.max(0, percent));
+}
+
 function safeReturnUrl(value) {
   try {
     const url = new URL(String(value));
@@ -146,7 +177,9 @@ exports.createPayment = functions
       }
 
       const offer = (await db().ref(`offered-places/${booking.placeId}`).get()).val();
-      const amount = computeAmount(booking, offer);
+      const fullAmount = computeAmount(booking, offer);
+      const discount = await serverDiscount(booking, offer, uid, bookingId);
+      const amount = Math.round(fullAmount * (100 - discount)) / 100;
       if (!(amount >= 1)) {
         return fail(res, 422, 'Não foi possível calcular o valor desta reserva.');
       }
@@ -194,6 +227,8 @@ exports.createPayment = functions
         uid,
         bookingId,
         amount,
+        fullAmount,
+        discountPercent: discount,
         method: method || null,
         status: 'pending',
         paysuiteId: json.data.id,

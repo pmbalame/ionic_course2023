@@ -17,6 +17,7 @@ interface PlaceData {
   userId: string;
   location: PlaceLocation;
   rentalType: string;
+  entityId?: string;
 }
 
 @Injectable({
@@ -49,7 +50,8 @@ export class PlacesService {
               new Date(resData[key].availableTo),
               resData[key].userId,
               resData[key].location,
-              ((resData[key].rentalType || "short_stay") as "short_stay" | "long_term") as "short_stay" | "long_term"
+              ((resData[key].rentalType || "short_stay") as "short_stay" | "long_term") as "short_stay" | "long_term",
+              resData[key].entityId || ""
             ));
           }
         }
@@ -77,7 +79,8 @@ export class PlacesService {
           new Date(placeData.availableTo),
           placeData.userId,
           placeData.location,
-          (placeData.rentalType || "short_stay") as "short_stay" | "long_term"
+          (placeData.rentalType || "short_stay") as "short_stay" | "long_term",
+          placeData.entityId || ""
         );
       })
     );
@@ -105,7 +108,8 @@ export class PlacesService {
     dateTo: Date,
     location: PlaceLocation,
     imageUrl: string,
-    rentalType: string = "short_stay"
+    rentalType: string = "short_stay",
+    entityId: string = ""
   ) {
     let generatedId: string;
     let fetchedUserId: string;
@@ -131,7 +135,8 @@ export class PlacesService {
           dateTo,
           fetchedUserId,
           location,
-          rentalType as "short_stay" | "long_term"
+          rentalType as "short_stay" | "long_term",
+          entityId
         );
         return this.http.post<{ name: string }>(
           `https://ioniccourse2023-default-rtdb.firebaseio.com/offered-places.json?auth=${token}`,
@@ -184,7 +189,8 @@ export class PlacesService {
           oldPlace.availableTo,
           oldPlace.userId,
           oldPlace.location,
-          oldPlace.rentalType
+          oldPlace.rentalType,
+          oldPlace.entityId
         );
         return this.http.put(
           `https://ioniccourse2023-default-rtdb.firebaseio.com/offered-places/${placeId}.json?auth=${fetchedToken}`,
