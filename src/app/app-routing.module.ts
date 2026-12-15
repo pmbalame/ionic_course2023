@@ -4,6 +4,7 @@ import { AuthGuard } from './auth/auth.guard';
 import { webOnlyGuard } from './shared/platform/web-only.guard';
 import { adminGuard } from './shared/admin/admin.guard';
 import { hostGuard } from './shared/host/host.guard';
+import { hostOrAdminGuard } from './shared/saas/host-or-admin.guard';
 
 const routes: Routes = [
 
@@ -85,13 +86,13 @@ const routes: Routes = [
   {
     path: 'host-tools',
     loadChildren: () => import('./host-tools/host-tools.module').then( m => m.HostToolsPageModule),
-    canActivate: [webOnlyGuard],
+    canActivate: [webOnlyGuard, hostGuard],
     canLoad: [AuthGuard]
   },
   {
     path: 'reports',
     loadChildren: () => import('./reports/reports.module').then( m => m.ReportsPageModule),
-    canActivate: [webOnlyGuard, adminGuard]
+    canActivate: [webOnlyGuard, hostOrAdminGuard]
   },
   {
     path: 'support',

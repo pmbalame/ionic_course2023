@@ -8,11 +8,12 @@ import { PoweredByComponent } from './powered-by/powered-by.component';
 import { AdSlotComponent } from './ad-slot/ad-slot.component';
 import { RatingStarsComponent } from './rating/rating-stars.component';
 import { RateModalComponent } from './rating/rate-modal.component';
+import { SignaturePadComponent } from './signature-pad/signature-pad.component';
 
 /** Small shared pieces of the Stay+ SaaS layer (brand mark, ads, ratings...). */
 @NgModule({
-  declarations: [PoweredByComponent, AdSlotComponent, RatingStarsComponent, RateModalComponent],
+  declarations: [PoweredByComponent, AdSlotComponent, RatingStarsComponent, RateModalComponent, SignaturePadComponent],
   imports: [CommonModule, FormsModule, IonicModule, TranslateModule],
-  exports: [PoweredByComponent, AdSlotComponent, RatingStarsComponent, RateModalComponent]
+  exports: [PoweredByComponent, AdSlotComponent, RatingStarsComponent, RateModalComponent, SignaturePadComponent]
 })
 export class SaasModule {}

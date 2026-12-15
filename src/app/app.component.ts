@@ -11,6 +11,7 @@ import { OfflineDataService } from './shared/offline/offline-data.service';
 import { HostService } from './shared/host/host.service';
 import { Brand, BrandingService } from './shared/saas/branding.service';
 import { PlanService } from './shared/saas/plan.service';
+import { ChatService } from './shared/saas/chat.service';
 import { PlanId } from './shared/saas/plans';
 
 
@@ -37,6 +38,8 @@ export class AppComponent implements OnInit, OnDestroy {
   isHost$!: Observable<boolean>;
   brand$!: Observable<Brand>;
   clientPlan$!: Observable<PlanId>;
+  unreadChats$!: Observable<number>;
+  private unreadTimer: ReturnType<typeof setInterval> | null = null;
 
   readonly languages: LangOption[] = [
   { code: 'pt',  label: 'Português',              flag: '🇵🇹' },
@@ -73,7 +76,8 @@ export class AppComponent implements OnInit, OnDestroy {
     private alertCtrl: AlertController,
     private hostService: HostService,
     public branding: BrandingService,
-    private planService: PlanService
+    private planService: PlanService,
+    private chatService: ChatService
   ) {
     this.initializeApp();
     this.initializeLanguage();
@@ -188,6 +192,18 @@ initializeLanguage(): void {
     this.isHost$ = this.hostService.isHost$;
     this.brand$ = this.branding.brand$;
     this.clientPlan$ = this.planService.clientPlan$;
+    this.unreadChats$ = this.chatService.unread$;
+    // Unread messages badge: checked at login and then every minute.
+    this.authService.userIsAuthenticated.subscribe(isAuth => {
+      if (this.unreadTimer) {
+        clearInterval(this.unreadTimer);
+        this.unreadTimer = null;
+      }
+      if (isAuth) {
+        this.chatService.refreshUnread();
+        this.unreadTimer = setInterval(() => this.chatService.refreshUnread(), 60_000);
+      }
+    });
     this.branding.init().catch(err => console.warn('[Branding] could not load the entity brand', err));
   }
 

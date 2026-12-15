@@ -531,3 +531,17 @@ ion-modal.date-picker-modal {
     opacity: 0.5;
   }
 }
+
+/* Printing (reports): let the page flow over several sheets and hide the app chrome. */
+@media print {
+  ion-menu, ion-header.no-print, ion-tab-bar, app-offline-indicator, ion-toast { display: none !important; }
+  html, body, ion-app, ion-router-outlet, .ion-page, ion-content {
+    position: static !important;
+    overflow: visible !important;
+    height: auto !important;
+    contain: none !important;
+  }
+  ion-content { --overflow: visible; --background: #fff; }
+  ion-content::part(scroll) { position: static !important; overflow: visible !important; }
+  @page { margin: 14mm; }
+}

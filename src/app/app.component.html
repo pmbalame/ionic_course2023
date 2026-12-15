@@ -81,6 +81,7 @@
           <ion-item lines="none" routerLink="/chats">
             <ion-icon name="chatbubbles-outline" slot="start"></ion-icon>
             <ion-label>{{ 'chat.title' | translate }}</ion-label>
+            <ion-badge slot="end" color="danger" *ngIf="(unreadChats$ | async) as n">{{ n }}</ion-badge>
           </ion-item>
         </ion-menu-toggle>
 
@@ -176,14 +177,14 @@
             </ion-item>
           </ion-menu-toggle>
 
-          <ion-menu-toggle *ngIf="isAuthenticated">
+          <ion-menu-toggle *ngIf="isAuthenticated && (isHost$ | async)">
             <ion-item lines="none" routerLink="/host-tools" routerDirection="forward" button>
               <ion-icon name="home-outline" slot="start"></ion-icon>
               <ion-label>{{ 'menu.hostTools' | translate }}</ion-label>
             </ion-item>
           </ion-menu-toggle>
 
-          <ion-menu-toggle *ngIf="isAuthenticated && (isAdmin$ | async)">
+          <ion-menu-toggle *ngIf="isAuthenticated && ((isAdmin$ | async) || (isHost$ | async))">
             <ion-item lines="none" routerLink="/reports" routerDirection="forward" button>
               <ion-icon name="stats-chart-outline" slot="start"></ion-icon>
               <ion-label>{{ 'menu.reports' | translate }}</ion-label>

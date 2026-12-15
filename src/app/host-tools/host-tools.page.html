@@ -1,13 +1,39 @@
-<ion-header [translucent]="true">
+<ion-header>
   <ion-toolbar>
-    <ion-title>host-tools</ion-title>
+    <ion-buttons slot="start"><ion-menu-button></ion-menu-button></ion-buttons>
+    <ion-title>{{ 'menu.hostTools' | translate }}</ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">host-tools</ion-title>
-    </ion-toolbar>
-  </ion-header>
+<ion-content class="ion-padding">
+  <div class="wrap">
+    <div class="hero" *ngIf="entity; else noEntity">
+      <img *ngIf="entity.logo" [src]="entity.logo" alt="logo" />
+      <div>
+        <h1>{{ entity.name }}</h1>
+        <ion-badge [color]="plan === 'premium' ? 'warning' : 'medium'">{{ (plan === 'premium' ? 'plans.premium' : 'plans.free') | translate }}</ion-badge>
+        <p *ngIf="offers">{{ 'plans.usageOffers' | translate }}: <strong>{{ offers.used }} / {{ offers.limit ?? '∞' }}</strong>
+          · {{ 'plans.usageBookingsReceived' | translate }}: <strong>{{ bookings?.used }} / {{ bookings?.limit ?? '∞' }}</strong></p>
+      </div>
+    </div>
+    <ng-template #noEntity>
+      <div class="hero">
+        <ion-icon name="storefront-outline"></ion-icon>
+        <div>
+          <h1>{{ 'entity.setupTitle' | translate }}</h1>
+          <p>{{ 'entity.setupIntro' | translate }}</p>
+          <ion-button [routerLink]="['/entity']" [queryParams]="{ setup: 1 }">{{ 'entity.create' | translate }}</ion-button>
+        </div>
+      </div>
+    </ng-template>
+
+    <div class="tiles">
+      <a class="tile" *ngFor="let t of tiles" [routerLink]="t.link">
+        <ion-icon [name]="t.icon"></ion-icon>
+        <span>{{ t.key | translate }}</span>
+        <ion-badge *ngIf="t.link === '/chats' && unread > 0" color="danger">{{ unread }}</ion-badge>
+      </a>
+    </div>
+    <app-powered-by></app-powered-by>
+  </div>
 </ion-content>
