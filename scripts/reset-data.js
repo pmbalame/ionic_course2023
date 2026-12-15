@@ -18,6 +18,8 @@
  * Precisa da chave da conta de serviço do Firebase, que NUNCA vai para o Git:
  *   service-account-key.json na raiz do projecto (ou indique outro ficheiro com --key caminho).
  *
+ * Sem --all mantém também as entidades (entities), os planos (subscriptions,
+ * featuredEntities) e a publicidade (ads).
  * Sem --all mantém: conteúdos (events, jobListings, healthcare, education, faith,
  * historic, authorities) e os papéis de administrador (roles).
  */
@@ -34,7 +36,18 @@ const TRANSACTIONAL_NODES = [
   'bookingGuests',
   'payments',
   'paymentProofs',
-  'createbooking'
+  'createbooking',
+  // Stay+ SaaS: everything that hangs from offers and bookings
+  'mealOrders',
+  'chats',
+  'chatMessages',
+  'ratings',
+  'raffles',
+  'promotions',
+  'clientUsage',
+  'entityUsage',
+  'signedReports',
+  'premiumRequests'
 ];
 
 const args = process.argv.slice(2);

@@ -117,11 +117,11 @@ export class PlaceDetailPage implements OnInit, OnDestroy {
         .subscribe({
           next: place => {
             this.place = place;
-            this.isAuthenticated = !!userId;
-            this.isOwner = !!userId && place.userId === userId;
-            // A host cannot book his own place, and a place whose period ended cannot be booked.
-            this.isBookable = !this.isOwner && new Date(place.availableTo) >= new Date();
+            this.applyUser(userId);
             this.isLoading = false;
+            // The session may be restored after the page opened (deep link): follow it.
+            this.userSub?.unsubscribe();
+            this.userSub = this.authService.userId.subscribe(id => this.applyUser(id));
             this.loadExtras(place).catch(() => undefined);
           },
           error: error => {
@@ -144,6 +144,18 @@ export class PlaceDetailPage implements OnInit, OnDestroy {
           }
         });
     });
+  }
+
+  private userSub?: Subscription;
+
+  private applyUser(userId: string | null) {
+    if (!this.place) {
+      return;
+    }
+    this.isAuthenticated = !!userId;
+    this.isOwner = !!userId && this.place.userId === userId;
+    // A host cannot book his own place, and a place whose period ended cannot be booked.
+    this.isBookable = !this.isOwner && new Date(this.place.availableTo) >= new Date();
   }
 
   get pricePeriodKey(): string {
@@ -182,6 +194,7 @@ export class PlaceDetailPage implements OnInit, OnDestroy {
     if (this.placeSub) {
       this.placeSub.unsubscribe();
     }
+    this.userSub?.unsubscribe();
   }
 }
 
