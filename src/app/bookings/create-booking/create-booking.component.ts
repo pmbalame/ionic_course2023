@@ -8,6 +8,7 @@ import { BookingService } from '../booking.service';
 import { PaysuiteService } from '../../shared/payments/paysuite.service';
 import { AuthService } from '../../auth/auth.service';
 import { PlanService } from '../../shared/saas/plan.service';
+import { RateModalComponent } from '../../shared/saas/rating/rate-modal.component';
 import { applyDiscount, Promotion, PromotionService, totalDiscount } from '../../shared/saas/promotion.service';
 import { firstValueFrom } from 'rxjs';
 
@@ -316,7 +317,22 @@ export class CreateBookingComponent implements OnInit {
     if (payNow) {
       this.paysuite.startPayment(bookingId);
     } else {
-      this.router.navigateByUrl('/bookings');
+      await this.router.navigateByUrl('/bookings');
+      // "How was it?" right after the request (it can also be done later from the bookings list).
+      const rate = await this.modalCtrl.create({
+        component: RateModalComponent,
+        componentProps: {
+          target: {
+            bookingId,
+            placeId: this.selectedPlace.id,
+            placeTitle: this.selectedPlace.title,
+            entityId: this.selectedPlace.entityId || ''
+          }
+        },
+        breakpoints: [0, 0.75, 1],
+        initialBreakpoint: 0.75
+      });
+      await rate.present();
     }
   }
 

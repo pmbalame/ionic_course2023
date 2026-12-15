@@ -291,7 +291,8 @@
     "notAvailable": "This place can no longer be booked.",
     "loginToBook": "Log in to book",
     "loading": "Besig om te laai...",
-    "book": "Bespreek Nou"
+    "book": "Bespreek Nou",
+    "offeredBy": "Offered by"
   },
   "createBooking": {
     "firstName": "Voornaam",
@@ -436,7 +437,8 @@
   "bookings": {
     "empty": "You have no bookings yet.",
     "guests": "Guests",
-    "cancelling": "Cancelling..."
+    "cancelling": "Cancelling...",
+    "discount": "Discount applied: {{percent}}%"
   },
   "saas": {
     "poweredBy": "Powered by",
@@ -533,10 +535,40 @@
     "premiumDiscountApplied": "Premium discount: {{percent}}%"
   },
   "chat": {
-    "title": "Messages"
+    "title": "Messages",
+    "talk": "Message",
+    "whatsapp": "Talk on WhatsApp",
+    "whatsappAbout": "Hello! I have a question about",
+    "empty": "No conversations yet. Open a place or a booking and tap \"Message\".",
+    "noMessages": "No messages yet",
+    "new": "New",
+    "notFound": "Conversation not found.",
+    "startHint": "Write your first message. The provider receives it here in Stay+.",
+    "placeholder": "Write a message...",
+    "send": "Send",
+    "sendError": "The message was not sent. Try again.",
+    "openError": "Could not open the conversation. Check the connection."
   },
   "raffles": {
     "menu": "Raffles and promotions",
     "promoApplied": "Raffle prize: -{{percent}}%"
+  },
+  "ratings": {
+    "title": "Rate the service",
+    "question": "How did your request go?",
+    "notNow": "Not now",
+    "comment": "Comment (optional)",
+    "send": "Send rating",
+    "thanks": "Thank you for your rating!",
+    "error": "Could not save the rating.",
+    "rate": "Rate",
+    "reviews": "Reviews",
+    "none": "No reviews yet.",
+    "anonymous": "Client",
+    "star1": "Bad",
+    "star2": "Poor",
+    "star3": "Fair",
+    "star4": "Good",
+    "star5": "Excellent"
   }
 }

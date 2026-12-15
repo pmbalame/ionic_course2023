@@ -25,6 +25,8 @@ interface BookingData {
   guestsMen?: number;
   guestsWomen?: number;
   guestsChildren?: number;
+  entityId?: string;
+  discountPercent?: number;
 }
 
 /** How many of the guests are men, women and children. */
@@ -212,7 +214,9 @@ export class BookingService {
                 !!bookingData[key].includeHistoricTours,
                 Number(bookingData[key].guestsMen) || 0,
                 Number(bookingData[key].guestsWomen) || 0,
-                Number(bookingData[key].guestsChildren) || 0
+                Number(bookingData[key].guestsChildren) || 0,
+                bookingData[key].entityId || '',
+                Number(bookingData[key].discountPercent) || 0
               )
             );
           }

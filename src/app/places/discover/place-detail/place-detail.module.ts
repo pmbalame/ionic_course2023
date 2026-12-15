@@ -9,6 +9,8 @@ import { PlaceDetailPageRoutingModule } from './place-detail-routing.module';
 import { PlaceDetailPage } from './place-detail.page';
 import { ShareModule } from '../../../../app/shared/shared.module';
 
+import { SaasModule } from '../../../shared/saas/saas.module';
+
 @NgModule({
   imports: [
     CommonModule,
@@ -16,7 +18,8 @@ import { ShareModule } from '../../../../app/shared/shared.module';
     IonicModule,
     PlaceDetailPageRoutingModule,
     ShareModule,
-    TranslateModule
+    TranslateModule,
+    SaasModule
   ],
   declarations: [PlaceDetailPage]
 })

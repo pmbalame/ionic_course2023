@@ -1,15 +1,18 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { IonicModule } from '@ionic/angular';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { PoweredByComponent } from './powered-by/powered-by.component';
 import { AdSlotComponent } from './ad-slot/ad-slot.component';
+import { RatingStarsComponent } from './rating/rating-stars.component';
+import { RateModalComponent } from './rating/rate-modal.component';
 
 /** Small shared pieces of the Stay+ SaaS layer (brand mark, ads, ratings...). */
 @NgModule({
-  declarations: [PoweredByComponent, AdSlotComponent],
-  imports: [CommonModule, IonicModule, TranslateModule],
-  exports: [PoweredByComponent, AdSlotComponent]
+  declarations: [PoweredByComponent, AdSlotComponent, RatingStarsComponent, RateModalComponent],
+  imports: [CommonModule, FormsModule, IonicModule, TranslateModule],
+  exports: [PoweredByComponent, AdSlotComponent, RatingStarsComponent, RateModalComponent]
 })
 export class SaasModule {}

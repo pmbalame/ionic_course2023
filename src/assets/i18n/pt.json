@@ -304,7 +304,8 @@
     "notAvailable": "Este local já não está disponível para reserva.",
     "loginToBook": "Entrar para reservar",
     "loading": "A carregar...",
-    "book": "Reservar"
+    "book": "Reservar",
+    "offeredBy": "Oferecido por"
   },
   "createBooking": {
     "firstName": "Primeiro Nome",
@@ -547,7 +548,8 @@
   "bookings": {
     "empty": "Ainda não tem reservas.",
     "guests": "Hóspedes",
-    "cancelling": "A cancelar..."
+    "cancelling": "A cancelar...",
+    "discount": "Desconto aplicado: {{percent}}%"
   },
   "saas": {
     "poweredBy": "Powered by",
@@ -644,10 +646,40 @@
     "premiumDiscountApplied": "Desconto Premium: {{percent}}%"
   },
   "chat": {
-    "title": "Mensagens"
+    "title": "Mensagens",
+    "talk": "Conversar",
+    "whatsapp": "Falar por WhatsApp",
+    "whatsappAbout": "Olá! Tenho uma pergunta sobre",
+    "empty": "Ainda não tem conversas. Abra um alojamento ou uma reserva e toque em \"Conversar\".",
+    "noMessages": "Sem mensagens ainda",
+    "new": "Nova",
+    "notFound": "Conversa não encontrada.",
+    "startHint": "Escreva a sua primeira mensagem. O fornecedor recebe-a aqui na Stay+.",
+    "placeholder": "Escreva uma mensagem...",
+    "send": "Enviar",
+    "sendError": "A mensagem não foi enviada. Tente de novo.",
+    "openError": "Não foi possível abrir a conversa. Verifique a ligação."
   },
   "raffles": {
     "menu": "Sorteios e promoções",
     "promoApplied": "Prémio de sorteio: -{{percent}}%"
+  },
+  "ratings": {
+    "title": "Avaliar o serviço",
+    "question": "Como correu o seu pedido?",
+    "notNow": "Agora não",
+    "comment": "Comentário (opcional)",
+    "send": "Enviar avaliação",
+    "thanks": "Obrigado pela sua avaliação!",
+    "error": "Não foi possível guardar a avaliação.",
+    "rate": "Avaliar",
+    "reviews": "Avaliações",
+    "none": "Ainda sem avaliações.",
+    "anonymous": "Cliente",
+    "star1": "Mau",
+    "star2": "Fraco",
+    "star3": "Razoável",
+    "star4": "Bom",
+    "star5": "Excelente"
   }
 }

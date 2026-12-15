@@ -22,6 +22,7 @@
 
       <ion-col size-md="6" offset-md="3"
         *ngIf="!isLoading && loadedBookings && loadedBookings.length > 0">
+        <app-ad-slot placement="bookings"></app-ad-slot>
         <ion-list>
           <ion-item-sliding *ngFor="let booking of loadedBookings" #slidingBooking>
             <ion-item>
@@ -61,6 +62,19 @@
                   <ion-icon name="alert-circle-outline"></ion-icon>
                   {{ 'checkout.failed' | translate }}
                 </p>
+                <p *ngIf="booking.discountPercent > 0" class="discount">
+                  <ion-icon name="pricetag-outline"></ion-icon>
+                  {{ 'bookings.discount' | translate: { percent: booking.discountPercent } }}
+                </p>
+                <div class="booking-actions">
+                  <app-rating-stars *ngIf="rated[booking.id]" [value]="rated[booking.id]" [size]="14"></app-rating-stars>
+                  <ion-button *ngIf="!rated[booking.id] && !pendingIds.has(booking.id)" size="small" fill="outline" (click)="rate(booking)">
+                    <ion-icon name="star-outline" slot="start"></ion-icon>{{ 'ratings.rate' | translate }}
+                  </ion-button>
+                  <ion-button *ngIf="booking.entityId" size="small" fill="outline" (click)="message(booking)">
+                    <ion-icon name="chatbubbles-outline" slot="start"></ion-icon>{{ 'chat.talk' | translate }}
+                  </ion-button>
+                </div>
               </ion-label>
 
               <!-- Paid: a badge. Not paid: a button that opens the secure PaySuite page. -->

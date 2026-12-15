@@ -36,6 +36,26 @@
       <img *ngIf="place.location?.staticMapImageUrl" role="button" (click)="onShowFullMap()"
         class="location-image" [src]="place.location.staticMapImageUrl" [alt]="place.location.address" />
 
+      <!-- Provider -->
+      <div class="provider" *ngIf="entity">
+        <img *ngIf="entity.logo" [src]="entity.logo" alt="logo" />
+        <ion-icon *ngIf="!entity.logo" name="storefront-outline" class="provider__icon"></ion-icon>
+        <div class="provider__text">
+          <small>{{ 'placeDetail.offeredBy' | translate }}</small>
+          <strong>{{ entity.name }}</strong>
+          <app-rating-stars *ngIf="summary.count" [value]="summary.average" [count]="summary.count" [size]="13"></app-rating-stars>
+        </div>
+        <ng-container *ngIf="!isOwner">
+          <ion-button fill="outline" size="small" (click)="onChat()" [disabled]="openingChat">
+            <ion-icon name="chatbubbles-outline" slot="start"></ion-icon>{{ 'chat.talk' | translate }}
+          </ion-button>
+          <ion-button *ngIf="whatsapp" fill="clear" size="small" color="success" [href]="whatsapp" target="_blank"
+            [attr.aria-label]="'chat.whatsapp' | translate">
+            <ion-icon name="logo-whatsapp" slot="icon-only"></ion-icon>
+          </ion-button>
+        </ng-container>
+      </div>
+
       <ion-note class="owner-note" *ngIf="isOwner">{{ 'placeDetail.yourOffer' | translate }}</ion-note>
       <ion-note class="owner-note" *ngIf="!isOwner && !isBookable">{{ 'placeDetail.notAvailable' | translate }}</ion-note>
 
@@ -43,6 +63,24 @@
         <ion-icon name="calendar-number-outline" slot="start"></ion-icon>
         {{ (isAuthenticated ? 'placeDetail.book' : 'placeDetail.loginToBook') | translate }}
       </ion-button>
+
+      <app-ad-slot placement="place" [entityId]="place.entityId"></app-ad-slot>
+
+      <!-- Ratings -->
+      <section class="reviews">
+        <h2>{{ 'ratings.reviews' | translate }}
+          <app-rating-stars *ngIf="summary.count" [value]="summary.average" [count]="summary.count"></app-rating-stars>
+        </h2>
+        <p class="muted" *ngIf="!summary.count">{{ 'ratings.none' | translate }}</p>
+        <div class="review" *ngFor="let r of ratings.slice(0, 5)">
+          <div class="review__head">
+            <strong>{{ r.userName || ('ratings.anonymous' | translate) }}</strong>
+            <app-rating-stars [value]="r.stars" [size]="12"></app-rating-stars>
+            <small>{{ r.createdAt | date:'dd/MM/yyyy' }}</small>
+          </div>
+          <p *ngIf="r.comment">{{ r.comment }}</p>
+        </div>
+      </section>
     </div>
   </div>
 </ion-content>

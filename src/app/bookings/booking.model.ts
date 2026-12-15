@@ -18,6 +18,10 @@
     // How many of the guests are men, women and children (guestNumber is the total).
     public guestsMen: number = 0,
     public guestsWomen: number = 0,
-    public guestsChildren: number = 0
+    public guestsChildren: number = 0,
+    /** Entity (provider) of the booked place. */
+    public entityId: string = '',
+    /** Discount applied (premium / raffle prize), in percent. */
+    public discountPercent: number = 0
   ) {}
 }

@@ -5,7 +5,7 @@ import {
   ModalController,
   AlertController
 } from '@ionic/angular';
-import { Subscription } from 'rxjs';
+import { firstValueFrom, Subscription } from 'rxjs';
 import { switchMap, take } from 'rxjs/operators';
 
 import { PlacesService } from '../../places.service';
@@ -14,6 +14,10 @@ import { CreateBookingComponent } from '../../../bookings/create-booking/create-
 import { AuthService } from '../../../auth/auth.service';
 import { MapModalComponent } from '../../../../app/shared/map-modal/map-modal.component';
 import { TranslateService } from '@ngx-translate/core';
+import { EntityService } from '../../../shared/saas/entity.service';
+import { Entity, whatsappLink } from '../../../shared/saas/entity.model';
+import { ChatService } from '../../../shared/saas/chat.service';
+import { Rating, RatingService, RatingSummary, summarize } from '../../../shared/saas/rating.service';
 
 @Component({
   selector: 'app-place-detail',
@@ -34,8 +38,57 @@ export class PlaceDetailPage implements OnInit, OnDestroy {
     private authService: AuthService,
     private alertCtrl: AlertController,
     private router: Router,
-    private translate: TranslateService
+    private translate: TranslateService,
+    private entities: EntityService,
+    private chatService: ChatService,
+    private ratingService: RatingService
   ) {}
+
+  /** Entity (provider) that publishes this place. */
+  entity: Entity | null = null;
+  ratings: Rating[] = [];
+  summary: RatingSummary = { average: 0, count: 0, distribution: [0, 0, 0, 0, 0] };
+  openingChat = false;
+
+  get whatsapp(): string {
+    return this.entity?.whatsapp
+      ? whatsappLink(this.entity.whatsapp, `${this.translate.instant('chat.whatsappAbout')} ${this.place?.title || ''}`)
+      : '';
+  }
+
+  private async loadExtras(place: Place) {
+    this.entity = place.entityId ? await this.entities.getEntity(place.entityId) : null;
+    this.ratings = await this.ratingService.forPlace(place.id);
+    this.summary = summarize(this.ratings);
+  }
+
+  /** Internal chat with the provider (needs an account). */
+  async onChat() {
+    if (!this.isAuthenticated) {
+      this.router.navigateByUrl('/auth');
+      return;
+    }
+    if (!this.entity || this.openingChat) {
+      return;
+    }
+    this.openingChat = true;
+    try {
+      const profile = ((await firstValueFrom(this.authService.userProfile.pipe(take(1)))) || {}) as Record<string, unknown>;
+      const name = `${profile['firstName'] || ''} ${profile['lastName'] || ''}`.trim();
+      const chatId = await this.chatService.openWithEntity(this.entity, name, { id: this.place.id, title: this.place.title });
+      this.router.navigate(['/chats', chatId]);
+    } catch (err) {
+      console.error('[PlaceDetail] could not open the chat', err);
+      const a = await this.alertCtrl.create({
+        header: this.translate.instant('auth.notice'),
+        message: this.translate.instant('chat.openError'),
+        buttons: [this.translate.instant('auth.okay')]
+      });
+      await a.present();
+    } finally {
+      this.openingChat = false;
+    }
+  }
 
 
   /** True when the logged-in user is the host who published this place. */
@@ -69,6 +122,7 @@ export class PlaceDetailPage implements OnInit, OnDestroy {
             // A host cannot book his own place, and a place whose period ended cannot be booked.
             this.isBookable = !this.isOwner && new Date(place.availableTo) >= new Date();
             this.isLoading = false;
+            this.loadExtras(place).catch(() => undefined);
           },
           error: error => {
             console.error('Error fetching place:', error);

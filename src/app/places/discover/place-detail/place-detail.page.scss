@@ -67,3 +67,32 @@
   --border-radius: 12px;
   height: 48px;
 }
+
+.provider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 16px 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--ion-color-light);
+
+  img { width: 44px; height: 44px; object-fit: contain; border-radius: 8px; background: #fff; }
+  &__icon { font-size: 32px; color: var(--ion-color-primary); }
+  &__text { flex: 1; display: flex; flex-direction: column; min-width: 0;
+    small { color: var(--ion-color-medium); font-size: 11px; }
+    strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } }
+}
+
+.reviews {
+  margin-top: 20px;
+  h2 { font-size: 17px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .muted { color: var(--ion-color-medium); font-size: 13px; }
+}
+.review {
+  border-top: 1px solid var(--ion-color-light-shade);
+  padding: 8px 0;
+  &__head { display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+    small { color: var(--ion-color-medium); margin-left: auto; } }
+  p { margin: 4px 0 0; font-size: 14px; }
+}

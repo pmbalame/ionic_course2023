@@ -2,7 +2,12 @@ import { Component, OnInit, OnDestroy } from '@angular/core';
 import { combineLatest, Subscription } from 'rxjs';
 import { Booking } from './booking.model';
 import { BookingService } from './booking.service';
-import { IonItemSliding, LoadingController} from '@ionic/angular';
+import { IonItemSliding, LoadingController, ModalController } from '@ionic/angular';
+import { Router } from '@angular/router';
+import { RatingService } from '../shared/saas/rating.service';
+import { RateModalComponent } from '../shared/saas/rating/rate-modal.component';
+import { EntityService } from '../shared/saas/entity.service';
+import { ChatService } from '../shared/saas/chat.service';
 import { PaysuiteService } from '../shared/payments/paysuite.service';
 import { OfflineDataService } from '../shared/offline/offline-data.service';
 import { AuthService } from '../auth/auth.service';
@@ -27,8 +32,55 @@ export class BookingsPage implements OnInit, OnDestroy {
     private paysuite: PaysuiteService,
     private offlineData: OfflineDataService,
     private authService: AuthService,
-    private translate: TranslateService
+    private translate: TranslateService,
+    private modalCtrl: ModalController,
+    private ratingService: RatingService,
+    private entities: EntityService,
+    private chatService: ChatService,
+    private router: Router
   ) {}
+
+  /** bookingId -> stars already given */
+  rated: Record<string, number> = {};
+
+  private async loadRatings() {
+    const mine = await this.ratingService.mine().catch(() => []);
+    this.rated = {};
+    for (const r of mine) {
+      this.rated[r.bookingId] = r.stars;
+    }
+  }
+
+  async rate(booking: Booking) {
+    const modal = await this.modalCtrl.create({
+      component: RateModalComponent,
+      componentProps: {
+        target: { bookingId: booking.id, placeId: booking.placeId, placeTitle: booking.placeTitle, entityId: booking.entityId }
+      },
+      breakpoints: [0, 0.75, 1],
+      initialBreakpoint: 0.75
+    });
+    await modal.present();
+    const { data, role } = await modal.onDidDismiss();
+    if (role === 'rated' && data) {
+      this.rated = { ...this.rated, [booking.id]: data.stars };
+    }
+  }
+
+  /** Internal chat with the provider of this booking. */
+  async message(booking: Booking) {
+    const entity = await this.entities.getEntity(booking.entityId);
+    if (!entity) {
+      return;
+    }
+    try {
+      const name = `${booking.firstName} ${booking.lastName}`.trim();
+      const chatId = await this.chatService.openWithEntity(entity, name, { id: booking.placeId, title: booking.placeTitle });
+      this.router.navigate(['/chats', chatId]);
+    } catch (err) {
+      console.error('[Bookings] could not open the chat', err);
+    }
+  }
 
   ngOnInit() {
    this.bookingSub = this.bookingService.bookings.subscribe(bookings =>{
@@ -45,6 +97,7 @@ export class BookingsPage implements OnInit, OnDestroy {
   }
   ionViewWillEnter(){
     this.isLoading = true;
+    this.loadRatings();
     this.bookingService.fetchBookings().subscribe({
       next: () => {
         this.isLoading = false;

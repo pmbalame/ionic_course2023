@@ -18,12 +18,14 @@ const routes: Routes = [
   }
 ];
 
+import { SaasModule } from '../shared/saas/saas.module';
+
 @NgModule({
   imports: [
     CommonModule,
     FormsModule,
     IonicModule,
-    RouterModule.forChild(routes), TranslateModule
+    RouterModule.forChild(routes), TranslateModule, SaasModule
   ],
   declarations: [BookingsPage,CreateBookingComponent]
 })
