@@ -135,6 +135,32 @@ export class ChatService {
     return id;
   }
 
+  /** The host opens (or creates) the conversation of his entity with a client. */
+  async openAsOwner(entity: Entity, clientUid: string, clientName: string): Promise<Chat> {
+    const { uid, token } = await this.session();
+    if (entity.ownerUid !== uid) {
+      throw new Error('not-owner');
+    }
+    const id = chatIdFor(clientUid, entity.id);
+    const existing = await firstValueFrom(
+      this.http.get<Omit<Chat, 'id'> | null>(`${RTDB_BASE}/chats/${id}.json?auth=${token}`)
+    ).catch(() => null);
+    if (existing) {
+      return { ...existing, id };
+    }
+    const chat: Omit<Chat, 'id'> = {
+      clientUid,
+      clientName: clientName || '',
+      entityId: entity.id,
+      entityName: entity.name,
+      entityLogo: entity.logo || '',
+      ownerUid: uid,
+      createdAt: new Date().toISOString()
+    };
+    await firstValueFrom(this.http.put(`${RTDB_BASE}/chats/${id}.json?auth=${token}`, chat));
+    return { ...chat, id };
+  }
+
   async messages(chatId: string): Promise<ChatMessage[]> {
     const { token } = await this.session();
     const data = await firstValueFrom(

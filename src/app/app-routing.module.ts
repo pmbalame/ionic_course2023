@@ -35,6 +35,11 @@ const routes: Routes = [
     loadChildren: () => import('./chat/chat.module').then(m => m.ChatPageModule),
     canLoad: [AuthGuard]
   },
+  {
+    path: 'raffles',
+    loadChildren: () => import('./raffles/raffles.module').then(m => m.RafflesPageModule),
+    canLoad: [AuthGuard]
+  },
   { path: 'plans', loadChildren: () => import('./plans/plans.module').then(m => m.PlansPageModule) },
   {
     path: 'meal-plan',

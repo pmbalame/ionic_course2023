@@ -1,0 +1,14 @@
+.intro { color: var(--ion-color-medium); margin-top: 0; font-size: 14px; }
+.hint { color: var(--ion-color-medium); font-size: 12px; text-align: center; }
+.usage { font-size: 13px; }
+.prize { display: flex; gap: 14px; align-items: center; padding: 12px; margin: 10px 0; border-radius: 14px;
+  background: linear-gradient(135deg, rgba(var(--ion-color-primary-rgb), .14), rgba(var(--ion-color-secondary-rgb), .12));
+  &__pct { font-size: 24px; font-weight: 800; color: var(--ion-color-primary); min-width: 70px; text-align: center; }
+  &__text { display: flex; flex-direction: column; small { color: var(--ion-color-medium); } }
+  &--off { opacity: .5; } }
+.form { border-radius: 12px; margin: 12px 0; }
+.form__buttons { display: flex; justify-content: flex-end; padding: 8px; }
+.err { display: block; padding: 6px 16px; font-size: 12px; }
+.rule { font-size: 13px; color: var(--ion-color-medium); margin: 2px 0; }
+.cands, .winners { margin: 8px 0; font-size: 13px; display: flex; flex-direction: column; gap: 2px;
+  small { color: var(--ion-color-medium); } }

@@ -1,0 +1,120 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start"><ion-menu-button></ion-menu-button></ion-buttons>
+    <ion-title>{{ 'raffles.menu' | translate }}</ion-title>
+  </ion-toolbar>
+  <ion-toolbar *ngIf="isHost">
+    <ion-segment [value]="segment" (ionChange)="segment = $any($event.detail.value)">
+      <ion-segment-button value="prizes"><ion-label>{{ 'raffles.myPrizes' | translate }}</ion-label></ion-segment-button>
+      <ion-segment-button value="manage"><ion-label>{{ 'raffles.myRaffles' | translate }}</ion-label></ion-segment-button>
+    </ion-segment>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="sp-empty" *ngIf="isLoading"><ion-spinner name="crescent"></ion-spinner></div>
+
+  <!-- ===================== client: prizes ===================== -->
+  <ng-container *ngIf="!isLoading && segment === 'prizes'">
+    <p class="intro">{{ 'raffles.introClient' | translate }}</p>
+    <div class="sp-empty" *ngIf="promotions.length === 0">
+      <ion-icon name="gift-outline"></ion-icon>
+      <p>{{ 'raffles.noPrizes' | translate }}</p>
+    </div>
+    <div class="prize" *ngFor="let p of promotions" [class.prize--off]="!isValid(p)">
+      <div class="prize__pct">-{{ p.discountPercent }}%</div>
+      <div class="prize__text">
+        <strong>{{ p.entityName }}</strong>
+        <small>{{ p.raffleTitle }}</small>
+        <small *ngIf="isValid(p)">{{ 'raffles.validUntil' | translate: { date: (p.validUntil | date:'dd/MM/yyyy') } }}</small>
+        <small *ngIf="p.used">{{ 'raffles.used' | translate }}</small>
+        <small *ngIf="!p.used && !isValid(p)">{{ 'raffles.expired' | translate }}</small>
+      </div>
+    </div>
+    <p class="hint" *ngIf="promotions.length">{{ 'raffles.howToUse' | translate }}</p>
+  </ng-container>
+
+  <!-- ===================== host: raffles ===================== -->
+  <ng-container *ngIf="!isLoading && segment === 'manage'">
+    <p class="intro">{{ 'raffles.introHost' | translate }}</p>
+    <p class="usage" *ngIf="limit">
+      {{ 'plans.usageRaffles' | translate }}: <strong>{{ limit.used }} / {{ limit.limit ?? '∞' }}</strong>
+    </p>
+
+    <ion-button expand="block" (click)="openForm()" *ngIf="!showForm">
+      <ion-icon name="add" slot="start"></ion-icon>{{ 'raffles.new' | translate }}
+    </ion-button>
+
+    <ion-list class="form" *ngIf="showForm" lines="full">
+      <ion-item>
+        <ion-input [label]="('raffles.fTitle' | translate) + ' *'" labelPlacement="stacked" [(ngModel)]="form.title" maxlength="80"
+          [placeholder]="'raffles.fTitlePh' | translate"></ion-input>
+      </ion-item>
+      <ion-item>
+        <ion-textarea [label]="'raffles.fDescription' | translate" labelPlacement="stacked" [(ngModel)]="form.description" [autoGrow]="true" maxlength="300"></ion-textarea>
+      </ion-item>
+      <ion-item>
+        <ion-input [label]="'raffles.fDiscount' | translate" labelPlacement="stacked" type="number" min="1" max="90" [(ngModel)]="form.discountPercent"></ion-input>
+      </ion-item>
+      <ion-item>
+        <ion-input [label]="'raffles.fWinners' | translate" labelPlacement="stacked" type="number" min="1" max="100" [(ngModel)]="form.winnersCount"></ion-input>
+      </ion-item>
+      <ion-item>
+        <ion-input [label]="'raffles.fMinBookings' | translate" labelPlacement="stacked" type="number" min="1" [(ngModel)]="form.minBookings"></ion-input>
+      </ion-item>
+      <ion-item>
+        <ion-input [label]="'raffles.fPeriod' | translate" labelPlacement="stacked" type="number" min="1" max="36" [(ngModel)]="form.periodMonths"></ion-input>
+      </ion-item>
+      <ion-item>
+        <ion-toggle [(ngModel)]="form.paidOnly">{{ 'raffles.fPaidOnly' | translate }}</ion-toggle>
+      </ion-item>
+      <ion-item>
+        <ion-input [label]="'raffles.fValidDays' | translate" labelPlacement="stacked" type="number" min="1" max="365" [(ngModel)]="form.promoValidDays"></ion-input>
+      </ion-item>
+      <ion-note color="danger" class="err" *ngIf="submitted && formError">{{ formError | translate }}</ion-note>
+      <div class="form__buttons">
+        <ion-button fill="clear" color="medium" (click)="showForm = false">{{ 'common.cancel' | translate }}</ion-button>
+        <ion-button (click)="create()">{{ 'raffles.create' | translate }}</ion-button>
+      </div>
+    </ion-list>
+
+    <div class="sp-empty" *ngIf="raffles.length === 0 && !showForm">
+      <ion-icon name="gift-outline"></ion-icon><p>{{ 'raffles.noRaffles' | translate }}</p>
+    </div>
+
+    <ion-card *ngFor="let r of raffles">
+      <ion-card-header>
+        <ion-card-subtitle>
+          <ion-badge [color]="r.status === 'drawn' ? 'success' : 'primary'">{{ ('raffles.status_' + r.status) | translate }}</ion-badge>
+          · -{{ r.discountPercent }}% · {{ r.createdAt | date:'dd/MM/yyyy' }}
+        </ion-card-subtitle>
+        <ion-card-title>{{ r.title }}</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <p *ngIf="r.description">{{ r.description }}</p>
+        <p class="rule">{{ 'raffles.rule' | translate: { min: r.minBookings, months: r.periodMonths } }}
+          <span *ngIf="r.paidOnly">{{ 'raffles.rulePaid' | translate }}</span></p>
+        <p class="rule">{{ 'raffles.ruleWinners' | translate: { count: r.winnersCount, days: r.promoValidDays } }}</p>
+
+        <ng-container *ngIf="r.status === 'open'">
+          <div *ngIf="candidates[r.id] as list" class="cands">
+            <strong>{{ 'raffles.candidates' | translate: { count: list.length } }}</strong>
+            <div *ngFor="let c of list.slice(0, 20)">
+              {{ c.name || c.uid }} · {{ 'raffles.bookingsN' | translate: { count: c.bookings } }}
+              <ion-badge color="warning" *ngIf="c.entries > 1">x{{ c.entries }}</ion-badge>
+            </div>
+          </div>
+          <ion-button size="small" fill="outline" (click)="checkCandidates(r)">{{ 'raffles.checkCandidates' | translate }}</ion-button>
+          <ion-button size="small" (click)="draw(r)"><ion-icon name="shuffle" slot="start"></ion-icon>{{ 'raffles.draw' | translate }}</ion-button>
+          <ion-button size="small" fill="clear" color="danger" (click)="remove(r)">{{ 'raffles.delete' | translate }}</ion-button>
+        </ng-container>
+
+        <div *ngIf="r.status === 'drawn'" class="winners">
+          <strong>{{ 'raffles.winners' | translate }} ({{ r.drawnAt | date:'dd/MM/yyyy HH:mm' }}):</strong>
+          <div *ngFor="let w of r.winners">🏆 {{ w.name || w.uid }}</div>
+          <small>{{ 'raffles.audit' | translate: { count: r.candidates?.length || 0 } }}</small>
+        </div>
+      </ion-card-content>
+    </ion-card>
+  </ng-container>
+</ion-content>
