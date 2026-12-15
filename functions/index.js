@@ -114,6 +114,11 @@ function safeReturnUrl(value) {
 /* ------------------------------------------------------------------ */
 /* 1) App asks for a payment link                                       */
 /* ------------------------------------------------------------------ */
+function paymentsConfigured() {
+  const token = (PAYSUITE_TOKEN.value() || '').trim();
+  return token.length >= 20 && !/^(none|nenhum|placeholder|x+)$/i.test(token);
+}
+
 exports.createPayment = functions
   .region(REGION)
   .runWith({ secrets: [PAYSUITE_TOKEN] })
@@ -123,6 +128,10 @@ exports.createPayment = functions
     }
     if (req.method !== 'POST') {
       return fail(res, 405, 'Use POST.');
+    }
+    // No payment provider contracted yet (token left as a placeholder such as "none").
+    if (!paymentsConfigured()) {
+      return fail(res, 503, 'Pagamentos online ainda não disponíveis. Escolha pagar depois / no local.');
     }
 
     try {
