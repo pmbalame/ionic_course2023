@@ -155,6 +155,9 @@ exports.createPayment = functions
       if (booking.paymentStatus === 'paid') {
         return fail(res, 409, 'Esta reserva já foi paga.');
       }
+      if (booking.blocked) {
+        return fail(res, 409, 'Esta reserva excede o limite anual do plano grátis e não pode ser paga.');
+      }
 
       // Still-valid link for the same booking? Hand it back instead of creating another.
       if (booking.paymentReference) {
@@ -349,4 +352,57 @@ exports.paysuiteWebhook = functions
       // 500 makes PaySuite retry later (it retries up to 5 times).
       return res.status(500).send('Error');
     }
+  });
+
+
+/* ------------------------------------------------------------------ */
+/* 3) Stay+ SaaS: yearly usage and free-plan limits                     */
+/* ------------------------------------------------------------------ */
+/*
+ * Keep these numbers in step with src/app/shared/saas/plans.ts
+ * (ENTITY_PLANS.free.maxBookingsPerYear and CLIENT_PLANS.free.maxBookingsPerYear).
+ */
+const FREE_ENTITY_BOOKINGS_PER_YEAR = 60;
+const FREE_CLIENT_BOOKINGS_PER_YEAR = 6;
+
+async function isPremium(id) {
+  const sub = (await db().ref(`subscriptions/${id}`).get()).val();
+  return !!(sub && sub.plan === 'premium' && (!sub.until || new Date(sub.until).getTime() >= Date.now()));
+}
+
+/**
+ * Every new booking:
+ *  - counts it in entityUsage/{entityId}/{year}/bookings and clientUsage/{uid}/{year}/bookings
+ *    (public counters, so the app can check limits without reading other people's bookings);
+ *  - if it goes over a free-plan limit, marks it blocked (it stays, but cannot be paid).
+ * The app already checks the limits before booking; this is the server-side guarantee.
+ */
+exports.onBookingCreated = functions
+  .region(REGION)
+  .database.ref('/bookings/{bookingId}')
+  .onCreate(async (snap, context) => {
+    const booking = snap.val() || {};
+    const year = new Date().getUTCFullYear();
+    let blocked = '';
+
+    if (booking.userId) {
+      const res = await db().ref(`clientUsage/${booking.userId}/${year}/bookings`).transaction(n => (n || 0) + 1);
+      const count = res.snapshot.val();
+      if (count > FREE_CLIENT_BOOKINGS_PER_YEAR && !(await isPremium(booking.userId))) {
+        blocked = 'limit-client';
+      }
+    }
+    if (booking.entityId) {
+      const res = await db().ref(`entityUsage/${booking.entityId}/${year}/bookings`).transaction(n => (n || 0) + 1);
+      const count = res.snapshot.val();
+      if (!blocked && count > FREE_ENTITY_BOOKINGS_PER_YEAR && !(await isPremium(booking.entityId))) {
+        blocked = 'limit-entity';
+      }
+    }
+    if (blocked) {
+      await snap.ref.update({ blocked, blockedAt: admin.database.ServerValue.TIMESTAMP });
+    }
+    // The server is the clock: createdAt as the server saw it.
+    await snap.ref.update({ serverCreatedAt: admin.database.ServerValue.TIMESTAMP });
+    return null;
   });

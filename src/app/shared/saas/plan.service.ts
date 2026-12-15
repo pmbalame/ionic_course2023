@@ -130,13 +130,29 @@ export class PlanService {
     return data ? Object.values(data) : [];
   }
 
+  /**
+   * Bookings counted this year by the server (Cloud Function onBookingCreated):
+   * clientUsage/{uid}/{year}/bookings or entityUsage/{entityId}/{year}/bookings. null = no counter.
+   */
+  private async usage(node: 'clientUsage' | 'entityUsage', id: string): Promise<number | null> {
+    const year = new Date().getUTCFullYear();
+    const token = await this.token();
+    const n = await firstValueFrom(
+      this.http.get<number | null>(`${RTDB_BASE}/${node}/${id}/${year}/bookings.json${authQuery(token)}`)
+    ).catch(() => null);
+    return typeof n === 'number' ? n : null;
+  }
+
   /* ---------------------------- clients ---------------------------- */
 
   /** How many bookings this client made this year, against his plan's limit. */
   async checkClientBooking(uid: string): Promise<LimitCheck> {
     const plan = CLIENT_PLANS[await this.planOf(uid)];
-    const bookings = await this.query<Dated>('bookings', 'userId', uid);
-    const used = countThisYear(bookings, b => b.createdAt || b.bookedFrom);
+    let used = await this.usage('clientUsage', uid);
+    if (used === null) {
+      const bookings = await this.query<Dated>('bookings', 'userId', uid);
+      used = countThisYear(bookings, b => b.createdAt || b.bookedFrom);
+    }
     return checkLimit(used, plan.maxBookingsPerYear);
   }
 
@@ -150,8 +166,12 @@ export class PlanService {
 
   async checkEntityBookings(entityId: string): Promise<LimitCheck> {
     const plan = ENTITY_PLANS[await this.planOf(entityId)];
-    const bookings = await this.query<Dated>('bookings', 'entityId', entityId);
-    const used = countThisYear(bookings, b => b.createdAt || b.bookedFrom);
+    let used = await this.usage('entityUsage', entityId);
+    if (used === null) {
+      // Counter not there (Cloud Function not deployed yet): only the owner may count the bookings.
+      const bookings = await this.query<Dated>('bookings', 'entityId', entityId);
+      used = countThisYear(bookings, b => b.createdAt || b.bookedFrom);
+    }
     return checkLimit(used, plan.maxBookingsPerYear);
   }
 

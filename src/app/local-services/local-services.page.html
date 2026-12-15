@@ -36,6 +36,7 @@
 </ion-header>
 
 <ion-content>
+  <app-ad-slot placement="content"></app-ad-slot>
   <div class="loading-container" *ngIf="isLoading">
     <ion-spinner color="primary"></ion-spinner>
     <p>{{ 'localServices.loading' | translate }}</p>

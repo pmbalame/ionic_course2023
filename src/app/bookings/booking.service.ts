@@ -27,6 +27,7 @@ interface BookingData {
   guestsChildren?: number;
   entityId?: string;
   discountPercent?: number;
+  blocked?: string;
 }
 
 /** How many of the guests are men, women and children. */
@@ -216,7 +217,8 @@ export class BookingService {
                 Number(bookingData[key].guestsWomen) || 0,
                 Number(bookingData[key].guestsChildren) || 0,
                 bookingData[key].entityId || '',
-                Number(bookingData[key].discountPercent) || 0
+                Number(bookingData[key].discountPercent) || 0,
+                bookingData[key].blocked || ''
               )
             );
           }

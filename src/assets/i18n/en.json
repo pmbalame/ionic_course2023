@@ -542,7 +542,10 @@
     "empty": "You have no bookings yet.",
     "guests": "Guests",
     "cancelling": "Cancelling...",
-    "discount": "Discount applied: {{percent}}%"
+    "discount": "Discount applied: {{percent}}%",
+    "blocked": "Blocked",
+    "blocked_limit-client": "Over your free plan yearly booking limit. Go Premium to keep it.",
+    "blocked_limit-entity": "The business reached its free plan yearly limit. Contact it through chat."
   },
   "saas": {
     "poweredBy": "Powered by",
@@ -783,5 +786,39 @@
     "signedAt": "Signed on",
     "verification": "Verification code",
     "history": "Signed reports"
+  },
+  "admin": {
+    "entitiesTitle": "Businesses",
+    "search": "Search",
+    "until": "Valid until",
+    "saved": "Saved.",
+    "saveError": "Could not save.",
+    "premiumTitle": "Premium requests",
+    "premiumHint": "Approve after arranging the payment. The plan stays active until the chosen date.",
+    "req_pending": "Pending",
+    "req_approved": "Approved",
+    "req_rejected": "Rejected",
+    "approve": "Approve",
+    "reject": "Reject",
+    "adsTitle": "Advertising",
+    "adsHint": "Ads are only shown to free plan users and never on Premium businesses' pages.",
+    "adTitle": "Title",
+    "adText": "Text",
+    "adAdvertiser": "Advertiser",
+    "adImage": "Image (https URL)",
+    "adLink": "Link (https URL)",
+    "adPlacement": "Where to show",
+    "adActive": "Active",
+    "adCreate": "Create ad",
+    "adOn": "Active",
+    "adOff": "Inactive",
+    "adErrTitle": "Enter the title.",
+    "adErrUrl": "Links must start with https://",
+    "adDeleteConfirm": "Delete this ad?",
+    "place_all": "Everywhere",
+    "place_discover": "Discover",
+    "place_place": "Place detail",
+    "place_bookings": "Bookings",
+    "place_content": "Content"
   }
 }

@@ -549,7 +549,10 @@
     "empty": "Ainda não tem reservas.",
     "guests": "Hóspedes",
     "cancelling": "A cancelar...",
-    "discount": "Desconto aplicado: {{percent}}%"
+    "discount": "Desconto aplicado: {{percent}}%",
+    "blocked": "Bloqueada",
+    "blocked_limit-client": "Excede o seu limite anual de reservas do plano grátis. Passe ao Premium para a manter.",
+    "blocked_limit-entity": "A entidade atingiu o limite anual do plano grátis. Contacte-a pelo chat."
   },
   "saas": {
     "poweredBy": "Powered by",
@@ -790,5 +793,39 @@
     "signedAt": "Assinado em",
     "verification": "Código de verificação",
     "history": "Relatórios assinados"
+  },
+  "admin": {
+    "entitiesTitle": "Entidades",
+    "search": "Procurar",
+    "until": "Válido até",
+    "saved": "Guardado.",
+    "saveError": "Não foi possível guardar.",
+    "premiumTitle": "Pedidos Premium",
+    "premiumHint": "Aprove depois de combinar o pagamento. O plano fica activo até à data escolhida.",
+    "req_pending": "Pendente",
+    "req_approved": "Aprovado",
+    "req_rejected": "Recusado",
+    "approve": "Aprovar",
+    "reject": "Recusar",
+    "adsTitle": "Publicidade",
+    "adsHint": "Os anúncios só aparecem a utilizadores do plano grátis e nunca nas páginas de entidades Premium.",
+    "adTitle": "Título",
+    "adText": "Texto",
+    "adAdvertiser": "Anunciante",
+    "adImage": "Imagem (URL https)",
+    "adLink": "Link (URL https)",
+    "adPlacement": "Onde mostrar",
+    "adActive": "Activo",
+    "adCreate": "Criar anúncio",
+    "adOn": "Activo",
+    "adOff": "Inactivo",
+    "adErrTitle": "Indique o título.",
+    "adErrUrl": "Os links devem começar por https://",
+    "adDeleteConfirm": "Apagar este anúncio?",
+    "place_all": "Em todo o lado",
+    "place_discover": "Descobrir",
+    "place_place": "Detalhe do alojamento",
+    "place_bookings": "Reservas",
+    "place_content": "Conteúdos"
   }
 }

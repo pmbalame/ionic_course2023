@@ -1,13 +1,24 @@
-<ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-title>listings</ion-title>
-  </ion-toolbar>
-</ion-header>
-
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">listings</ion-title>
-    </ion-toolbar>
-  </ion-header>
+<ion-content class="ion-padding">
+  <h2>Ofertas publicadas <small>({{ offers.length }})</small></h2>
+  <ion-searchbar [(ngModel)]="search" placeholder="Procurar por título ou entidade"></ion-searchbar>
+  <div class="sp-empty" *ngIf="isLoading"><ion-spinner name="crescent"></ion-spinner></div>
+  <div class="sp-empty" *ngIf="!isLoading && filtered.length === 0">
+    <ion-icon name="home-outline"></ion-icon><p>Ainda não há ofertas publicadas.</p>
+  </div>
+  <ion-list *ngIf="!isLoading && filtered.length">
+    <ion-item *ngFor="let o of filtered">
+      <ion-thumbnail slot="start"><img [src]="o.imageUrl" alt="" /></ion-thumbnail>
+      <ion-label>
+        <h3>{{ o.title }}</h3>
+        <p>{{ entityNames[o.entityId || ''] || 'Sem entidade' }} · {{ o.price | number:'1.0-2' }} MT</p>
+        <p>{{ o.availableFrom | date:'dd/MM/yyyy' }} – {{ o.availableTo | date:'dd/MM/yyyy' }}</p>
+      </ion-label>
+      <ion-button slot="end" fill="clear" [routerLink]="['/places/tabs/discover', o.id]">
+        <ion-icon name="open-outline" slot="icon-only"></ion-icon>
+      </ion-button>
+      <ion-button slot="end" fill="clear" color="danger" (click)="remove(o)">
+        <ion-icon name="trash-outline" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-item>
+  </ion-list>
 </ion-content>

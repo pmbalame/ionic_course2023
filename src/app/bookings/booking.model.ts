@@ -22,6 +22,8 @@
     /** Entity (provider) of the booked place. */
     public entityId: string = '',
     /** Discount applied (premium / raffle prize), in percent. */
-    public discountPercent: number = 0
+    public discountPercent: number = 0,
+    /** Set by the server when the booking went over a free-plan yearly limit ('limit-client' | 'limit-entity'). */
+    public blocked: string = ''
   ) {}
 }

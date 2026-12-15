@@ -62,6 +62,10 @@
                   <ion-icon name="alert-circle-outline"></ion-icon>
                   {{ 'checkout.failed' | translate }}
                 </p>
+                <p *ngIf="booking.blocked" class="blocked">
+                  <ion-icon name="lock-closed-outline"></ion-icon>
+                  {{ ('bookings.blocked_' + booking.blocked) | translate }}
+                </p>
                 <p *ngIf="booking.discountPercent > 0" class="discount">
                   <ion-icon name="pricetag-outline"></ion-icon>
                   {{ 'bookings.discount' | translate: { percent: booking.discountPercent } }}
@@ -81,7 +85,8 @@
               <ion-badge slot="end" color="success" *ngIf="$any(booking).paymentStatus === 'paid'">
                 {{ 'checkout.paid' | translate }}
               </ion-badge>
-              <ion-button slot="end" size="small" *ngIf="$any(booking).paymentStatus !== 'paid'"
+              <ion-badge slot="end" color="medium" *ngIf="booking.blocked">{{ 'bookings.blocked' | translate }}</ion-badge>
+              <ion-button slot="end" size="small" *ngIf="$any(booking).paymentStatus !== 'paid' && !booking.blocked"
                 (click)="pay(booking.id)">
                 {{ 'checkout.payNow' | translate }}
               </ion-button>
