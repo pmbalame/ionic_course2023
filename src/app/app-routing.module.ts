@@ -1,0 +1,97 @@
+import { NgModule } from '@angular/core';
+import { PreloadAllModules, RouterModule, Routes } from '@angular/router';
+import { AuthGuard } from './auth/auth.guard';
+import { webOnlyGuard } from './shared/platform/web-only.guard';
+import { adminGuard } from './shared/admin/admin.guard';
+
+const routes: Routes = [
+
+  { path: '', redirectTo: 'places', pathMatch: 'full' },
+  { path: 'auth', loadChildren: () => import('./auth/auth.module').then(m => m.AuthPageModule) },
+  {
+    path: 'places',
+    loadChildren: () => import('./places/places.module').then( m => m.PlacesPageModule),
+  },
+  {
+    path: 'bookings',
+    loadChildren: () => import('./bookings/bookings.module').then( m => m.BookingsPageModule),
+    canLoad: [AuthGuard]
+  },
+  {
+    path: 'profile',
+    loadChildren: () => import('./profile/profile.module').then( m => m.ProfilePageModule),
+    canLoad: [AuthGuard]
+  },
+  {
+    path: 'meal-plan',
+    loadChildren: () => import('./meal-plan/meal-plan.module').then( m => m.MealPlanPageModule)
+  },
+  {
+    path: 'events',
+    loadChildren: () => import('./events/events.module').then( m => m.EventsPageModule)
+  },
+
+  { path: 'health-profile', loadChildren: () => import('./health-profile/health-profile.module').then(m => m.HealthProfilePageModule) },
+  { path: 'meal-plan/:bookingId', loadChildren: () => import('./meal-plan/meal-plan.module').then(m => m.MealPlanPageModule) },
+  { path: 'healthcare', loadChildren: () => import('./healthcare/healthcare.module').then(m => m.HealthcarePageModule) },
+  { path: 'authorities', loadChildren: () => import('./authorities/authorities.module').then(m => m.AuthoritiesPageModule) },
+  { path: 'jobs', loadChildren: () => import('./jobs/jobs.module').then(m => m.JobsPageModule) },
+  { path: 'education', loadChildren: () => import('./education/education.module').then(m => m.EducationPageModule) },
+  { path: 'faith', loadChildren: () => import('./faith/faith.module').then(m => m.FaithPageModule) },
+  { path: 'historic', loadChildren: () => import('./historic/historic.module').then(m => m.HistoricPageModule) },
+  {
+    path: 'relocation-package',
+    loadChildren: () => import('./relocation-package/relocation-package.module').then( m => m.RelocationPackagePageModule)
+  },
+  {
+    path: 'local-services',
+    loadChildren: () => import('./local-services/local-services.module').then( m => m.LocalServicesPageModule)
+  },
+
+  // ---------------------------------------------------------------------
+  // WEB-ONLY SECTIONS
+  // WebOnlyGuard blocks these entirely on native Android/iOS builds
+  // (redirects to /places/tabs/discover instead). AdminGuard additionally
+  // requires the admin role (see shared/admin/admin.guard.ts) — applied
+  // to Admin dashboard and Reports, since those expose all-user/all-listing
+  // data. Host tools and Support are web-only but not admin-only (any
+  // logged-in host/user can reach them, once you add the matching UI-level
+  // check for profileType === 'host' where relevant).
+  // ---------------------------------------------------------------------
+  {
+    path: 'admin',
+    loadChildren: () => import('./admin/admin.module').then( m => m.AdminPageModule),
+    canActivate: [webOnlyGuard, adminGuard]
+  },
+  {
+    path: 'host-tools',
+    loadChildren: () => import('./host-tools/host-tools.module').then( m => m.HostToolsPageModule),
+    canActivate: [webOnlyGuard],
+    canLoad: [AuthGuard]
+  },
+  {
+    path: 'reports',
+    loadChildren: () => import('./reports/reports.module').then( m => m.ReportsPageModule),
+    canActivate: [webOnlyGuard, adminGuard]
+  },
+  {
+    path: 'support',
+    loadChildren: () => import('./support/support.module').then( m => m.SupportPageModule),
+    canActivate: [webOnlyGuard],
+    canLoad: [AuthGuard]
+  },  {
+    path: 'contact',
+    loadChildren: () => import('./contact/contact.module').then( m => m.ContactPageModule)
+  },
+
+
+
+];
+
+@NgModule({
+  imports: [
+    RouterModule.forRoot(routes, { preloadingStrategy: PreloadAllModules })
+  ],
+  exports: [RouterModule]
+})
+export class AppRoutingModule { }

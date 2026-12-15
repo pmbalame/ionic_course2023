@@ -1,0 +1,58 @@
+<div class="status-bar" (click)="toggleExpand()" [class.expanded]="expanded">
+
+  <div class="status-bar-collapsed">
+
+    <div class="status-item location">
+      <ion-icon name="location-outline"></ion-icon>
+      <span>{{ cityName }}</span>
+    </div>
+
+    <div class="status-item weather" *ngIf="!isLoading && weather">
+      <ion-icon [name]="weather.icon"></ion-icon>
+      <span>{{ weather.temp }}&deg;C</span>
+    </div>
+
+    <div class="status-item currency" *ngIf="!isLoading && rates.length > 0">
+      <ion-icon name="cash-outline"></ion-icon>
+      <span>1 USD = {{ rates[0].rate | number:'1.0-2' }} {{ rates[0].code }}</span>
+    </div>
+
+    <ion-spinner name="dots" *ngIf="isLoading" color="light"></ion-spinner>
+
+    <ion-icon class="chevron" [name]="expanded ? 'chevron-up-outline' : 'chevron-down-outline'"></ion-icon>
+  </div>
+
+  <div class="status-bar-expanded" *ngIf="expanded">
+
+    <div class="expanded-section" *ngIf="weather">
+      <h4><ion-icon name="partly-sunny-outline"></ion-icon> Weather in {{ cityName }}</h4>
+      <div class="weather-detail">
+        <ion-icon [name]="weather.icon" class="big-icon"></ion-icon>
+        <div>
+          <p class="temp">{{ weather.temp }}&deg;C</p>
+          <p class="desc">{{ weather.description }}</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="expanded-section" *ngIf="rates.length > 0">
+      <h4><ion-icon name="cash-outline"></ion-icon> Exchange Rates (1 USD)</h4>
+      <div class="rates-grid">
+        <div class="rate-card" *ngFor="let rate of rates">
+          <span class="rate-code">{{ rate.code }}</span>
+          <span class="rate-value">{{ rate.rate | number:'1.0-2' }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="expanded-section error" *ngIf="hasError">
+      <p>Could not load live data. <a (click)="refresh($event)">Tap to retry</a></p>
+    </div>
+
+    <button class="refresh-btn" (click)="refresh($event)">
+      <ion-icon name="refresh-outline"></ion-icon> Refresh
+    </button>
+
+  </div>
+
+</div>

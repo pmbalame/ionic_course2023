@@ -1,0 +1,28 @@
+﻿<ion-header>
+  <ion-toolbar>
+    <ion-title>{{ title }}</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="dismiss()">Close</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+  <ion-toolbar>
+    <ion-searchbar
+      [debounce]="150"
+      placeholder="Search..."
+      (ionInput)="onSearchChange($event)"
+      autocomplete="off">
+    </ion-searchbar>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <ion-list>
+    <ion-item button detail *ngFor="let item of filteredItems" (click)="selectItem(item)">
+      <ion-label>{{ item.name }}</ion-label>
+    </ion-item>
+
+    <ion-item *ngIf="filteredItems.length === 0" lines="none">
+      <ion-label color="medium">No results found</ion-label>
+    </ion-item>
+  </ion-list>
+</ion-content>

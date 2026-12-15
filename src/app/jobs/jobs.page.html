@@ -1,0 +1,65 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start"><ion-back-button defaultHref="/places/tabs/discover"></ion-back-button></ion-buttons>
+    <ion-title>{{ 'jobs.title' | translate }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="jobs-content">
+
+  <div class="jobs-hero">
+    <div class="hero-text">{{ 'jobs.subtitle' | translate }}</div>
+    <div class="hero-sub">{{ 'jobs.description' | translate }}</div>
+  </div>
+
+  <div class="chip-scroll">
+    <ion-chip *ngFor="let t of types"
+      [color]="selectedType === t.value ? 'primary' : 'medium'"
+      (click)="onTypeChange(t.value)" style="flex-shrink:0;">
+      <ion-icon [name]="t.icon"></ion-icon>
+      <ion-label>{{ t.labelKey | translate }}</ion-label>
+    </ion-chip>
+  </div>
+
+  <div *ngIf="isLoading" style="text-align:center;padding:40px;">
+    <ion-spinner name="crescent" color="primary"></ion-spinner>
+  </div>
+
+  <div class="jobs-list" *ngIf="!isLoading">
+    <div *ngFor="let job of filtered" class="job-card">
+
+      <div class="job-header">
+        <div>
+          <ion-badge [color]="getTypeColor(job.type)" class="type-badge">{{ job.type }}</ion-badge>
+          <ion-badge color="medium" class="sector-badge">{{ job.sector }}</ion-badge>
+        </div>
+        <div class="days-left" [class.urgent]="daysLeft(job.deadline) <= 7">
+          {{ daysLeft(job.deadline) }}d
+        </div>
+      </div>
+
+      <div class="job-title">{{ job.title }}</div>
+      <div class="job-employer">
+        <ion-icon name="business-outline"></ion-icon> {{ job.employer }}
+      </div>
+      <div class="job-location">
+        <ion-icon name="location-outline"></ion-icon> {{ job.city }}
+      </div>
+      <div *ngIf="job.salary" class="job-salary">
+        <ion-icon name="cash-outline"></ion-icon> {{ job.salary }}
+      </div>
+
+      <p class="job-desc">{{ job.description }}</p>
+
+      <div class="job-footer">
+        <span class="deadline">{{ 'jobs.deadline' | translate }}: {{ job.deadline }}</span>
+        <ion-button fill="solid" color="primary" size="small"
+          (click)="call(job.contact)">
+          <ion-icon name="send-outline" slot="start"></ion-icon>{{ 'jobs.apply' | translate }}
+        </ion-button>
+      </div>
+
+    </div>
+  </div>
+
+</ion-content>

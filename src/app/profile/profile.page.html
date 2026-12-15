@@ -1,0 +1,258 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/places/tabs/discover"></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ 'profile.title' | translate }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="profile-content">
+  <div class="loading" *ngIf="isLoading">
+    <ion-spinner color="primary"></ion-spinner>
+  </div>
+
+  <div class="profile-page" *ngIf="!isLoading">
+
+    <!-- Header card: picture, name, place -->
+    <div class="hero">
+      <div class="avatar">
+        <img *ngIf="photoUrl; else initialTpl" [src]="photoUrl" alt="" />
+        <ng-template #initialTpl><span>{{ initial }}</span></ng-template>
+      </div>
+      <div class="hero-text">
+        <div class="hero-name">{{ profile.fullName || ('profile.title' | translate) }}</div>
+        <div class="hero-sub" *ngIf="profile.country">
+          {{ profile.city ? profile.city + ', ' : '' }}{{ profile.country }}
+        </div>
+      </div>
+    </div>
+
+    <!-- Personal details -->
+    <ion-list class="card">
+      <ion-list-header>{{ 'profile.basicSection' | translate }}</ion-list-header>
+      <div class="fields">
+
+        <ion-item class="field field--wide">
+          <ion-label position="stacked">{{ 'auth.fullName' | translate }}</ion-label>
+          <ion-input type="text" [(ngModel)]="profile.fullName" name="fullName"></ion-input>
+        </ion-item>
+
+        <ion-item class="field">
+          <ion-label position="stacked">{{ 'profile.birthday' | translate }}</ion-label>
+          <ion-input type="date" [(ngModel)]="profile.birthday" name="birthday"></ion-input>
+        </ion-item>
+
+        <ion-item class="field">
+          <ion-label position="stacked">{{ 'auth.gender' | translate }}</ion-label>
+          <ion-select [(ngModel)]="profile.gender" name="gender" [placeholder]="'auth.selectGender' | translate">
+            <ion-select-option value="male">{{ 'auth.male' | translate }}</ion-select-option>
+            <ion-select-option value="female">{{ 'auth.female' | translate }}</ion-select-option>
+            <ion-select-option value="other">{{ 'auth.otherGender' | translate }}</ion-select-option>
+            <ion-select-option value="prefer_not">{{ 'auth.preferNotToSay' | translate }}</ion-select-option>
+          </ion-select>
+        </ion-item>
+
+        <ion-item class="field field--picker" button detail [disabled]="isLoadingCountries" (click)="openNationalityPicker()">
+          <ion-label>
+            <h3>{{ 'auth.nationality' | translate }}</h3>
+            <p [class.empty]="!profile.nationality">{{ profile.nationality || ('auth.selectNationality' | translate) }}</p>
+          </ion-label>
+          <ion-spinner *ngIf="isLoadingCountries" name="dots" slot="end"></ion-spinner>
+        </ion-item>
+
+        <ion-item class="field">
+          <ion-label position="stacked">{{ 'auth.idNumber' | translate }}</ion-label>
+          <ion-input type="text" [(ngModel)]="profile.idNumber" name="idNumber"></ion-input>
+        </ion-item>
+
+        <ion-item class="field field--wide">
+          <ion-label position="stacked">{{ 'auth.occupation' | translate }}</ion-label>
+          <ion-input type="text" [(ngModel)]="profile.occupation" name="occupation"></ion-input>
+        </ion-item>
+
+      </div>
+    </ion-list>
+
+    <!-- Contact -->
+    <ion-list class="card">
+      <ion-list-header>{{ 'profile.contactSection' | translate }}</ion-list-header>
+      <div class="fields">
+
+        <ion-item class="field">
+          <ion-label position="stacked">{{ 'auth.phone' | translate }}</ion-label>
+          <ion-input type="tel" [(ngModel)]="profile.phone" name="phone"></ion-input>
+        </ion-item>
+
+        <ion-item class="field">
+          <ion-label position="stacked">{{ 'auth.emergencyPhone' | translate }}</ion-label>
+          <ion-input type="tel" [(ngModel)]="profile.emergencyPhone" name="emergencyPhone"></ion-input>
+        </ion-item>
+
+        <ion-item class="field field--picker" button detail [disabled]="isLoadingCountries" (click)="openCountryPicker()">
+          <ion-label>
+            <h3>{{ 'auth.country' | translate }}</h3>
+            <p [class.empty]="!profile.country">{{ profile.country || ('auth.selectCountry' | translate) }}</p>
+          </ion-label>
+          <ion-spinner *ngIf="isLoadingCountries" name="dots" slot="end"></ion-spinner>
+        </ion-item>
+
+        <ion-item class="field field--picker" button detail [disabled]="!profile.country || isLoadingProvinces || provinces.length === 0" (click)="openProvincePicker()">
+          <ion-label>
+            <h3>{{ 'auth.province' | translate }}</h3>
+            <p [class.empty]="!profile.city">{{ profile.city || ('auth.selectProvince' | translate) }}</p>
+          </ion-label>
+          <ion-spinner *ngIf="isLoadingProvinces" name="dots" slot="end"></ion-spinner>
+        </ion-item>
+
+      </div>
+    </ion-list>
+
+    <!-- Payment (optional) -->
+    <ion-list class="card">
+      <ion-list-header>
+        {{ 'profile.paymentSection' | translate }}
+        <span class="badge-optional">{{ 'profile.pay.optional' | translate }}</span>
+      </ion-list-header>
+
+      <!-- Do you want to update the payment details? -->
+      <div class="pay-ask">
+        <div class="pay-ask-text">
+          <strong>{{ 'profile.pay.question' | translate }}</strong>
+          <span>{{ paymentSummary || ('profile.pay.noneYet' | translate) }}</span>
+        </div>
+        <div class="pay-ask-actions">
+          <button type="button" class="chip" [class.active]="!editPayment" (click)="setEditPayment(false)">
+            {{ 'profile.pay.no' | translate }}
+          </button>
+          <button type="button" class="chip" [class.active]="editPayment" (click)="setEditPayment(true)">
+            {{ 'profile.pay.yes' | translate }}
+          </button>
+        </div>
+      </div>
+
+      <div class="pay-form" *ngIf="editPayment">
+        <div class="pay-heading">{{ 'profile.pay.chooseMethod' | translate }}</div>
+
+        <div class="pay-group" *ngFor="let g of payGroups">
+          <div class="pay-group-title">
+            <ion-icon [name]="g.icon"></ion-icon>
+            {{ g.labelKey | translate }}
+          </div>
+          <div class="pay-tiles">
+            <button type="button" class="tile" *ngFor="let m of g.methods"
+                    [class.selected]="payMethodId === m.id" (click)="selectMethod(m.id)">
+              {{ m.labelKey | translate }}
+            </button>
+          </div>
+        </div>
+
+        <!-- Mobile wallet: M-Pesa, mKesh, e-Mola -->
+        <div class="fields" *ngIf="payKind === 'wallet'">
+          <ion-item class="field">
+            <ion-label position="stacked">{{ 'profile.pay.walletNumber' | translate }}</ion-label>
+            <ion-input type="tel" inputmode="tel" [placeholder]="payPlaceholder" [(ngModel)]="profile.paymentAccount" name="walletNumber"></ion-input>
+          </ion-item>
+
+          <ion-item class="field">
+            <ion-label position="stacked">{{ 'profile.pay.holder' | translate }}</ion-label>
+            <ion-input type="text" [(ngModel)]="profile.paymentName" name="walletHolder"></ion-input>
+          </ion-item>
+        </div>
+
+        <!-- Bank card: Visa, MasterCard, other -->
+        <div class="fields" *ngIf="payKind === 'card'">
+          <ion-item class="field field--wide" *ngIf="payMethodId === 'card_other'">
+            <ion-label position="stacked">{{ 'profile.pay.cardBrand' | translate }}</ion-label>
+            <ion-input type="text" [(ngModel)]="extra.paymentCardBrand" name="cardBrand"></ion-input>
+          </ion-item>
+
+          <ion-item class="field">
+            <ion-label position="stacked">{{ 'profile.pay.cardLast4' | translate }}</ion-label>
+            <ion-input type="text" inputmode="numeric" maxlength="4" placeholder="1234" [(ngModel)]="profile.paymentAccount" name="cardLast4"></ion-input>
+          </ion-item>
+
+          <ion-item class="field">
+            <ion-label position="stacked">{{ 'profile.pay.cardExpiry' | translate }}</ion-label>
+            <ion-input type="text" inputmode="numeric" maxlength="5" placeholder="MM/AA" [(ngModel)]="extra.paymentExpiry" name="cardExpiry"></ion-input>
+          </ion-item>
+
+          <ion-item class="field field--wide">
+            <ion-label position="stacked">{{ 'profile.pay.holder' | translate }}</ion-label>
+            <ion-input type="text" [(ngModel)]="profile.paymentName" name="cardHolder"></ion-input>
+          </ion-item>
+
+          <p class="pay-note">
+            <ion-icon name="shield-checkmark-outline"></ion-icon>
+            <span>{{ 'profile.pay.cardSecurity' | translate }}</span>
+          </p>
+        </div>
+
+        <!-- Physical cash: nothing to fill in -->
+        <div class="fields" *ngIf="payKind === 'cash'">
+          <p class="pay-note pay-note--cash">
+            <ion-icon name="cash-outline"></ion-icon>
+            <span>{{ 'profile.pay.cashInfo' | translate }}</span>
+          </p>
+        </div>
+
+        <!-- Bank transfer: needs a proof file -->
+        <div class="fields" *ngIf="payKind === 'bank'">
+          <ion-item class="field">
+            <ion-label position="stacked">{{ 'profile.pay.bankName' | translate }}</ion-label>
+            <ion-input type="text" [(ngModel)]="extra.paymentBank" name="bankName"></ion-input>
+          </ion-item>
+
+          <ion-item class="field">
+            <ion-label position="stacked">{{ 'profile.pay.bankAccount' | translate }}</ion-label>
+            <ion-input type="text" [(ngModel)]="profile.paymentAccount" name="bankAccount"></ion-input>
+          </ion-item>
+
+          <ion-item class="field field--wide">
+            <ion-label position="stacked">{{ 'profile.pay.holder' | translate }}</ion-label>
+            <ion-input type="text" [(ngModel)]="profile.paymentName" name="bankHolder"></ion-input>
+          </ion-item>
+
+          <div class="proof">
+            <div class="proof-title">{{ 'profile.pay.proofTitle' | translate }}</div>
+            <p class="proof-help">{{ 'profile.pay.proofHelp' | translate }}</p>
+
+            <input #proofInput type="file" accept="image/*,application/pdf" hidden (change)="onProofSelected($event)" />
+
+            <div class="proof-file" *ngIf="proofFile || extra.paymentProofName; else noProof">
+              <ion-icon name="document-attach-outline"></ion-icon>
+              <div class="proof-meta">
+                <strong>{{ proofFile ? proofFile.fileName : extra.paymentProofName }}</strong>
+                <span *ngIf="proofFile">{{ proofSizeLabel }} · {{ 'profile.pay.proofReady' | translate }}</span>
+                <span *ngIf="!proofFile">{{ proofStatusLabel }}</span>
+              </div>
+              <button type="button" class="link-btn" (click)="proofInput.click()">{{ 'profile.pay.proofChange' | translate }}</button>
+              <button type="button" class="link-btn danger" (click)="removeProof()">{{ 'profile.pay.proofRemove' | translate }}</button>
+            </div>
+
+            <ng-template #noProof>
+              <button type="button" class="proof-drop" (click)="proofInput.click()">
+                <ion-icon name="cloud-upload-outline"></ion-icon>
+                <span>{{ 'profile.pay.proofAttach' | translate }}</span>
+                <small>{{ 'profile.pay.proofFormats' | translate }}</small>
+              </button>
+            </ng-template>
+
+            <p class="proof-error" *ngIf="proofError">{{ proofError }}</p>
+          </div>
+        </div>
+      </div>
+    </ion-list>
+
+  </div>
+</ion-content>
+
+<!-- Save bar: always visible at the bottom -->
+<ion-footer class="save-bar" *ngIf="!isLoading">
+  <div class="save-bar-inner">
+    <ion-button class="save-btn" expand="block" [disabled]="isSaving" (click)="saveProfile()">
+      <ion-spinner *ngIf="isSaving" name="dots" slot="start"></ion-spinner>
+      {{ 'profile.saveButton' | translate }}
+    </ion-button>
+  </div>
+</ion-footer>

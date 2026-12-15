@@ -1,0 +1,175 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/places/tabs/discover" text=""></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ 'health.title' | translate }}</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="save()" [disabled]="form.invalid">
+        <ion-icon name="checkmark-outline" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="health-content">
+
+  <!-- HERO BANNER -->
+  <div class="health-hero">
+    <div class="hero-icon">🩺</div>
+    <h2>{{ 'health.heroTitle' | translate }}</h2>
+    <p>{{ 'health.heroText' | translate }}</p>
+  </div>
+
+  <form [formGroup]="form">
+
+    <!-- CONDIÇÕES CRÓNICAS -->
+    <div class="section-card">
+      <div class="section-header">
+        <ion-icon name="medical-outline"></ion-icon>
+        <h3>{{ 'health.conditionsTitle' | translate }}</h3>
+      </div>
+      <div class="chip-grid">
+        <div
+          *ngFor="let opt of conditionOptions"
+          class="health-chip"
+          [class.selected]="isConditionSelected(opt.value)"
+          (click)="toggleCondition(opt.value)">
+          <span class="chip-icon">{{ opt.icon }}</span>
+          <span class="chip-label">{{ opt.labelKey | translate }}</span>
+          <ion-icon *ngIf="isConditionSelected(opt.value)" name="checkmark-circle" class="chip-check"></ion-icon>
+        </div>
+      </div>
+    </div>
+
+    <!-- ALERGIAS -->
+    <div class="section-card">
+      <div class="section-header">
+        <ion-icon name="warning-outline"></ion-icon>
+        <h3>{{ 'health.allergiesTitle' | translate }}</h3>
+      </div>
+      <div class="chip-grid">
+        <div
+          *ngFor="let opt of allergyOptions"
+          class="health-chip allergy"
+          [class.selected]="isAllergySelected(opt.value)"
+          (click)="toggleAllergy(opt.value)">
+          <span class="chip-icon">{{ opt.icon }}</span>
+          <span class="chip-label">{{ opt.labelKey | translate }}</span>
+          <ion-icon *ngIf="isAllergySelected(opt.value)" name="checkmark-circle" class="chip-check"></ion-icon>
+        </div>
+      </div>
+    </div>
+
+    <!-- PREFERÊNCIAS ALIMENTARES -->
+    <div class="section-card">
+      <div class="section-header">
+        <ion-icon name="restaurant-outline"></ion-icon>
+        <h3>{{ 'health.dietaryTitle' | translate }}</h3>
+      </div>
+      <div class="chip-grid">
+        <div
+          *ngFor="let opt of dietaryOptions"
+          class="health-chip dietary"
+          [class.selected]="isDietarySelected(opt.value)"
+          (click)="toggleDietary(opt.value)">
+          <span class="chip-icon">{{ opt.icon }}</span>
+          <span class="chip-label">{{ opt.labelKey | translate }}</span>
+          <ion-icon *ngIf="isDietarySelected(opt.value)" name="checkmark-circle" class="chip-check"></ion-icon>
+        </div>
+      </div>
+    </div>
+
+    <!-- MOBILIDADE E SANGUE -->
+    <div class="section-card">
+      <div class="section-header">
+        <ion-icon name="accessibility-outline"></ion-icon>
+        <h3>{{ 'health.mobilityBloodTitle' | translate }}</h3>
+      </div>
+
+      <ion-item lines="none" class="form-item">
+        <ion-label position="stacked">{{ 'health.mobility' | translate }}</ion-label>
+        <ion-select formControlName="mobility" interface="popover" [placeholder]="'health.selectPlaceholder' | translate">
+          <ion-select-option *ngFor="let opt of mobilityOptions" [value]="opt.value">
+            {{ opt.labelKey | translate }}
+          </ion-select-option>
+        </ion-select>
+      </ion-item>
+
+      <ion-item lines="none" class="form-item">
+        <ion-label position="stacked">{{ 'health.bloodType' | translate }}</ion-label>
+        <ion-select formControlName="bloodType" interface="popover" [placeholder]="'health.selectPlaceholder' | translate">
+          <ion-select-option *ngFor="let bt of bloodTypes" [value]="bt">{{ bt }}</ion-select-option>
+        </ion-select>
+      </ion-item>
+    </div>
+
+    <!-- MEDICAMENTOS -->
+    <div class="section-card">
+      <div class="section-header">
+        <ion-icon name="medkit-outline"></ion-icon>
+        <h3>{{ 'health.medicationsTitle' | translate }}</h3>
+      </div>
+      <ion-item lines="none" class="form-item">
+        <ion-label position="stacked">{{ 'health.medicationsLabel' | translate }}</ion-label>
+        <ion-textarea
+          formControlName="medications"
+          [placeholder]="'health.medicationsPlaceholder' | translate"
+          rows="2">
+        </ion-textarea>
+      </ion-item>
+    </div>
+
+    <!-- CONTACTO DE EMERGÊNCIA -->
+    <div class="section-card emergency-card">
+      <div class="section-header">
+        <ion-icon name="call-outline" color="danger"></ion-icon>
+        <h3>{{ 'health.emergencyTitle' | translate }}</h3>
+      </div>
+
+      <ion-item lines="none" class="form-item">
+        <ion-label position="stacked">{{ 'health.emergencyName' | translate }} *</ion-label>
+        <ion-input formControlName="emergencyName" [placeholder]="'health.emergencyNamePlaceholder' | translate"></ion-input>
+      </ion-item>
+
+      <ion-item lines="none" class="form-item">
+        <ion-label position="stacked">{{ 'health.emergencyPhone' | translate }} *</ion-label>
+        <ion-input formControlName="emergencyPhone" type="tel" placeholder="+258 8X XXX XXXX"></ion-input>
+      </ion-item>
+
+      <ion-item lines="none" class="form-item">
+        <ion-label position="stacked">{{ 'health.emergencyRelation' | translate }}</ion-label>
+        <ion-input formControlName="emergencyRelation" [placeholder]="'health.emergencyRelationPlaceholder' | translate"></ion-input>
+      </ion-item>
+    </div>
+
+    <!-- NOTAS ADICIONAIS -->
+    <div class="section-card">
+      <div class="section-header">
+        <ion-icon name="document-text-outline"></ion-icon>
+        <h3>{{ 'health.notesTitle' | translate }}</h3>
+      </div>
+      <ion-item lines="none" class="form-item">
+        <ion-textarea
+          formControlName="notes"
+          [placeholder]="'health.notesPlaceholder' | translate"
+          rows="3">
+        </ion-textarea>
+      </ion-item>
+    </div>
+
+    <!-- SAVE BUTTON -->
+    <div class="save-wrapper">
+      <ion-button expand="block" (click)="save()" [disabled]="form.invalid" class="save-btn">
+        <ion-icon name="shield-checkmark-outline" slot="start"></ion-icon>
+        {{ 'health.saveButton' | translate }}
+      </ion-button>
+      <p class="privacy-note">
+        <ion-icon name="lock-closed-outline"></ion-icon>
+        {{ 'health.privacyNote' | translate }}
+      </p>
+    </div>
+
+  </form>
+
+</ion-content>

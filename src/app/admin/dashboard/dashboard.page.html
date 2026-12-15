@@ -1,0 +1,33 @@
+<div class="dashboard-page" *ngIf="!loading && !error">
+  <div class="section-head">
+    <span class="section-title">Overview</span>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card" role="button" tabindex="0"
+         (click)="goTo('users')" (keydown.enter)="goTo('users')">
+      <div class="stat-icon">👥</div>
+      <div class="stat-info">
+        <span class="stat-value">{{ users.length }}</span>
+        <span class="stat-label">Utilizadores</span>
+      </div>
+    </div>
+    <div class="stat-card" role="button" tabindex="0"
+         (click)="goTo('users')" (keydown.enter)="goTo('users')">
+      <div class="stat-icon">🛡️</div>
+      <div class="stat-info">
+        <span class="stat-value">{{ adminCount }}</span>
+        <span class="stat-label">Administradores</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="loading-state" *ngIf="loading">
+  <ion-spinner name="crescent" class="stayplus-spinner"></ion-spinner>
+</div>
+
+<div class="error-state" *ngIf="!loading && error">
+  <p>Não foi possível carregar os dados.</p>
+  <ion-button fill="outline" (click)="load()">Tentar novamente</ion-button>
+</div>

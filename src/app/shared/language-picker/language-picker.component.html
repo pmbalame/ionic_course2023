@@ -1,0 +1,46 @@
+﻿<ion-header>
+  <ion-toolbar>
+    <ion-title>{{ 'auth.selectLanguage' | translate }}</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="dismiss()">{{ 'common.close' | translate }}</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+  <ion-toolbar>
+    <ion-searchbar
+      [debounce]="150"
+      [placeholder]="'auth.searchLanguage' | translate"
+      (ionInput)="onSearchChange($event)"
+      autocomplete="off">
+    </ion-searchbar>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <ion-list *ngIf="!searchTerm">
+    <ion-item-divider>
+      <ion-label>{{ 'auth.suggested' | translate }}</ion-label>
+    </ion-item-divider>
+    <ion-item button detail *ngFor="let lang of suggestedLanguages" (click)="selectLanguage(lang)">
+      <span class="flag-icon" [ngClass]="lang.flagClass" slot="start"></span>
+      <ion-label>{{ lang.name }}</ion-label>
+      <ion-icon *ngIf="lang.code === currentCode" name="checkmark" slot="end" color="primary"></ion-icon>
+    </ion-item>
+  </ion-list>
+
+  <ion-list>
+    <ng-container *ngFor="let group of groupedLanguages">
+      <ion-item-divider>
+        <ion-label>{{ group.letter }}</ion-label>
+      </ion-item-divider>
+      <ion-item button detail *ngFor="let lang of group.items" (click)="selectLanguage(lang)">
+        <span class="flag-icon" [ngClass]="lang.flagClass" slot="start"></span>
+        <ion-label>{{ lang.name }}</ion-label>
+        <ion-icon *ngIf="lang.code === currentCode" name="checkmark" slot="end" color="primary"></ion-icon>
+      </ion-item>
+    </ng-container>
+
+    <ion-item *ngIf="groupedLanguages.length === 0" lines="none">
+      <ion-label color="medium">{{ 'auth.noLanguagesFound' | translate }}</ion-label>
+    </ion-item>
+  </ion-list>
+</ion-content>

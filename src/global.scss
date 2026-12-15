@@ -1,0 +1,504 @@
+@import '~@ionic/angular/css/core.css';
+@import '~@ionic/angular/css/normalize.css';
+@import '~@ionic/angular/css/structure.css';
+@import '~@ionic/angular/css/typography.css';
+@import '~@ionic/angular/css/display.css';
+@import '~@ionic/angular/css/padding.css';
+@import '~@ionic/angular/css/float-elements.css';
+@import '~@ionic/angular/css/text-alignment.css';
+@import '~@ionic/angular/css/text-transformation.css';
+@import '~@ionic/angular/css/flex-utils.css';
+
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500&display=swap');
+
+* {
+  font-family: 'DM Sans', sans-serif;
+}
+
+h1, h2, h3, ion-title, .card-title {
+  font-family: 'Playfair Display', serif;
+  letter-spacing: -0.3px;
+}
+
+ion-content {
+  --background: #F5F0EA;
+}
+
+ion-card {
+  border-radius: 18px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+  overflow: hidden;
+  margin: 12px;
+}
+
+ion-card-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.2rem;
+  color: #1a1a2e;
+}
+
+ion-card-subtitle {
+  color: #E87D3A;
+  font-weight: 500;
+  font-size: 0.85rem;
+}
+
+ion-item {
+  --border-radius: 12px;
+  --background: #ffffff;
+  margin-bottom: 8px;
+}
+
+ion-button {
+  --border-radius: 12px;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+}
+
+ion-segment {
+  --background: #e8e0d8;
+  border-radius: 12px;
+  padding: 4px;
+  margin: 12px;
+}
+
+ion-segment-button {
+  --border-radius: 10px;
+  --color: #888;
+  --color-checked: #ffffff;
+  --background-checked: #E87D3A;
+  font-weight: 500;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+
+ion-toolbar {
+  --background: #2E6B5E;
+  --color: #ffffff;
+  --border-width: 0;
+  padding: 4px 0;
+}
+
+ion-back-button {
+  color: #ffffff;
+}
+
+ion-tab-bar {
+  border-top: 1px solid #e0d8cf;
+  padding: 4px 0;
+  box-shadow: 0 -4px 12px rgba(0,0,0,0.06);
+}
+
+ion-list {
+  background: transparent;
+  padding: 8px 12px;
+}
+
+ion-list ion-item {
+  --background: #ffffff;
+  --border-radius: 14px;
+  margin-bottom: 8px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+
+ion-avatar {
+  border-radius: 10px !important;
+}
+
+/* ═══════════════════════════════════════════
+   STAYDISCOVER — CAPULANA THEME
+   Dark charcoal · Rust · Capulana gold
+   ═══════════════════════════════════════════ */
+
+:root {
+  --sd-charcoal:    #1A1814;
+  --sd-rust:        #C4531E;
+  --sd-rust-light:  #F0997B;
+  --sd-gold:        #E8A020;
+  --sd-gold-light:  #FAEEDA;
+  --sd-forest:      #0D3D30;
+  --sd-ocean:       #1D9E75;
+  --sd-sand:        #F5F0E8;
+  --sd-white:       #FFFFFF;
+  --sd-muted:       #7A7570;
+
+  /* Ionic overrides */
+  --ion-color-primary:          #C4531E;
+  --ion-color-primary-rgb:      196, 83, 30;
+  --ion-color-primary-contrast: #FFFFFF;
+  --ion-color-primary-shade:    #993C1D;
+  --ion-color-primary-tint:     #D85A30;
+
+  --ion-color-secondary:          #E8A020;
+  --ion-color-secondary-rgb:      232, 160, 32;
+  --ion-color-secondary-contrast: #412402;
+  --ion-color-secondary-shade:    #BA7517;
+  --ion-color-secondary-tint:     #EF9F27;
+
+  --ion-color-dark:          #1A1814;
+  --ion-color-dark-rgb:      26, 24, 20;
+  --ion-color-dark-contrast: #FFFFFF;
+  --ion-color-dark-shade:    #0D0C0A;
+  --ion-color-dark-tint:     #2A2520;
+
+  --ion-background-color:     #F5F0E8;
+  --ion-background-color-rgb: 245, 240, 232;
+  --ion-text-color:           #1A1814;
+  --ion-text-color-rgb:       26, 24, 20;
+
+  --ion-font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+}
+
+/* ── TOOLBAR (header bars) ── */
+ion-toolbar {
+  --background: #1A1814;
+  --color:      #FFFFFF;
+  --border-color: transparent;
+}
+
+/* Capulana stripe under every toolbar */
+ion-toolbar::after {
+  content: '';
+  display: block;
+  height: 3px;
+  background: linear-gradient(
+    90deg,
+    #C4531E 0% 33%,
+    #E8A020 33% 66%,
+    #0D3D30 66% 100%
+  );
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+}
+
+ion-title {
+  color: #FFFFFF;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+/* ── TAB BAR ── */
+ion-tab-bar {
+  --background:        #1A1814;
+  --color:             rgba(255,255,255,0.5);
+  --color-selected:    #E8A020;
+  --border-color:      #2A2520;
+  border-top: 3px solid transparent;
+  border-image: linear-gradient(90deg, #C4531E 33%, #E8A020 33% 66%, #0D3D30 66%) 1;
+}
+
+ion-tab-button {
+  --color:          rgba(255,255,255,0.5);
+  --color-selected: #E8A020;
+}
+
+/* ── BUTTONS ── */
+ion-button[color="primary"],
+ion-button:not([color]) {
+  --background:         #C4531E;
+  --background-hover:   #993C1D;
+  --background-activated: #993C1D;
+  --color:              #FFFFFF;
+  --border-radius:      8px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+ion-button[color="secondary"] {
+  --background:         #E8A020;
+  --color:              #412402;
+  --border-radius:      8px;
+  font-weight: 600;
+}
+
+/* ── SEGMENT (ALL PLACES / BOOKABLE) ── */
+ion-segment {
+  --background: rgba(26,24,20,0.06);
+}
+
+ion-segment-button {
+  --color:               #7A7570;
+  --color-checked:       #FFFFFF;
+  --background-checked:  #C4531E;
+  --indicator-color:     #C4531E;
+  font-weight: 500;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* ── CARDS ── */
+ion-card {
+  --background:    #FFFFFF;
+  border-radius:   12px;
+  border:          0.5px solid rgba(26,24,20,0.10);
+  box-shadow:      none;
+  overflow:        hidden;
+}
+
+ion-card-header {
+  padding-bottom: 4px;
+}
+
+ion-card-title {
+  font-size:   16px;
+  font-weight: 600;
+  color:       #1A1814;
+}
+
+ion-card-subtitle {
+  color:       #C4531E;
+  font-weight: 500;
+  font-size:   13px;
+}
+
+/* Left accent stripe on list items */
+ion-item {
+  --background:           #FFFFFF;
+  --border-color:         rgba(26,24,20,0.08);
+  --padding-start:        16px;
+  --inner-padding-end:    16px;
+}
+
+/* ── PRICE LABELS ── */
+.price-label {
+  color:       #C4531E;
+  font-weight: 600;
+  font-size:   14px;
+}
+
+/* ── HEALTH BADGES ── */
+.health-badge-safe    { background: #E1F5EE; color: #085041; border-radius: 4px; padding: 2px 7px; font-size: 11px; font-weight: 500; }
+.health-badge-warning { background: #FAEEDA; color: #633806; border-radius: 4px; padding: 2px 7px; font-size: 11px; font-weight: 500; }
+.health-badge-blocked { background: #FAECE7; color: #712B13; border-radius: 4px; padding: 2px 7px; font-size: 11px; font-weight: 500; }
+
+/* ── CAPULANA DIVIDER ── */
+.capulana-divider {
+  height: 3px;
+  background: linear-gradient(90deg, #C4531E 33%, #E8A020 33% 66%, #0D3D30 66%);
+  border-radius: 2px;
+  margin: 12px 0;
+}
+
+/* ── BACK BUTTON ── */
+ion-back-button {
+  --color: #E8A020;
+}
+
+/* ── SPINNER ── */
+ion-spinner {
+  color: #C4531E;
+}
+
+/* ── TOAST ── */
+ion-toast {
+  --background: #1A1814;
+  --color:      #FFFFFF;
+}
+
+/* ── LOADING ── */
+ion-loading {
+  --background: #1A1814;
+  --spinner-color: #E8A020;
+  --message-color: #FFFFFF;
+}
+
+.custom-loading {
+  --background: rgba(255, 255, 255, 0.95);
+  --spinner-color: transparent;
+
+  .loading-logo {
+    width: 80px;
+    height: 80px;
+    object-fit: contain;
+    animation: spin 1.2s linear infinite;
+    display: block;
+    margin: 0 auto 10px auto;
+  }
+
+  .loading-content {
+    text-align: center;
+  }
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.nationality-alert {
+  --max-height: 70vh;
+  
+  .alert-wrapper {
+    border-radius: 16px;
+    max-height: 70vh;
+    width: 90vw;
+  }
+
+  .alert-head {
+    background: var(--ion-color-primary);
+    border-radius: 16px 16px 0 0;
+    padding: 16px 20px;
+    
+    h2 {
+      color: white;
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+  }
+
+  .alert-radio-group {
+    max-height: 50vh;
+    overflow-y: auto;
+  }
+
+  .alert-radio-label {
+    font-size: 0.95rem;
+    padding: 12px 16px 12px 48px !important;
+    white-space: normal !important;
+  }
+
+  [aria-checked="true"] .alert-radio-label {
+    color: var(--ion-color-primary) !important;
+    font-weight: 600;
+  }
+
+  .alert-radio-icon {
+    left: 16px !important;
+  }
+
+  .alert-button-group {
+    border-top: 1px solid #eee;
+    padding: 8px;
+    
+    .alert-button {
+      font-weight: 600;
+      color: var(--ion-color-primary);
+      border-radius: 8px;
+    }
+  }
+}
+
+// Global select alert styling
+.alert-wrapper {
+  border-radius: 16px !important;
+  width: 90vw !important;
+  max-height: 70vh !important;
+}
+
+.alert-head {
+  background: var(--ion-color-primary) !important;
+  border-radius: 16px 16px 0 0 !important;
+  padding: 16px 20px !important;
+
+  h2 {
+    color: white !important;
+    font-weight: 700 !important;
+    font-size: 1.1rem !important;
+  }
+}
+
+.alert-radio-group,
+.alert-checkbox-group {
+  max-height: 50vh !important;
+  overflow-y: auto !important;
+}
+
+.alert-radio-label,
+.alert-checkbox-label {
+  font-size: 0.95rem !important;
+  padding: 12px 16px 12px 48px !important;
+  white-space: normal !important;
+}
+
+[aria-checked="true"] .alert-radio-label,
+[aria-checked="true"] .alert-checkbox-label {
+  color: var(--ion-color-primary) !important;
+  font-weight: 600 !important;
+}
+
+.alert-radio-icon {
+  left: 16px !important;
+}
+
+.alert-button-group {
+  border-top: 1px solid #eee !important;
+  padding: 8px !important;
+
+  .alert-button {
+    font-weight: 600 !important;
+    color: var(--ion-color-primary) !important;
+    border-radius: 8px !important;
+  }
+}
+
+// Action sheets
+.action-sheet-wrapper {
+  .action-sheet-container {
+    border-radius: 16px 16px 0 0;
+  }
+
+  .action-sheet-title {
+    color: var(--ion-color-primary);
+    font-weight: 700;
+  }
+
+  .action-sheet-button {
+    font-size: 1rem;
+  }
+}
+/* ═══════════════════════════════════════════════════════════
+   STAYDISCOVER — Global Loading & Submit Effects
+   Append to bottom of src/global.scss
+   ═══════════════════════════════════════════════════════════ */
+
+.sd-spinner {
+  display: inline-flex; align-items: center; justify-content: center;
+  position: relative; width: 48px; height: 48px;
+  &::before, &::after { content: ''; position: absolute; border-radius: 50%; }
+  &::before { inset: 0; border: 3px solid transparent; border-top-color: #C4531E; animation: sd-spin 1.2s linear infinite; }
+  &::after  { inset: 8px; border: 3px solid transparent; border-top-color: #E8A020; animation: sd-spin 1.8s linear infinite reverse; }
+  .sd-dot { position: absolute; inset: 18px; border-radius: 50%; background: #1D9E75; animation: sd-pulse 1.2s ease-in-out infinite; }
+}
+
+.sd-loading-overlay {
+  position: fixed; inset: 0; background: rgba(26,24,20,0.88);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  z-index: 9999; gap: 20px; backdrop-filter: blur(4px);
+  .sd-loading-logo { width: 80px; height: 80px; object-fit: contain; animation: sd-breathe 2s ease-in-out infinite; filter: drop-shadow(0 4px 16px rgba(196,83,30,0.5)); }
+  .sd-loading-text { color: rgba(255,255,255,0.7); font-size: 13px; letter-spacing: 2px; font-family: Arial; }
+}
+
+ion-button.sd-submitting {
+  --background: #993C1D; --opacity: 0.85;
+  position: relative; overflow: hidden;
+  &::after { content: ''; position: absolute; top: 0; left: -100%; right: 0; bottom: 0;
+    background: linear-gradient(90deg, transparent 0%, rgba(232,160,32,0.3) 50%, transparent 100%);
+    animation: sd-shimmer 1.2s ease-in-out infinite; }
+}
+
+.sd-success-flash { animation: sd-flash 0.6s ease-out; }
+
+.sd-skeleton {
+  background: linear-gradient(90deg, #2A2520 25%, #3A3028 50%, #2A2520 75%);
+  background-size: 200% 100%; animation: sd-skeleton-wave 1.5s ease-in-out infinite; border-radius: 8px;
+}
+
+.sd-progress {
+  height: 3px; background: #2A2520; border-radius: 2px; overflow: hidden;
+  &::after { content: ''; display: block; height: 100%;
+    background: linear-gradient(90deg, #C4531E, #E8A020, #1D9E75);
+    animation: sd-progress 2s ease-in-out infinite; border-radius: 2px; }
+}
+
+@keyframes sd-spin         { to { transform: rotate(360deg); } }
+@keyframes sd-pulse        { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.4); opacity: 0.5; } }
+@keyframes sd-breathe      { 0%,100% { transform: scale(1); filter: drop-shadow(0 4px 16px rgba(196,83,30,0.5)); } 50% { transform: scale(1.08); filter: drop-shadow(0 8px 28px rgba(196,83,30,0.8)); } }
+@keyframes sd-shimmer      { 0% { left: -100%; } 100% { left: 100%; } }
+@keyframes sd-flash        { 0% { background: rgba(29,158,117,0.4); } 100% { background: transparent; } }
+@keyframes sd-skeleton-wave{ 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+@keyframes sd-progress     { 0% { width: 0%; margin-left: 0; } 50% { width: 70%; margin-left: 15%; } 100% { width: 0%; margin-left: 100%; } }
+@import "~flag-icons/css/flag-icons.min.css";

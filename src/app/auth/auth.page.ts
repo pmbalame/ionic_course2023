@@ -1,0 +1,261 @@
+﻿import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
+import { AlertController, ModalController } from '@ionic/angular';
+import { NgForm } from '@angular/forms';
+import { TranslateService } from '@ngx-translate/core';
+import { AuthResponseData, AuthService, AuthErrorResponse } from './auth.service';
+import { LanguagePickerComponent, LanguageOption } from '../shared/language-picker/language-picker.component';
+
+@Component({
+  selector: 'app-auth',
+  templateUrl: './auth.page.html',
+  styleUrls: ['./auth.page.scss']
+})
+export class AuthPage implements OnInit {
+  isLoading = false;
+  isLogin = true;
+  currentStep = 1;
+
+  // Total steps in the SIMPLIFIED signup flow. Everything beyond basic
+  // account + name/age-range now lives in the post-signup "complete your
+  // profile" flow instead of blocking account creation.
+  totalSteps = 2;
+
+  // 'idle' | 'loading' | 'success' Ã¢â‚¬â€ drives the custom overlay
+  loginState: 'idle' | 'loading' | 'success' = 'idle';
+  signupState: 'idle' | 'loading' = 'idle';
+
+  // Minimal signup data. Anything not required to create the account
+  // (birthday, nationality, ID number, occupation, phone numbers,
+  // country/province, payment info) has been moved to a separate
+  // "complete your profile" flow filled in after the user is already
+  // logged in Ã¢â‚¬â€ see UserProfile / a future ProfilePage.
+  signupData = {
+    email: '',
+    password: '',
+    confirmPassword: '',
+    profileType: '',
+    fullName: '',
+    ageRange: ''
+  };
+
+  ageRangeOptions = ['18-24', '25-34', '35-44', '45-54', '55-64', '65+'];
+
+  // Available languages, each with a flag-icons CSS class (see
+  // https://github.com/lipis/flag-icons). We use image-based flag icons
+  // instead of emoji because emoji flags are prone to character-encoding
+  // corruption across different editors/platforms/builds.
+  languages = [
+     { code: 'pt', name: 'Portugu\u00EAs (PT)', flagClass: 'fi fi-pt' },
+  { code: 'en', name: 'English', flagClass: 'fi fi-gb' },
+  { code: 'es', name: 'Espa\u00F1ol', flagClass: 'fi fi-es' },
+  { code: 'fr', name: 'Fran\u00E7ais', flagClass: 'fi fi-fr' },
+  { code: 'de', name: 'Deutsch', flagClass: 'fi fi-de' },
+  { code: 'it', name: 'Italiano', flagClass: 'fi fi-it' },
+  { code: 'nl', name: 'Nederlands', flagClass: 'fi fi-nl' },
+  { code: 'pl', name: 'Polski', flagClass: 'fi fi-pl' },
+  { code: 'el', name: '\u0395\u03BB\u03BB\u03B7\u03BD\u03B9\u03BA\u03AC', flagClass: 'fi fi-gr' },
+  { code: 'ru', name: '\u0420\u0443\u0441\u0441\u043A\u0438\u0439', flagClass: 'fi fi-ru' },
+  { code: 'ar', name: '\u0627\u0644\u0639\u0631\u0628\u064A\u0629', flagClass: 'fi fi-sa' },
+  { code: 'hi', name: '\u0939\u093F\u0928\u094D\u0926\u0940', flagClass: 'fi fi-in' },
+  { code: 'id', name: 'Bahasa Indonesia', flagClass: 'fi fi-id' },
+  { code: 'fil', name: 'Filipino', flagClass: 'fi fi-ph' },
+  { code: 'zh-CN', name: '\u7B80\u4F53\u4E2D\u6587', flagClass: 'fi fi-cn' },
+  { code: 'ja', name: '\u65E5\u672C\u8A9E', flagClass: 'fi fi-jp' },
+  { code: 'ko', name: '\uD55C\uAD6D\uC5B4', flagClass: 'fi fi-kr' },
+  { code: 'sw', name: 'Kiswahili', flagClass: 'fi fi-ke' },
+  { code: 'am', name: '\u12A0\u121B\u122D\u129B', flagClass: 'fi fi-et' },
+  { code: 'af', name: 'Afrikaans', flagClass: 'fi fi-za' }
+  ];
+
+  constructor(
+    private authService: AuthService,
+    private router: Router,
+    private alertCtrl: AlertController,
+    private translate: TranslateService,
+    private modalCtrl: ModalController
+  ) {}
+
+  async openLanguagePicker() {
+    const modal = await this.modalCtrl.create({
+      component: LanguagePickerComponent,
+      componentProps: {
+        languages: this.languages,
+        currentCode: this.currentLanguage.code,
+        suggestedCodes: ['pt', 'en']
+      },
+      breakpoints: [0, 0.75, 1],
+      initialBreakpoint: 0.75
+    });
+    await modal.present();
+
+    const { data, role } = await modal.onWillDismiss();
+    if (role === 'select' && data) {
+      this.selectLanguage(data.code);
+    }
+  }
+
+  ngOnInit() {}
+
+  get currentLanguage() {
+    return this.languages.find(l => l.code === this.translate.currentLang) || this.languages[0];
+  }
+
+  selectLanguage(code: string) {
+    this.translate.use(code);
+  }
+
+  onSwitchAuthMode() {
+    this.isLogin = !this.isLogin;
+    this.currentStep = 1;
+  }
+
+  onSocialLogin(provider: 'google' | 'facebook' | 'twitter' | 'apple') {
+    this.loginState = 'loading';
+
+    let signIn$;
+    switch (provider) {
+      case 'google':
+        signIn$ = this.authService.signInWithGoogle();
+        break;
+      case 'facebook':
+        signIn$ = this.authService.signInWithFacebook();
+        break;
+      case 'twitter':
+        signIn$ = this.authService.signInWithTwitter();
+        break;
+      case 'apple':
+        signIn$ = this.authService.signInWithApple();
+        break;
+    }
+
+    signIn$.subscribe(profile => {
+      if (profile) {
+        this.loginState = 'success';
+        setTimeout(() => {
+          this.router.navigateByUrl('/places/tabs/discover');
+        }, 1000);
+      } else {
+        this.loginState = 'idle';
+        this.showAlert(this.translate.instant('auth.couldNotSocialLogin'));
+      }
+    });
+  }
+
+  onNextStep() {
+    if (this.currentStep === 1) {
+      if (!this.signupData.email || !this.signupData.password || !this.signupData.profileType) {
+        this.showAlert(this.translate.instant('auth.fillAllFields'));
+        return;
+      }
+      if (this.signupData.password !== this.signupData.confirmPassword) {
+        this.showAlert(this.translate.instant('auth.passwordsDontMatch'));
+        return;
+      }
+      if (this.signupData.password.length < 6) {
+        this.showAlert(this.translate.instant('auth.passwordMinLength'));
+        return;
+      }
+    }
+    this.currentStep++;
+  }
+
+  onPrevStep() {
+    this.currentStep--;
+  }
+
+  onLogin(form: NgForm) {
+    if (!form.valid) {
+      return;
+    }
+
+    this.loginState = 'loading';
+
+    this.authService.login(form.value.email, form.value.password).subscribe(
+      (resData: AuthResponseData) => {
+        this.authService.checkEmailVerified(resData.idToken).subscribe((isVerified: boolean) => {
+          if (!isVerified) {
+            this.loginState = 'idle';
+            this.authService.logout();
+            this.alertCtrl.create({
+              header: this.translate.instant('auth.emailNotVerifiedTitle'),
+              message: this.translate.instant('auth.emailNotVerifiedMessage'),
+              buttons: [
+                { text: this.translate.instant('auth.resendEmail'), handler: () => { this.authService.sendVerificationEmail(resData.idToken).subscribe(); } },
+                { text: this.translate.instant('auth.ok') }
+              ]
+            }).then((a: any) => a.present());
+          } else {
+            this.loginState = 'success';
+            setTimeout(() => {
+              this.router.navigateByUrl('/places/tabs/discover');
+            }, 1000);
+          }
+        });
+      },
+      (errRes: AuthErrorResponse) => {
+        this.loginState = 'idle';
+        const code = errRes.error.error.message;
+        let message = this.translate.instant('auth.couldNotLogin');
+        if (code === 'EMAIL_NOT_FOUND') {
+          message = this.translate.instant('auth.emailNotFound');
+        } else if (code === 'INVALID_PASSWORD') {
+          message = this.translate.instant('auth.invalidPassword');
+        }
+        this.showAlert(message);
+      }
+    );
+  }
+
+  onSignup() {
+    if (!this.signupData.fullName || !this.signupData.ageRange) {
+      this.showAlert(this.translate.instant('auth.fillAllFields'));
+      return;
+    }
+
+    this.signupState = 'loading';
+
+    this.authService.signup(this.signupData.email, this.signupData.password).subscribe(
+      (resData: AuthResponseData) => {
+        this.authService.sendVerificationEmail(resData.idToken).subscribe();
+        // Only the minimal signup fields are saved now. Everything else
+        // (birthday, nationality, ID number, occupation, phone numbers,
+        // country/province, payment info) is filled in later via the
+        // "complete your profile" flow, once the user is logged in.
+        this.authService.saveUserProfile(resData.localId, resData.idToken, {
+          fullName: this.signupData.fullName,
+          ageRange: this.signupData.ageRange,
+          profileType: this.signupData.profileType,
+          email: this.signupData.email
+        }).subscribe();
+        this.signupState = 'idle';
+        this.alertCtrl.create({
+          header: this.translate.instant('auth.verifyEmailTitle'),
+          message: this.translate.instant('auth.verifyEmailMessage', { email: this.signupData.email }),
+          buttons: [{ text: this.translate.instant('auth.goToLogin'), handler: () => { this.isLogin = true; this.currentStep = 1; } }]
+        }).then((alertEl: any) => alertEl.present());
+      },
+      (errRes: AuthErrorResponse) => {
+        this.signupState = 'idle';
+        const code = errRes.error.error.message;
+        let message = this.translate.instant('auth.couldNotSignup');
+        if (code === 'EMAIL_EXISTS') {
+          message = this.translate.instant('auth.emailExists');
+        }
+        this.showAlert(message);
+      }
+    );
+  }
+
+  onContinueAsGuest() {
+    this.router.navigateByUrl('/places/tabs/discover');
+  }
+
+  private showAlert(message: string) {
+    this.alertCtrl.create({
+      header: this.translate.instant('auth.notice'),
+      message,
+      buttons: [this.translate.instant('auth.okay')]
+    }).then((alertEl: any) => alertEl.present());
+  }
+}

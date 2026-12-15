@@ -1,0 +1,129 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/bookings" text=""></ion-back-button>
+    </ion-buttons>
+    <ion-title>Plano de Refeições</ion-title>
+  </ion-toolbar>
+
+  <!-- HEALTH PROFILE STRIP -->
+  <ion-toolbar class="health-strip" *ngIf="healthService.hasProfile()">
+    <div class="health-badges">
+      <span class="health-label">Filtrado por:</span>
+      <ion-badge *ngFor="let c of healthService.profile()?.conditions" color="warning">
+        {{ c }}
+      </ion-badge>
+      <ion-badge *ngFor="let a of healthService.profile()?.allergies" color="danger">
+        {{ a }}
+      </ion-badge>
+    </div>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="meal-content">
+
+  <!-- LOADING -->
+  <div *ngIf="isLoading" class="loading-wrap">
+    <ion-spinner name="crescent" color="primary"></ion-spinner>
+    <p>A carregar menu...</p>
+  </div>
+
+  <!-- BOOKING HEADER -->
+  <div class="booking-header" *ngIf="!isLoading && booking">
+    <div class="hotel-name">{{ booking.hotelName }}</div>
+    <div class="booking-dates">
+      {{ booking.checkIn | date:'dd MMM' }} — {{ booking.checkOut | date:'dd MMM yyyy' }}
+      · {{ daySlots.length }} noite(s)
+    </div>
+  </div>
+
+  <!-- DAY GRID -->
+  <div class="day-list" *ngIf="!isLoading">
+    <div class="day-card" *ngFor="let day of daySlots">
+
+      <div class="day-header">
+        <span class="day-label">{{ day.label }}</span>
+      </div>
+
+      <div class="slot-row" *ngFor="let s of day.slots">
+
+        <!-- SLOT HEADER -->
+        <div class="slot-header" (click)="toggleSlotPicker(slotKey(day.date, s.slot))">
+          <span class="slot-icon">{{ SLOT_ICONS[s.slot] }}</span>
+          <span class="slot-name">{{ s.slotLabel }}</span>
+          <div class="slot-selected" *ngIf="s.selectedItem">
+            <span class="selected-name">{{ s.selectedItem.name }}</span>
+            <span class="selected-price">MT {{ s.selectedItem.price }}</span>
+          </div>
+          <div class="slot-empty" *ngIf="!s.selectedItem">
+            <span>Seleccionar refeição</span>
+          </div>
+          <ion-icon
+            [name]="activeSlotKey === slotKey(day.date, s.slot) ? 'chevron-up' : 'chevron-down'"
+            class="slot-chevron">
+          </ion-icon>
+        </div>
+
+        <!-- ITEM PICKER (expands) -->
+        <div class="item-picker" *ngIf="activeSlotKey === slotKey(day.date, s.slot)">
+          <div
+            *ngFor="let item of s.items"
+            class="menu-item"
+            [class.selected]="s.selectedItem?.id === item.id"
+            [class.blocked]="!item.safe"
+            (click)="item.safe && selectItem(day.date, s.slot, item)">
+
+            <div class="item-main">
+              <div class="item-name">{{ item.name }}</div>
+              <div class="item-source">
+                {{ item.source === 'hotel' ? '🏨 Cozinha do Hotel' : '🍽️ Restaurante' }}
+              </div>
+            </div>
+
+            <div class="item-flags">
+              <ion-badge *ngIf="item.flags.diabetic"   color="warning" class="flag">Diabético</ion-badge>
+              <ion-badge *ngIf="item.flags.glutenFree" color="success" class="flag">Sem Glúten</ion-badge>
+              <ion-badge *ngIf="item.flags.lowSodium"  color="primary" class="flag">Baixo Na</ion-badge>
+              <ion-badge *ngIf="item.flags.vegetarian" color="success" class="flag">Veg</ion-badge>
+              <ion-badge *ngIf="!item.safe"            color="danger"  class="flag">Bloqueado</ion-badge>
+            </div>
+
+            <div class="item-right">
+              <div class="item-price">MT {{ item.price }}</div>
+              <div class="item-kcal">{{ item.kcal }} kcal</div>
+              <ion-icon
+                *ngIf="s.selectedItem?.id === item.id"
+                name="checkmark-circle"
+                color="success"
+                class="item-check">
+              </ion-icon>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <div style="height: 120px;"></div>
+
+</ion-content>
+
+<!-- SUMMARY FOOTER -->
+<ion-footer *ngIf="!isLoading">
+  <div class="summary-bar">
+    <div class="summary-info">
+      <span class="summary-count">{{ selectedCount }} / {{ totalSlots }} refeições</span>
+      <span class="summary-total">MT {{ totalCost }}</span>
+    </div>
+    <ion-button
+      expand="block"
+      class="confirm-btn"
+      [disabled]="selectedCount === 0"
+      (click)="confirm()">
+      <ion-icon name="checkmark-circle-outline" slot="start"></ion-icon>
+      Confirmar Plano
+    </ion-button>
+  </div>
+</ion-footer>

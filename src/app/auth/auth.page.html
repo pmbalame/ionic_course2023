@@ -1,0 +1,183 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>{{ isLogin ? ('auth.loginTitle' | translate) : ('auth.signupTitleStep' | translate:{step: currentStep, total: totalSteps}) }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" padding>
+
+  <!-- Language selector: only on the Login screen, hidden during Signup -->
+  <div class="language-selector-row" *ngIf="isLogin">
+    <ion-button fill="clear" size="small" color="medium" (click)="openLanguagePicker()">
+      <span class="flag-icon" [ngClass]="currentLanguage.flagClass"></span>&nbsp;{{ currentLanguage.name }}
+      <ion-icon slot="end" name="chevron-down"></ion-icon>
+    </ion-button>
+  </div>
+
+  <!-- LOGIN / SIGNUP OVERLAY -->
+  <div class="auth-overlay" *ngIf="loginState !== 'idle' || signupState !== 'idle'">
+    <img src="assets/logo/logo_256_transparent.png" class="overlay-logo" [class.success]="loginState === 'success'" />
+    <ion-spinner *ngIf="loginState === 'loading' || signupState === 'loading'" name="crescent" color="light"></ion-spinner>
+    <ion-icon *ngIf="loginState === 'success'" name="checkmark-circle" color="success" class="success-icon"></ion-icon>
+    <p class="overlay-message">
+      {{ loginState === 'success' ? ('auth.loginSuccessful' | translate) : (signupState === 'loading' ? ('auth.creatingAccount' | translate) : ('auth.loggingIn' | translate)) }}
+    </p>
+  </div>
+
+  <!-- Logo -->
+  <div class="logo-container">
+    <img src="assets/logo/logo_256_transparent.png" alt="Stay+" class="app-logo" />
+    <h1 class="app-name">Stay<span class="plus">+</span></h1>
+    <p class="app-tagline">{{ 'auth.appTagline' | translate }}</p>
+  </div>
+
+  <!-- LOGIN FORM -->
+  <form #loginForm="ngForm" (ngSubmit)="onLogin(loginForm)" *ngIf="isLogin">
+    <ion-grid>
+      <ion-row>
+        <ion-col size-sm="6" offset-sm="3">
+          <ion-list>
+            <ion-item>
+              <ion-label position="floating">{{ 'auth.email' | translate }}</ion-label>
+              <ion-input type="email" ngModel name="email" required email #emailCtrl="ngModel"></ion-input>
+            </ion-item>
+            <ion-item *ngIf="!emailCtrl.valid && emailCtrl.touched" lines="none">
+              <ion-label color="danger">{{ 'auth.emailInvalid' | translate }}</ion-label>
+            </ion-item>
+            <ion-item>
+              <ion-label position="floating">{{ 'auth.password' | translate }}</ion-label>
+              <ion-input type="password" ngModel name="password" required minlength="6" #passwordCtrl="ngModel"></ion-input>
+            </ion-item>
+            <ion-item *ngIf="!passwordCtrl.valid && passwordCtrl.touched" lines="none">
+              <ion-label color="danger">{{ 'auth.passwordTooShort' | translate }}</ion-label>
+            </ion-item>
+          </ion-list>
+        </ion-col>
+      </ion-row>
+      <ion-row>
+        <ion-col size-sm="6" offset-sm="3">
+          <ion-button type="button" color="primary" fill="clear" expand="block" (click)="onSwitchAuthMode()">
+            {{ 'auth.switchToSignup' | translate }}
+          </ion-button>
+          <ion-button type="submit" color="primary" expand="full" [disabled]="!loginForm.valid">
+            {{ 'auth.login' | translate }}
+          </ion-button>
+
+          <div class="social-divider">
+            <span>{{ 'auth.orContinueWith' | translate }}</span>
+          </div>
+
+          <ion-button type="button" expand="block" fill="outline" color="medium" (click)="onSocialLogin('google')">
+            <svg slot="start" width="18" height="18" viewBox="0 0 18 18" xmlns="http://www.w3.org/2000/svg" style="margin-inline-end: 10px;">
+              <path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.615z"/>
+              <path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.184l-2.908-2.258c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332C2.438 15.983 5.482 18 9 18z"/>
+              <path fill="#FBBC05" d="M3.964 10.707c-.18-.54-.282-1.117-.282-1.707s.102-1.167.282-1.707V4.961H.957C.348 6.175 0 7.55 0 9s.348 2.825.957 4.039l3.007-2.332z"/>
+              <path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0 5.482 0 2.438 2.017.957 4.961L3.964 7.293C4.672 5.166 6.656 3.58 9 3.58z"/>
+            </svg>
+            {{ 'auth.continueWithGoogle' | translate }}
+          </ion-button>
+          <ion-button type="button" expand="block" fill="outline" color="medium" (click)="onSocialLogin('facebook')">
+            <svg slot="start" width="18" height="18" viewBox="0 0 18 18" xmlns="http://www.w3.org/2000/svg" style="margin-inline-end: 10px;">
+              <path fill="#1877F2" d="M18 9c0-4.97-4.03-9-9-9S0 4.03 0 9c0 4.492 3.29 8.217 7.594 8.891V11.61H5.309V9h2.285V6.997c0-2.256 1.343-3.503 3.4-3.503.985 0 2.014.176 2.014.176v2.215h-1.135c-1.118 0-1.467.694-1.467 1.406V9h2.496l-.399 2.61h-2.097v6.281C14.71 17.217 18 13.492 18 9z"/>
+            </svg>
+            {{ 'auth.continueWithFacebook' | translate }}
+          </ion-button>
+          <ion-button type="button" expand="block" fill="outline" color="medium" (click)="onSocialLogin('twitter')">
+            <svg slot="start" width="18" height="18" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style="margin-inline-end: 10px;">
+              <path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+            </svg>
+            {{ 'auth.continueWithTwitter' | translate }}
+          </ion-button>
+
+          <ion-button type="button" fill="clear" expand="block" color="medium" (click)="onContinueAsGuest()">
+            {{ 'auth.browseAsGuest' | translate }}
+          </ion-button>
+        </ion-col>
+      </ion-row>
+    </ion-grid>
+  </form>
+
+  <!-- SIGNUP FORM (simplified: 2 steps only) -->
+  <div *ngIf="!isLogin">
+
+    <!-- Step indicator -->
+    <div class="step-indicator">
+      <div class="step" [class.active]="currentStep >= 1" [class.done]="currentStep > 1">1</div>
+      <div class="step-line" [class.active]="currentStep > 1"></div>
+      <div class="step" [class.active]="currentStep >= 2">2</div>
+    </div>
+
+    <ion-grid>
+      <ion-row>
+        <ion-col size-sm="6" offset-sm="3">
+
+          <!-- STEP 1: Account -->
+          <div *ngIf="currentStep === 1">
+            <h2 class="step-title">{{ 'auth.step1Title' | translate }}</h2>
+            <ion-list>
+              <ion-item>
+                <ion-label position="floating">{{ 'auth.email' | translate }} *</ion-label>
+                <ion-input type="email" [(ngModel)]="signupData.email" name="email" required></ion-input>
+              </ion-item>
+              <ion-item>
+                <ion-label position="floating">{{ 'auth.password' | translate }} *</ion-label>
+                <ion-input type="password" [(ngModel)]="signupData.password" name="password" required minlength="6"></ion-input>
+              </ion-item>
+              <ion-item>
+                <ion-label position="floating">{{ 'auth.confirmPassword' | translate }} *</ion-label>
+                <ion-input type="password" [(ngModel)]="signupData.confirmPassword" name="confirmPassword" required></ion-input>
+              </ion-item>
+              <ion-item>
+                <ion-label>{{ 'auth.profileType' | translate }} *</ion-label>
+                <ion-select [(ngModel)]="signupData.profileType" name="profileType" [placeholder]="'auth.selectType' | translate">
+                  <ion-select-option value="guest">{{ 'auth.guest' | translate }}</ion-select-option>
+                  <ion-select-option value="host">{{ 'auth.host' | translate }}</ion-select-option>
+                </ion-select>
+              </ion-item>
+            </ion-list>
+          </div>
+
+          <!-- STEP 2: Basic personal info -->
+          <div *ngIf="currentStep === 2">
+            <h2 class="step-title">{{ 'auth.step2Title' | translate }}</h2>
+            <ion-list>
+              <ion-item>
+                <ion-label position="floating">{{ 'auth.fullName' | translate }} *</ion-label>
+                <ion-input type="text" [(ngModel)]="signupData.fullName" name="fullName"></ion-input>
+              </ion-item>
+              <ion-item>
+                <ion-label>{{ 'auth.ageRange' | translate }} *</ion-label>
+                <ion-select [(ngModel)]="signupData.ageRange" name="ageRange" [placeholder]="'auth.selectAgeRange' | translate">
+                  <ion-select-option *ngFor="let range of ageRangeOptions" [value]="range">{{ range }}</ion-select-option>
+                </ion-select>
+              </ion-item>
+            </ion-list>
+            <p class="profile-followup-note">{{ 'auth.profileFollowupNote' | translate }}</p>
+          </div>
+
+          <!-- Navigation buttons -->
+          <div class="step-buttons">
+            <ion-button fill="outline" color="medium" (click)="onPrevStep()" *ngIf="currentStep > 1">
+              {{ 'auth.back' | translate }}
+            </ion-button>
+            <ion-button color="primary" expand="block" (click)="onNextStep()" *ngIf="currentStep < totalSteps">
+              {{ 'auth.next' | translate }}
+            </ion-button>
+            <ion-button color="primary" expand="block" (click)="onSignup()" *ngIf="currentStep === totalSteps">
+              {{ 'auth.createAccount' | translate }}
+            </ion-button>
+          </div>
+
+          <ion-button *ngIf="currentStep === 1" type="button" fill="clear" expand="block" color="primary" (click)="onSwitchAuthMode()">
+            {{ 'auth.alreadyHaveAccount' | translate }}
+          </ion-button>
+          <ion-button *ngIf="currentStep === 1" type="button" fill="clear" expand="block" color="medium" (click)="onContinueAsGuest()">
+            {{ 'auth.browseAsGuest' | translate }}
+          </ion-button>
+
+        </ion-col>
+      </ion-row>
+    </ion-grid>
+  </div>
+
+</ion-content>

@@ -1,0 +1,76 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Eventos</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+
+  <div style="padding: 12px 12px 0; display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px;">
+    <ion-chip
+      *ngFor="let cat of categories"
+      [color]="selectedCategory === cat.value ? 'primary' : 'medium'"
+      (click)="onCategoryChange(cat.value)"
+      style="flex-shrink: 0;">
+      {{ cat.label }}
+    </ion-chip>
+  </div>
+
+  <div *ngIf="isLoading" style="text-align:center; padding: 60px 20px;">
+    <ion-spinner name="crescent" color="primary"></ion-spinner>
+    <p style="color: #7A7570; margin-top: 12px; font-size: 14px;">A carregar eventos...</p>
+  </div>
+
+  <div *ngIf="!isLoading && filteredEvents.length === 0"
+       style="text-align:center; padding: 60px 20px;">
+    <ion-icon name="calendar-outline" style="font-size: 48px; color: #ccc;"></ion-icon>
+    <p style="color: #7A7570; margin-top: 12px;">Nenhum evento encontrado</p>
+  </div>
+
+  <div style="padding: 8px 12px 80px;" *ngIf="!isLoading && filteredEvents.length > 0">
+    <ion-card *ngFor="let event of filteredEvents" style="margin: 0 0 16px; border-radius: 12px;">
+
+      <img
+        *ngIf="event.imageUrl"
+        [src]="event.imageUrl"
+        [alt]="event.title"
+        style="width:100%; height:180px; object-fit:cover;"/>
+
+      <ion-card-header>
+        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+          <ion-badge
+            [color]="event.category === 'cultural' ? 'secondary' :
+                     event.category === 'business' ? 'dark' :
+                     event.category === 'food' ? 'warning' :
+                     event.category === 'music' ? 'primary' : 'medium'">
+            {{ event.category }}
+          </ion-badge>
+          <ion-badge color="success" *ngIf="event.isFree">Gratis</ion-badge>
+        </div>
+        <ion-card-title style="font-size: 16px;">{{ event.title }}</ion-card-title>
+        <ion-card-subtitle>
+          <ion-icon name="calendar-outline" style="vertical-align: middle;"></ion-icon>
+          {{ event.date }}
+          &nbsp;&middot;&nbsp;
+          <ion-icon name="location-outline" style="vertical-align: middle;"></ion-icon>
+          {{ event.location }}
+        </ion-card-subtitle>
+      </ion-card-header>
+
+      <ion-card-content>
+        <p style="font-size: 14px; color: #5F5E5A; line-height: 1.5;">{{ event.description }}</p>
+        <div style="margin-top: 10px; display: flex; align-items: center; justify-content: space-between;">
+          <span style="font-weight: 600; color: #C4531E; font-size: 15px;">
+            {{ event.isFree ? 'Entrada livre' : '$' + event.price }}
+          </span>
+          <ion-chip color="primary" style="height: 28px; font-size: 12px;">
+            <ion-icon name="add-outline" slot="start"></ion-icon>
+            Interesse
+          </ion-chip>
+        </div>
+      </ion-card-content>
+
+    </ion-card>
+  </div>
+
+</ion-content>

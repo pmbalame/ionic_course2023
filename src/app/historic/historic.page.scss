@@ -1,0 +1,41 @@
+ion-toolbar { --background: #1A1814; --color: white; }
+.historic-content { --background: #F5F0E8; }
+
+.historic-hero {
+  background: linear-gradient(135deg, #5C3D1E, #8B5A2B);
+  padding: 20px 16px 16px;
+  .hero-text { color: white; font-size: 18px; font-weight: 600; margin-bottom: 4px; }
+  .hero-sub  { color: rgba(255,255,255,0.75); font-size: 13px; }
+}
+
+.chip-scroll { display: flex; gap: 8px; padding: 12px 12px 4px; overflow-x: auto; ion-chip { flex-shrink: 0; } }
+.places-list { padding: 8px 12px 80px; display: flex; flex-direction: column; gap: 12px; }
+
+.place-card {
+  background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+
+  .card-image-wrap {
+    position: relative;
+    .card-image { width: 100%; height: 180px; object-fit: cover; display: block; }
+    .unesco-badge {
+      position: absolute; top: 10px; left: 10px;
+      background: #E8A020; color: #412402; font-size: 11px; font-weight: 700;
+      padding: 4px 10px; border-radius: 20px; display: flex; align-items: center; gap: 4px;
+      ion-icon { font-size: 12px; }
+    }
+    .type-overlay {
+      position: absolute; bottom: 10px; right: 10px;
+      ion-badge { font-size: 10px; display: flex; align-items: center; gap: 3px; ion-icon { font-size: 11px; } }
+    }
+  }
+
+  .card-body { padding: 14px; }
+  .place-name { font-size: 16px; font-weight: 700; color: #1A1814; margin-bottom: 4px; }
+  .place-location { font-size: 12px; color: #C4531E; font-weight: 500; display: flex; align-items: center; gap: 4px; margin-bottom: 8px;
+    ion-icon { font-size: 13px; }
+    .period { color: #7A7570; font-weight: 400; }
+  }
+  .place-desc { font-size: 13px; color: #5F5E5A; line-height: 1.6; margin-bottom: 10px; }
+  .details { display: flex; flex-direction: column; gap: 4px; }
+  .detail-row { font-size: 12px; color: #7A7570; display: flex; align-items: center; gap: 4px; ion-icon { font-size: 13px; color: #0D3D30; } }
+}

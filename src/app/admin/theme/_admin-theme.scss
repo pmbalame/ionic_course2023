@@ -1,0 +1,57 @@
+// src/app/admin/theme/_admin-theme.scss
+//
+// Import this in each admin page/component instead of repeating the
+// Google Fonts @import and CSS custom properties everywhere:
+//
+//   @use '../theme/admin-theme' as admin;
+//
+// or, if your project isn't on Sass modules (@use) yet, plain @import
+// still works: @import '../theme/admin-theme';
+
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700&family=DM+Sans:wght@400;500;600&display=swap');
+
+:root {
+  --stayplus-accent-1: #f97316;
+  --stayplus-accent-2: #ea580c;
+  --stayplus-ink: #1a1a2e;
+  --stayplus-muted: #888;
+  --stayplus-card-bg: #f3ebe0;
+  --stayplus-page-bg: #f8f5f1;
+}
+
+// Reusable mixins so cards/buttons look identical across dashboard/listings/users.
+
+@mixin stayplus-font-body {
+  font-family: 'DM Sans', sans-serif;
+}
+
+@mixin stayplus-font-heading {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 700;
+}
+
+@mixin stayplus-card {
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.07);
+  overflow: hidden;
+}
+
+@mixin stayplus-gradient-text {
+  background: linear-gradient(135deg, var(--stayplus-accent-1), var(--stayplus-accent-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+@mixin stayplus-pill-badge {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #fff;
+  background: linear-gradient(135deg, var(--stayplus-accent-1), var(--stayplus-accent-2));
+  padding: 3px 10px;
+  border-radius: 999px;
+}

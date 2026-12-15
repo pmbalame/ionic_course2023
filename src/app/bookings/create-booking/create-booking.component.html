@@ -1,0 +1,130 @@
+﻿<ion-header>
+  <ion-toolbar>
+    <ion-title>{{ selectedPlace.title }}</ion-title>
+    <ion-buttons slot="primary">
+      <ion-button (click)="onCancel()" [disabled]="isSaving">
+        <ion-icon name="close"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="cb-content">
+  <form #f="ngForm" class="cb-form" (ngSubmit)="onBookPlace()">
+
+    <!-- Nothing left to book -->
+    <p class="cb-empty" *ngIf="!available">{{ 'createBooking.notAvailable' | translate }}</p>
+
+    <!-- Guest details -->
+    <section class="cb-card" *ngIf="available">
+      <h3 class="cb-title">{{ 'createBooking.guestSection' | translate }}</h3>
+      <div class="cb-grid">
+        <ion-item class="field">
+          <ion-label position="stacked">{{ 'createBooking.firstName' | translate }}</ion-label>
+          <ion-input type="text" [(ngModel)]="firstName" name="firstName" required></ion-input>
+        </ion-item>
+
+        <ion-item class="field">
+          <ion-label position="stacked">{{ 'createBooking.lastName' | translate }}</ion-label>
+          <ion-input type="text" [(ngModel)]="lastName" name="lastName" required></ion-input>
+        </ion-item>
+
+        <ion-item class="field cb-wide">
+          <ion-label position="stacked">{{ 'createBooking.idNumber' | translate }}</ion-label>
+          <ion-input type="text" [(ngModel)]="idNumber" name="idNumber" required></ion-input>
+        </ion-item>
+      </div>
+    </section>
+
+    <!-- Stay: dates + guests -->
+    <section class="cb-card" *ngIf="available">
+      <h3 class="cb-title">{{ 'createBooking.staySection' | translate }}</h3>
+      <p class="cb-note">
+        {{ 'createBooking.availableBetween' | translate: { from: minDate, to: maxDate || '...' } }}
+      </p>
+
+      <div class="cb-grid">
+        <ion-item class="field">
+          <ion-label position="stacked">{{ 'createBooking.from' | translate }}</ion-label>
+          <ion-input type="date" name="dateFrom" [min]="minDate" [max]="maxDate"
+            [ngModel]="dateFrom" (ngModelChange)="onFromChange($event)"></ion-input>
+        </ion-item>
+
+        <ion-item class="field">
+          <ion-label position="stacked">{{ 'createBooking.to' | translate }}</ion-label>
+          <ion-input type="date" name="dateTo" [min]="toMin" [max]="maxDate"
+            [ngModel]="dateTo" (ngModelChange)="onToChange($event)"></ion-input>
+        </ion-item>
+      </div>
+
+      <!-- Guests: men, women and children, up to the place's maximum -->
+      <div class="cb-guests-head">
+        <strong>{{ 'createBooking.numberOfGuests' | translate }}</strong>
+        <small>{{ 'createBooking.maxGuests' | translate: { max: maxGuests } }}</small>
+      </div>
+
+      <div class="cb-guests" *ngFor="let g of guestKinds">
+        <div class="cb-guests-text">
+          <ion-icon [name]="g.icon"></ion-icon>
+          <strong>{{ g.label | translate }}</strong>
+        </div>
+        <div class="cb-stepper">
+          <button type="button" class="cb-step" (click)="changeGuests(g.kind, -1)" [disabled]="guests[g.kind] <= 0"
+            aria-label="-">
+            <ion-icon name="remove-outline"></ion-icon>
+          </button>
+          <input class="cb-count-input" type="number" inputmode="numeric" min="0" [max]="maxGuests"
+            [value]="guests[g.kind]" (input)="setGuests(g.kind, $any($event.target).value)"
+            (change)="onGuestsChange(g.kind, $event)" />
+          <button type="button" class="cb-step" (click)="changeGuests(g.kind, 1)" [disabled]="guestNumber >= maxGuests"
+            aria-label="+">
+            <ion-icon name="add-outline"></ion-icon>
+          </button>
+        </div>
+      </div>
+
+      <p class="cb-total">{{ 'createBooking.guestsTotal' | translate: { count: guestNumber } }}</p>
+
+      <!-- Nights and estimated total -->
+      <div class="cb-summary" *ngIf="nights > 0">
+        <span>{{ (nights === 1 ? 'createBooking.nightsOne' : 'createBooking.nightsMany') | translate: { count: nights } }}</span>
+        <strong *ngIf="estimatedTotal > 0">
+          {{ 'createBooking.estimatedTotal' | translate }}: {{ estimatedTotal | number:'1.0-2' }} MZN
+        </strong>
+      </div>
+    </section>
+
+    <!-- Include in booking -->
+    <section class="cb-card" *ngIf="available">
+      <h3 class="cb-title">{{ 'createBooking.includeInBooking' | translate }}</h3>
+
+      <ion-item lines="none" class="cb-toggle">
+        <ion-icon name="restaurant-outline" slot="start" color="primary"></ion-icon>
+        <ion-label>{{ 'createBooking.includeMeals' | translate }}</ion-label>
+        <ion-toggle [(ngModel)]="includeMeals" name="includeMeals"></ion-toggle>
+      </ion-item>
+
+      <ion-item lines="none" class="cb-toggle">
+        <ion-icon name="calendar-outline" slot="start" color="primary"></ion-icon>
+        <ion-label>{{ 'createBooking.includeEvents' | translate }}</ion-label>
+        <ion-toggle [(ngModel)]="includeEvents" name="includeEvents"></ion-toggle>
+      </ion-item>
+
+      <ion-item lines="none" class="cb-toggle">
+        <ion-icon name="compass-outline" slot="start" color="primary"></ion-icon>
+        <ion-label>{{ 'createBooking.includeHistoricTours' | translate }}</ion-label>
+        <ion-toggle [(ngModel)]="includeHistoricTours" name="includeHistoricTours"></ion-toggle>
+      </ion-item>
+    </section>
+  </form>
+</ion-content>
+
+<!-- The button is always visible, never cut off -->
+<ion-footer class="cb-footer">
+  <div class="cb-footer-inner">
+    <p class="cb-hint" *ngIf="blockReason && available">{{ blockReason | translate }}</p>
+    <ion-button class="cb-book" expand="block" shape="round" [disabled]="!canBook || isSaving" (click)="onBookPlace()">
+      {{ 'createBooking.bookButton' | translate }}
+    </ion-button>
+  </div>
+</ion-footer>

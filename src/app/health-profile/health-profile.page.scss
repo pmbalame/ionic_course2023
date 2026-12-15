@@ -1,0 +1,188 @@
+// ── StayDiscover Health Profile Styles ──────────────────────────────────────
+
+:root {
+  --sd-forest:  #0D3D30;
+  --sd-rust:    #C4531E;
+  --sd-ocean:   #1D9E75;
+  --sd-gold:    #E8A020;
+  --sd-sand:    #F5F0E8;
+  --sd-muted:   #7A7570;
+}
+
+ion-toolbar {
+  --background: var(--sd-forest);
+  --color: white;
+}
+
+.health-content {
+  --background: #F5F0E8;
+}
+
+// ── HERO ─────────────────────────────────────────────────────────────────────
+.health-hero {
+  background: linear-gradient(135deg, var(--sd-forest) 0%, #1A5C44 100%);
+  padding: 32px 20px 24px;
+  text-align: center;
+  color: white;
+
+  .hero-icon {
+    font-size: 48px;
+    margin-bottom: 12px;
+  }
+
+  h2 {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 0 0 8px;
+  }
+
+  p {
+    font-size: 13px;
+    opacity: 0.8;
+    margin: 0;
+    line-height: 1.5;
+  }
+}
+
+// ── SECTION CARDS ────────────────────────────────────────────────────────────
+.section-card {
+  background: white;
+  margin: 12px 12px 0;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 16px 10px;
+  border-bottom: 0.5px solid #F0EBE3;
+
+  ion-icon {
+    font-size: 18px;
+    color: var(--sd-ocean);
+  }
+
+  h3 {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--sd-forest);
+    margin: 0;
+  }
+}
+
+.emergency-card .section-header ion-icon {
+  color: #C4531E;
+}
+
+// ── CHIP GRID ────────────────────────────────────────────────────────────────
+.chip-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 12px;
+}
+
+.health-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1.5px solid #E8E0D8;
+  background: #FAFAF8;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  position: relative;
+
+  &.selected {
+    border-color: var(--sd-ocean);
+    background: #E1F5EE;
+
+    .chip-label { color: var(--sd-forest); font-weight: 500; }
+  }
+
+  &.allergy.selected {
+    border-color: var(--sd-rust);
+    background: #FAECE7;
+    .chip-label { color: #712B13; }
+  }
+
+  &.dietary.selected {
+    border-color: var(--sd-gold);
+    background: #FDF3E0;
+    .chip-label { color: #633806; }
+  }
+
+  .chip-icon {
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .chip-label {
+    font-size: 12px;
+    color: var(--sd-muted);
+    flex: 1;
+    line-height: 1.3;
+  }
+
+  .chip-check {
+    font-size: 16px;
+    color: var(--sd-ocean);
+    position: absolute;
+    top: 6px;
+    right: 6px;
+  }
+
+  &.allergy .chip-check  { color: var(--sd-rust); }
+  &.dietary .chip-check  { color: var(--sd-gold); }
+}
+
+// ── FORM ITEMS ───────────────────────────────────────────────────────────────
+.form-item {
+  --background: white;
+  --padding-start: 16px;
+  --inner-padding-end: 16px;
+  margin-bottom: 4px;
+
+  ion-label {
+    font-size: 12px !important;
+    color: var(--sd-muted) !important;
+    font-weight: 500 !important;
+    margin-bottom: 4px;
+  }
+
+  ion-input, ion-select, ion-textarea {
+    font-size: 14px;
+    color: var(--sd-forest);
+    margin-top: 4px;
+  }
+}
+
+// ── SAVE BUTTON ───────────────────────────────────────────────────────────────
+.save-wrapper {
+  padding: 20px 12px 40px;
+}
+
+.save-btn {
+  --background: var(--sd-forest);
+  --background-activated: #0A2E22;
+  --border-radius: 10px;
+  font-weight: 600;
+  height: 52px;
+  font-size: 15px;
+}
+
+.privacy-note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: center;
+  font-size: 11px;
+  color: var(--sd-muted);
+  margin-top: 12px;
+
+  ion-icon { font-size: 12px; }
+}

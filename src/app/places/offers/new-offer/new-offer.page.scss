@@ -1,0 +1,33 @@
+ion-datetime {
+  --background: #ffffff;
+  --background-rgb: 255, 255, 255;
+  border-radius: 16px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+
+  &::part(month-year-button) {
+    font-family: 'Playfair Display', serif;
+    color: #2E6B5E;
+    font-weight: 600;
+  }
+
+  &::part(calendar-day today) {
+    color: #E87D3A;
+    font-weight: 700;
+  }
+
+  &::part(calendar-day active),
+  &::part(calendar-day today active) {
+    background: #E87D3A;
+    color: white;
+    border-radius: 50%;
+  }
+}
+
+ion-datetime-button::part(native) {
+  background: #f5f0ea;
+  border: 1px solid #e0d8cf;
+  border-radius: 10px;
+  color: #1a1a2e;
+  font-weight: 500;
+  padding: 8px 14px;
+}

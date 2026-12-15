@@ -1,0 +1,89 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>{{ 'relocation.title' | translate }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+
+  <!-- Hero Section -->
+  <div class="hero-section">
+    <img src="assets/logo/logo_256_transparent.png" class="hero-logo" />
+    <h2>{{ 'relocation.heroTitle' | translate }}</h2>
+    <p>{{ 'relocation.heroSub' | translate }}</p>
+
+    <!-- Location Selector (Country > Province > District > Village) -->
+    <div class="city-selector">
+      <app-location-cascade-picker (locationChange)="onLocationSelected($event)"></app-location-cascade-picker>
+    </div>
+  </div>
+
+  <!-- Progress Overview -->
+  <div class="progress-section" *ngIf="selectedCity">
+    <h3>{{ 'relocation.progressTitle' | translate }}</h3>
+    <div class="progress-bar-container">
+      <div class="progress-bar" [style.width]="progressPercent + '%'"></div>
+    </div>
+    <p class="progress-text">{{completedSteps}} {{ 'relocation.of' | translate }} {{totalSteps}} {{ 'relocation.stepsCompleted' | translate }} ({{progressPercent}}%)</p>
+  </div>
+
+  <!-- Relocation Steps -->
+  <div class="steps-container" *ngIf="selectedCity">
+
+    <div class="step-card" *ngFor="let step of steps" [class.completed]="step.completed">
+      <div class="step-header" (click)="toggleStep(step)">
+        <div class="step-icon-container" [style.background]="step.color">
+          <ion-icon [name]="step.icon"></ion-icon>
+        </div>
+        <div class="step-info">
+          <h4>{{step.title}}</h4>
+          <p>{{step.description}}</p>
+        </div>
+        <div class="step-status">
+          <ion-icon name="checkmark-circle" color="success" *ngIf="step.completed"></ion-icon>
+          <ion-icon name="ellipse-outline" color="medium" *ngIf="!step.completed"></ion-icon>
+          <ion-icon [name]="step.expanded ? 'chevron-up' : 'chevron-down'" color="medium"></ion-icon>
+        </div>
+      </div>
+
+      <!-- Step Details -->
+      <div class="step-details" *ngIf="step.expanded">
+        <p class="step-detail-text">{{step.details}}</p>
+        <div class="step-actions">
+          <ion-button size="small" fill="outline" [color]="step.color" (click)="navigateTo(step.route)">
+            <ion-icon [name]="step.icon" slot="start"></ion-icon>
+            {{step.actionLabel}}
+          </ion-button>
+          <ion-button size="small" [fill]="step.completed ? 'outline' : 'solid'"
+            [color]="step.completed ? 'medium' : 'success'"
+            (click)="toggleComplete(step)">
+            <ion-icon [name]="step.completed ? 'close-circle-outline' : 'checkmark-circle-outline'" slot="start"></ion-icon>
+            {{step.completed ? ('relocation.markIncomplete' | translate) : ('relocation.markComplete' | translate)}}
+          </ion-button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Tips Section -->
+  <div class="tips-section" *ngIf="selectedCity">
+    <h3>💡 {{ 'relocation.tipsFor' | translate }} {{selectedCity}}</h3>
+    <ion-card *ngFor="let tip of tips">
+      <ion-card-content>
+        <p>{{tip}}</p>
+      </ion-card-content>
+    </ion-card>
+  </div>
+
+  <!-- Empty state -->
+  <div class="empty-state" *ngIf="!selectedCity">
+    <ion-icon name="map-outline"></ion-icon>
+    <h3>{{ 'relocation.emptyTitle' | translate }}</h3>
+    <p>{{ 'relocation.emptyText' | translate }}</p>
+  </div>
+
+</ion-content>

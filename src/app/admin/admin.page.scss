@@ -1,0 +1,235 @@
+@import './theme/admin-theme';
+
+.admin-body {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.stayplus-segment {
+  flex: 0 0 auto;
+}
+
+.admin-outlet {
+  position: relative;  // contains the absolutely positioned ion-router-outlet
+  flex: 1;
+  min-height: 0;
+}
+
+// removes the thin line under the active pill
+ion-segment-button {
+  --indicator-color: transparent;
+}
+
+/* Header brand */
+.brand-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-logo {
+  height: 34px;
+  width: auto;
+  display: block;
+  flex-shrink: 0;
+}
+
+/* Sign in / logged in button (right side of the toolbar), same colour as the active tab */
+.auth-btn {
+  @include stayplus-font-body;
+  color: #fff !important;
+  --color: #fff;
+  --background: #c4531e;
+  --background-hover: #b04b1b;
+  --background-focused: #b04b1b;
+  --background-activated: #9c4217;
+  --border-radius: 999px;
+  --box-shadow: 0 4px 14px rgba(196, 83, 30, 0.4);
+  --padding-start: 22px;
+  --padding-end: 22px;
+  margin-right: 14px;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+
+  // Style the real inner <button> directly: Ionic's default toolbar colours
+  // (white pill, dark text) cannot override this.
+  &::part(native) {
+    background: #c4531e !important;
+    color: #fff !important;
+    border-radius: 999px;
+    box-shadow: 0 4px 14px rgba(196, 83, 30, 0.4);
+  }
+
+  &:hover::part(native),
+  &:focus-visible::part(native) {
+    background: #b04b1b !important;
+  }
+
+  &:active::part(native) {
+    background: #9c4217 !important;
+  }
+
+  ion-icon,
+  small,
+  strong {
+    color: #fff;
+  }
+}
+
+.auth-btn--user {
+  --padding-start: 12px;
+  --padding-end: 18px;
+  height: 46px;
+
+  ion-icon {
+    font-size: 1.7rem;
+  }
+}
+
+.auth-btn-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.15;
+  max-width: 200px;
+
+  small {
+    font-size: 0.62rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    opacity: 0.9;
+  }
+
+  strong {
+    font-size: 0.85rem;
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+// On phones keep only the icon + name to save space
+@media (max-width: 720px) {
+  .auth-btn-text small {
+    display: none;
+  }
+
+  .auth-btn-text {
+    max-width: 110px;
+  }
+}
+
+/* Date + online/offline, next to the logged-in button */
+.status {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  margin-right: 14px;
+  line-height: 1.15;
+  text-align: right;
+}
+
+.status-date {
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.78);
+  white-space: nowrap;
+}
+
+.status-net {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #5ee49a;
+
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: 0 0 0 3px rgba(94, 228, 154, 0.22);
+  }
+}
+
+.status.offline .status-net {
+  color: #ff7b6e;
+
+  .dot {
+    box-shadow: 0 0 0 3px rgba(255, 123, 110, 0.22);
+  }
+}
+
+// On phones keep only the Online/Offline indicator
+@media (max-width: 720px) {
+  .status-date {
+    display: none;
+  }
+}
+
+/* Footer */
+.footer-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  padding: 14px 24px;
+  background: #fff;
+  border-top: 1px solid rgba(0, 0, 0, 0.06);
+  font-size: 0.8rem;
+  color: var(--stayplus-muted, #6f6760);
+}
+
+.footer-copy {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: #6f6760;
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+
+  a {
+    @include stayplus-font-body;
+    color: var(--stayplus-muted, #6f6760);
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.15s;
+
+    &:hover {
+      color: var(--stayplus-accent-1, #c4531e);
+    }
+  }
+}
+
+// On phones, stack the footer and center it
+@media (max-width: 720px) {
+  .footer-inner {
+    flex-direction: column;
+    text-align: center;
+  }
+
+}
+
+/* Profile picture inside the logged-in button */
+.auth-avatar {
+  width: 32px;
+  height: 32px;
+  margin-inline-end: 8px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  flex-shrink: 0;
+}

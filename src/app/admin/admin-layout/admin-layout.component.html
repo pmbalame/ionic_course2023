@@ -1,0 +1,29 @@
+<ion-header>
+  <ion-toolbar class="stayplus-toolbar">
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>
+      <span class="brand-title">Stay<em>+</em> <span class="admin-tag">Admin</span></span>
+    </ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<div class="admin-shell">
+  <!-- Side nav (desktop-first; collapses to a top scroller on small screens via SCSS) -->
+  <nav class="admin-nav">
+    <a
+      *ngFor="let item of navItems"
+      class="admin-nav-item"
+      [routerLink]="item.route"
+      routerLinkActive="active">
+      <ion-icon [name]="item.icon"></ion-icon>
+      <span>{{ item.label }}</span>
+    </a>
+  </nav>
+
+  <!-- Active admin page renders here -->
+  <div class="admin-page-outlet">
+    <router-outlet></router-outlet>
+  </div>
+</div>

@@ -1,0 +1,455 @@
+@import '../theme/admin-theme';
+
+:host {
+  @include stayplus-font-body;
+}
+
+ion-content {
+  --background: var(--stayplus-page-bg);
+}
+
+/* Hero */
+.hero {
+  position: relative;
+  height: 260px;
+  overflow: hidden;
+}
+
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  background: url('/assets/images/hero.jpg') center / cover no-repeat;
+  transform: scale(1.02);
+  transition: transform 8s ease;
+}
+
+.hero:hover .hero-bg {
+  transform: scale(1);
+}
+
+.hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 20, 40, 0.2) 0%, rgba(0, 10, 30, 0.7) 100%);
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 28px 24px;
+}
+
+.hero-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #fbbf24;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+
+  &::before {
+    content: '\2726\00a0'; // star glyph, escaped so it never depends on file encoding
+  }
+}
+
+.hero-title {
+  @include stayplus-font-heading;
+  font-size: 2rem;
+  color: #fff;
+  line-height: 1.15;
+}
+
+.hero-sub {
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.75);
+  margin-top: 6px;
+}
+
+/* Search */
+.search-wrap {
+  padding: 16px 20px 0;
+}
+
+.search-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #fff;
+  border: 1.5px solid rgba(0, 0, 0, 0.09);
+  border-radius: 14px;
+  padding: 12px 16px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.07);
+
+  input {
+    flex: 1;
+    border: none;
+    outline: none;
+    font-family: inherit;
+    font-size: 0.92rem;
+    color: var(--stayplus-ink);
+    background: transparent;
+
+    &::placeholder {
+      color: #aaa;
+    }
+  }
+}
+
+.search-icon {
+  font-size: 1.2rem;
+  color: var(--stayplus-accent-1);
+}
+
+/* Sections */
+.section {
+  padding: 24px 20px 0;
+
+  &:last-of-type {
+    padding-bottom: 40px;
+  }
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.section-title {
+  @include stayplus-font-heading;
+  font-size: 1.4rem;
+  color: var(--stayplus-ink);
+}
+
+.section-link {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--stayplus-accent-1);
+  cursor: pointer;
+}
+
+/* Horizontal cards */
+.cards-row {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.dest-card {
+  flex-shrink: 0;
+  width: 180px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.09);
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+
+  &:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.14);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--stayplus-accent-1);
+    outline-offset: 3px;
+  }
+}
+
+.dest-img {
+  width: 100%;
+  height: 130px;
+  background: var(--stayplus-card-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.5rem;
+  overflow: hidden;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+}
+
+.dest-info {
+  padding: 10px 12px;
+}
+
+.dest-name {
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--stayplus-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dest-loc {
+  font-size: 0.75rem;
+  color: var(--stayplus-muted);
+  margin-top: 2px;
+}
+
+.dest-price {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--stayplus-accent-1);
+  margin-top: 6px;
+}
+
+.stat-value {
+  @include stayplus-font-heading;
+  font-size: 1.7rem;
+  color: var(--stayplus-ink);
+  font-variant-numeric: lining-nums;
+}
+
+.stat-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--stayplus-accent-1);
+  margin-top: 2px;
+}
+
+/* Booking cards */
+.stay-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 14px;
+}
+
+.stay-card {
+  background: #fff;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+}
+
+.stay-body {
+  padding: 14px 16px;
+}
+
+.stay-tag {
+  display: inline-block;
+  background: #fff7ed;
+  color: var(--stayplus-accent-1);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 6px;
+  margin-bottom: 6px;
+}
+
+.stay-name {
+  @include stayplus-font-heading;
+  font-size: 1.2rem;
+  color: var(--stayplus-ink);
+}
+
+.stay-loc {
+  font-size: 0.8rem;
+  color: var(--stayplus-muted);
+  margin-top: 2px;
+}
+
+.stay-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.stay-price {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--stayplus-ink);
+}
+
+.stay-rating {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--stayplus-ink);
+}
+
+.empty {
+  color: var(--stayplus-muted);
+  font-size: 0.85rem;
+  margin: 0;
+}
+
+/* States */
+.loading-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 0;
+}
+
+.error-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 80px 24px;
+  color: var(--stayplus-muted);
+  text-align: center;
+}
+
+.stayplus-spinner {
+  --color: var(--stayplus-accent-1);
+  width: 36px;
+  height: 36px;
+}
+
+/* ============================================================
+   Enter animation (same effects as the StayDiscover reference)
+   Replays every time the Overview tab is opened.
+   ============================================================ */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes bgZoom {
+  0%   { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+
+@keyframes splashRise {
+  from { opacity: 0; transform: translateY(30px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+:host(.enter) {
+  // whole page fades in (like the app after the splash)
+  ion-content {
+    animation: fadeIn 0.5s ease backwards;
+  }
+
+  // hero photo slowly zooms out
+  .hero-bg {
+    animation: bgZoom 3s ease forwards;
+  }
+
+  // hero text rises in, one line after another
+  .hero-label { animation: splashRise 0.9s cubic-bezier(.22, 1, .36, 1) 0.15s backwards; }
+  .hero-title { animation: splashRise 0.9s cubic-bezier(.22, 1, .36, 1) 0.30s backwards; }
+  .hero-sub   { animation: splashRise 0.9s cubic-bezier(.22, 1, .36, 1) 0.45s backwards; }
+
+  // search bar and sections rise in below the hero
+  .search-wrap { animation: splashRise 0.7s cubic-bezier(.22, 1, .36, 1) 0.45s backwards; }
+  .section     { animation: splashRise 0.7s cubic-bezier(.22, 1, .36, 1) 0.60s backwards; }
+  .section:nth-of-type(4) { animation-delay: 0.75s; }
+  .section:nth-of-type(5) { animation-delay: 0.90s; }
+
+  // cards pop in one after another
+  .cards-row .dest-card {
+    animation: splashRise 0.6s cubic-bezier(.22, 1, .36, 1) backwards;
+  }
+
+  @for $i from 1 through 10 {
+    .cards-row .dest-card:nth-child(#{$i}) {
+      animation-delay: #{0.65 + $i * 0.06}s;
+    }
+  }
+}
+
+// respect the "reduce motion" accessibility setting
+@media (prefers-reduced-motion: reduce) {
+  :host(.enter) *,
+  :host(.enter) ion-content {
+    animation: none !important;
+  }
+}
+
+/* ============================================================
+   Full-screen image intro (like the StayDiscover splash)
+   ============================================================ */
+@keyframes introZoom {
+  0%   { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+
+.intro {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  overflow: hidden;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0b2a33; // shown for an instant while the photo loads
+  opacity: 1;
+  transform: scale(1);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+
+  &.leaving {
+    opacity: 0;
+    transform: scale(1.03);
+    pointer-events: none;
+  }
+}
+
+.intro-bg {
+  position: absolute;
+  inset: 0;
+  background: url('/assets/images/hero.jpg') center 45% / cover no-repeat;
+  transform: scale(1.15);
+  animation: introZoom 2.4s ease forwards;
+}
+
+.intro-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 20, 40, 0.15) 0%, rgba(0, 10, 30, 0.55) 100%);
+}
+
+.intro-card {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  animation: splashRise 0.9s cubic-bezier(.22, 1, .36, 1) 0.2s both;
+}
+
+.intro-logo {
+  height: 96px;
+  width: auto;
+  filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.45));
+}
+
+.intro-tagline {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.88);
+  animation: splashRise 0.9s cubic-bezier(.22, 1, .36, 1) 0.5s both;
+}
+
+// "reduce motion": no intro at all (the TypeScript skips it too)
+@media (prefers-reduced-motion: reduce) {
+  .intro {
+    display: none;
+  }
+}

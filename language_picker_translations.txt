@@ -1,0 +1,161 @@
+=== es.json (add these 5 keys inside your existing "auth": { ... } block) ===
+{
+  "selectLanguage": "Seleccionar idioma",
+  "searchLanguage": "Buscar idioma",
+  "suggested": "Sugeridos",
+  "noLanguagesFound": "No se encontraron idiomas",
+  "close": "Cerrar"
+}
+
+=== fr.json (add these 5 keys inside your existing "auth": { ... } block) ===
+{
+  "selectLanguage": "Sélectionner la langue",
+  "searchLanguage": "Rechercher une langue",
+  "suggested": "Suggérées",
+  "noLanguagesFound": "Aucune langue trouvée",
+  "close": "Fermer"
+}
+
+=== de.json (add these 5 keys inside your existing "auth": { ... } block) ===
+{
+  "selectLanguage": "Sprache auswählen",
+  "searchLanguage": "Sprache suchen",
+  "suggested": "Vorgeschlagen",
+  "noLanguagesFound": "Keine Sprachen gefunden",
+  "close": "Schließen"
+}
+
+=== it.json (add these 5 keys inside your existing "auth": { ... } block) ===
+{
+  "selectLanguage": "Seleziona lingua",
+  "searchLanguage": "Cerca lingua",
+  "suggested": "Suggerite",
+  "noLanguagesFound": "Nessuna lingua trovata",
+  "close": "Chiudi"
+}
+
+=== nl.json (add these 5 keys inside your existing "auth": { ... } block) ===
+{
+  "selectLanguage": "Taal selecteren",
+  "searchLanguage": "Taal zoeken",
+  "suggested": "Voorgesteld",
+  "noLanguagesFound": "Geen talen gevonden",
+  "close": "Sluiten"
+}
+
+=== pl.json (add these 5 keys inside your existing "auth": { ... } block) ===
+{
+  "selectLanguage": "Wybierz język",
+  "searchLanguage": "Szukaj języka",
+  "suggested": "Sugerowane",
+  "noLanguagesFound": "Nie znaleziono języków",
+  "close": "Zamknij"
+}
+
+=== el.json (add these 5 keys inside your existing "auth": { ... } block) ===
+{
+  "selectLanguage": "Επιλογή γλώσσας",
+  "searchLanguage": "Αναζήτηση γλώσσας",
+  "suggested": "Προτεινόμενες",
+  "noLanguagesFound": "Δεν βρέθηκαν γλώσσες",
+  "close": "Κλείσιμο"
+}
+
+=== ru.json (add these 5 keys inside your existing "auth": { ... } block) ===
+{
+  "selectLanguage": "Выбрать язык",
+  "searchLanguage": "Поиск языка",
+  "suggested": "Рекомендуемые",
+  "noLanguagesFound": "Языки не найдены",
+  "close": "Закрыть"
+}
+
+=== ar.json (add these 5 keys inside your existing "auth": { ... } block) ===
+{
+  "selectLanguage": "اختر اللغة",
+  "searchLanguage": "بحث عن لغة",
+  "suggested": "مقترحة",
+  "noLanguagesFound": "لم يتم العثور على لغات",
+  "close": "إغلاق"
+}
+
+=== hi.json (add these 5 keys inside your existing "auth": { ... } block) ===
+{
+  "selectLanguage": "भाषा चुनें",
+  "searchLanguage": "भाषा खोजें",
+  "suggested": "सुझाई गई",
+  "noLanguagesFound": "कोई भाषा नहीं मिली",
+  "close": "बंद करें"
+}
+
+=== id.json (add these 5 keys inside your existing "auth": { ... } block) ===
+{
+  "selectLanguage": "Pilih bahasa",
+  "searchLanguage": "Cari bahasa",
+  "suggested": "Disarankan",
+  "noLanguagesFound": "Tidak ada bahasa ditemukan",
+  "close": "Tutup"
+}
+
+=== fil.json (add these 5 keys inside your existing "auth": { ... } block) ===
+{
+  "selectLanguage": "Pumili ng wika",
+  "searchLanguage": "Maghanap ng wika",
+  "suggested": "Inirerekomenda",
+  "noLanguagesFound": "Walang nahanap na wika",
+  "close": "Isara"
+}
+
+=== zh-CN.json (add these 5 keys inside your existing "auth": { ... } block) ===
+{
+  "selectLanguage": "选择语言",
+  "searchLanguage": "搜索语言",
+  "suggested": "推荐",
+  "noLanguagesFound": "未找到语言",
+  "close": "关闭"
+}
+
+=== ja.json (add these 5 keys inside your existing "auth": { ... } block) ===
+{
+  "selectLanguage": "言語を選択",
+  "searchLanguage": "言語を検索",
+  "suggested": "おすすめ",
+  "noLanguagesFound": "言語が見つかりません",
+  "close": "閉じる"
+}
+
+=== ko.json (add these 5 keys inside your existing "auth": { ... } block) ===
+{
+  "selectLanguage": "언어 선택",
+  "searchLanguage": "언어 검색",
+  "suggested": "추천",
+  "noLanguagesFound": "언어를 찾을 수 없습니다",
+  "close": "닫기"
+}
+
+=== sw.json (add these 5 keys inside your existing "auth": { ... } block) ===
+{
+  "selectLanguage": "Chagua lugha",
+  "searchLanguage": "Tafuta lugha",
+  "suggested": "Zilizopendekezwa",
+  "noLanguagesFound": "Hakuna lugha zilizopatikana",
+  "close": "Funga"
+}
+
+=== am.json (add these 5 keys inside your existing "auth": { ... } block) ===
+{
+  "selectLanguage": "ቋንቋ ይምረጡ",
+  "searchLanguage": "ቋንቋ ይፈልጉ",
+  "suggested": "የተጠቆሙ",
+  "noLanguagesFound": "ምንም ቋንቋ አልተገኘም",
+  "close": "ዝጋ"
+}
+
+=== af.json (add these 5 keys inside your existing "auth": { ... } block) ===
+{
+  "selectLanguage": "Kies taal",
+  "searchLanguage": "Soek taal",
+  "suggested": "Voorgestel",
+  "noLanguagesFound": "Geen tale gevind nie",
+  "close": "Sluit"
+}

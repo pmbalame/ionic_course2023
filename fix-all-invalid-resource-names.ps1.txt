@@ -1,0 +1,39 @@
+# fix-all-invalid-resource-names.ps1
+#
+# Scans ALL files under android/app/src/main/res/ and removes any whose
+# filename (without extension) doesn't match Android's required pattern:
+# lowercase letters, digits, and underscores only.
+#
+# Run from your project root:
+#   .\fix-all-invalid-resource-names.ps1
+
+$resDir = "android\app\src\main\res"
+
+if (-not (Test-Path $resDir)) {
+    Write-Host "Could not find $resDir -- are you in the project root?" -ForegroundColor Red
+    exit
+}
+
+$validPattern = '^[a-z0-9_]+$'
+$removed = @()
+
+Get-ChildItem -Path $resDir -Recurse -File | ForEach-Object {
+    $baseName = $_.BaseName
+    if ($baseName -notmatch $validPattern) {
+        $removed += $_.FullName
+        Write-Host "Removing invalid file: $($_.FullName)" -ForegroundColor Yellow
+        Remove-Item -Path $_.FullName -Force
+    }
+}
+
+Write-Host ""
+if ($removed.Count -eq 0) {
+    Write-Host "No invalidly-named files found. Resources are clean." -ForegroundColor Green
+} else {
+    Write-Host "Removed $($removed.Count) invalidly-named file(s)." -ForegroundColor Green
+}
+Write-Host ""
+Write-Host "Next: re-run the asset generator:" -ForegroundColor Cyan
+Write-Host "  npx capacitor-assets generate --android" -ForegroundColor Cyan
+Write-Host "Then: npx cap sync android" -ForegroundColor Cyan
+Write-Host "Then: npx cap run android" -ForegroundColor Cyan

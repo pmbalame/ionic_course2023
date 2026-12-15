@@ -1,0 +1,103 @@
+@import '../theme/admin-theme';
+
+:host {
+  display: block;
+  height: 100%;
+}
+
+/* Header */
+.stayplus-toolbar {
+  --background: #fff;
+  --color: var(--stayplus-ink);
+}
+
+.brand-title {
+  @include stayplus-font-heading;
+  font-size: 1.3rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  em {
+    color: var(--stayplus-accent-1);
+    font-style: normal;
+  }
+}
+
+.admin-tag {
+  @include stayplus-pill-badge;
+}
+
+/* Shell: side nav + content */
+.admin-shell {
+  display: flex;
+  height: calc(100% - 56px); // below the toolbar
+  background: var(--stayplus-page-bg);
+}
+
+.admin-nav {
+  flex: 0 0 200px;
+  background: #fff;
+  border-right: 1px solid rgba(0, 0, 0, 0.06);
+  padding: 18px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.admin-nav-item {
+  @include stayplus-font-body;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--stayplus-muted);
+  text-decoration: none;
+  transition: background 0.15s, color 0.15s;
+
+  ion-icon {
+    font-size: 1.15rem;
+  }
+
+  &:hover {
+    background: var(--stayplus-card-bg);
+    color: var(--stayplus-ink);
+  }
+
+  &.active {
+    background: linear-gradient(135deg, var(--stayplus-accent-1), var(--stayplus-accent-2));
+    color: #fff;
+    font-weight: 600;
+  }
+}
+
+.admin-page-outlet {
+  flex: 1;
+  overflow-y: auto;
+}
+
+/* Small screens: side nav becomes a horizontal scroller above the content */
+@media (max-width: 720px) {
+  .admin-shell {
+    flex-direction: column;
+    height: auto;
+  }
+
+  .admin-nav {
+    flex: 0 0 auto;
+    flex-direction: row;
+    overflow-x: auto;
+    border-right: none;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  .admin-nav-item {
+    flex: 0 0 auto;
+    padding: 8px 14px;
+  }
+}

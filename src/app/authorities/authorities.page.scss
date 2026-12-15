@@ -1,0 +1,37 @@
+ion-toolbar { --background: #1A1814; --color: white; }
+.auth-content { --background: #F5F0E8; }
+
+.sos-panel {
+  background: #B71C1C; padding: 16px;
+  .sos-title { color: white; font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 8px; margin-bottom: 12px; ion-icon { font-size: 22px; } }
+  .sos-numbers { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .sos-btn { border-radius: 10px; padding: 12px 8px; text-align: center; cursor: pointer; opacity: 0.95;
+    ion-icon { font-size: 24px; color: white; display: block; margin: 0 auto 6px; }
+    .sos-label { color: rgba(255,255,255,0.8); font-size: 11px; }
+    .sos-number { color: white; font-size: 22px; font-weight: 700; }
+  }
+  .sos-note { color: rgba(255,255,255,0.7); font-size: 11px; text-align: center; margin-top: 10px; }
+}
+
+.quick-numbers {
+  background: #1A1814; padding: 8px 16px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  .qn-label { color: rgba(255,255,255,0.5); font-size: 11px; }
+  .qn-item { color: #E8A020; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .qn-sep { color: rgba(255,255,255,0.3); font-size: 12px; }
+}
+
+.chip-scroll { display: flex; gap: 8px; padding: 12px 12px 4px; overflow-x: auto; ion-chip { flex-shrink: 0; } }
+.places-list { padding: 8px 12px 80px; display: flex; flex-direction: column; gap: 10px; }
+
+.place-card {
+  background: white; border-radius: 12px; padding: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  .badge-row { display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+  .type-badge { font-size: 11px; display: flex; align-items: center; gap: 3px; ion-icon { font-size: 12px; } }
+  .place-name { font-size: 15px; font-weight: 600; color: #1A1814; margin-bottom: 4px; }
+  .place-address { font-size: 12px; color: #7A7570; display: flex; align-items: center; gap: 4px; margin-bottom: 6px; ion-icon { font-size: 14px; color: #C4531E; } }
+  .opening-hours { font-size: 12px; color: #7A7570; display: flex; align-items: center; gap: 4px; margin-bottom: 6px; ion-icon { font-size: 14px; } }
+  .services { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 6px; }
+  .service-tag { background: #EEEDFE; color: #3C3489; font-size: 11px; padding: 2px 8px; border-radius: 12px; font-weight: 500; }
+  .languages { font-size: 11px; color: #7A7570; display: flex; align-items: center; gap: 4px; margin-bottom: 8px; ion-icon { font-size: 13px; } }
+  .call-row { display: flex; gap: 8px; }
+}

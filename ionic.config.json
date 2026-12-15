@@ -1,0 +1,7 @@
+{
+  "name": "Stay+Discovery",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular"
+}
