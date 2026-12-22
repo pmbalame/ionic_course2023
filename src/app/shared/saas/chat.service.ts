@@ -41,6 +41,7 @@ export interface ChatMessage {
 
 export const MAX_MESSAGE_LENGTH = 1000;
 
+/** Chat id: one chat per client and entity. */
 export function chatIdFor(clientUid: string, entityId: string): string {
   return `${clientUid}_${entityId}`;
 }
@@ -96,10 +97,12 @@ export class ChatService {
     return chats;
   }
 
+  /** Recounts unread chats (menu badge). */
   async refreshUnread(): Promise<void> {
     await this.myChats().catch(() => this._unread.next(0));
   }
 
+  /** One chat by id, or null. */
   async getChat(chatId: string): Promise<Chat | null> {
     const { token } = await this.session();
     const data = await firstValueFrom(
@@ -161,6 +164,7 @@ export class ChatService {
     return { ...chat, id };
   }
 
+  /** Messages of a chat, oldest first. */
   async messages(chatId: string): Promise<ChatMessage[]> {
     const { token } = await this.session();
     const data = await firstValueFrom(
@@ -171,6 +175,7 @@ export class ChatService {
     return this.toList<ChatMessage>(data).sort((a, b) => a.at.localeCompare(b.at) || a.id.localeCompare(b.id));
   }
 
+  /** Sends a message and updates the chat summary. */
   async send(chat: Chat, text: string): Promise<ChatMessage> {
     const { uid, token } = await this.session();
     const clean = text.trim().slice(0, MAX_MESSAGE_LENGTH);
@@ -193,6 +198,7 @@ export class ChatService {
     return { id: res.name, sender: uid, text: clean, at };
   }
 
+  /** Marks the chat as read for the current user. */
   async markRead(chat: Chat): Promise<void> {
     const { uid, token } = await this.session();
     const field = chat.clientUid === uid ? 'clientReadAt' : 'ownerReadAt';

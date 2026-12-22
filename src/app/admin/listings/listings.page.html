@@ -10,7 +10,7 @@
       <ion-thumbnail slot="start"><img [src]="o.imageUrl" alt="" /></ion-thumbnail>
       <ion-label>
         <h3>{{ o.title }}</h3>
-        <p>{{ entityNames[o.entityId || ''] || 'Sem entidade' }} · {{ o.price | number:'1.0-2' }} MT</p>
+        <p>{{ entityNames[o.entityId || ''] || 'Sem entidade' }} · {{ o.price | money: $any(o).currency }}</p>
         <p>{{ o.availableFrom | date:'dd/MM/yyyy' }} – {{ o.availableTo | date:'dd/MM/yyyy' }}</p>
       </ion-label>
       <ion-button slot="end" fill="clear" [routerLink]="['/places/tabs/discover', o.id]">

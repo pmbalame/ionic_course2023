@@ -4,7 +4,7 @@
       <ion-menu-button></ion-menu-button>
     </ion-buttons>
     <ion-title *ngIf="userProfile$ | async as profile; else guestTitle">
-      {{ 'discover.welcome' | translate: { name: profile.fullName || profile.email } }}
+      {{ 'discover.welcome' | translate: { name: profile.fullName || profile['firstName'] || profile.email || '' } }}
     </ion-title>
     <ng-template #guestTitle>
       <ion-title>
@@ -130,7 +130,7 @@
               <ion-icon name="star"></ion-icon> {{ 'saas.featured' | translate }}
             </ion-badge>
             <ion-card-title>{{ relevantPlaces[0].title }}</ion-card-title>
-            <ion-card-subtitle>{{ relevantPlaces[0].price | number: '1.0-2' }} MT <span class="per-night">{{ (relevantPlaces[0].rentalType === 'long_term' ? 'offers.perMonth' : 'offers.perNight') | translate }}</span></ion-card-subtitle>
+            <ion-card-subtitle>{{ relevantPlaces[0].price | money: relevantPlaces[0].currency }} <span class="per-night">{{ (relevantPlaces[0].rentalType === 'long_term' ? 'offers.perMonth' : 'offers.perNight') | translate }}</span></ion-card-subtitle>
           </ion-card-header>
           <ion-card-content>
             <p>{{ relevantPlaces[0].description }}</p>
@@ -162,7 +162,7 @@
                 {{ place.title }}
                 <ion-icon *ngIf="isFeatured(place)" name="star" color="warning" class="featured-star"></ion-icon>
               </h2>
-              <p class="list-price">{{ place.price | number: '1.0-2' }} MT {{ (place.rentalType === 'long_term' ? 'offers.perMonth' : 'offers.perNight') | translate }}</p>
+              <p class="list-price">{{ place.price | money: place.currency }} {{ (place.rentalType === 'long_term' ? 'offers.perMonth' : 'offers.perNight') | translate }}</p>
               <p>{{ place.description }}</p>
             </ion-label>
           </ion-item>

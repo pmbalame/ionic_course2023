@@ -95,3 +95,50 @@ Segurança: o valor é sempre calculado no servidor (preço × noites − descon
 um segundo toque em "Pagar" não cobra duas vezes (bloqueio por reserva); o número completo
 do cliente não é guardado. Se o serviço não responder a tempo, o pagamento fica `pending` com
 `flag: no_answer` em `payments/` para verificação no painel da e2Payments.
+
+## Configurações da entidade (A minha entidade)
+
+| Separador | O que a entidade controla |
+|---|---|
+| **Marca** | Nome, logotipo, tema (6 temas; cores próprias = Premium), contactos |
+| **Serviços** | Liga/desliga para os seus clientes: chat, WhatsApp, avaliações, sorteios, refeições e os guias da cidade (emprego, saúde, educação, eventos...). O que estiver desligado desaparece do menu, das suas ofertas e das reservas, e a página fica bloqueada (`serviceGuard`) |
+| **Preços** | Moeda (MZN, USD, EUR, ZAR...) e preço de cada oferta, tudo num só ecrã |
+| **Domínio** | Link dedicado (`?entity=slug`) e **domínio próprio** (Premium) |
+
+Pagamentos online (M-Pesa, e-Mola, PaySuite) só em meticais. Noutras moedas o cliente paga no local.
+
+## Domínio próprio de uma entidade (SaaS)
+
+1. A entidade (Premium) escreve o domínio no separador **Domínio**. Fica guardado em
+   `entities/{id}/domains` e no índice público `entityDomains/{reservas,hotel,com} = entityId`.
+2. O administrador Stay+, em **Administração → Entidades**, vê os domínios e, na consola Firebase:
+   - **Hosting → Adicionar domínio personalizado** (o Firebase mostra os registos DNS e cria o HTTPS);
+   - **Authentication → Definições → Domínios autorizados** (para o login Google/Facebook).
+3. A entidade cria os registos DNS no seu fornecedor de domínio.
+4. Quem abrir esse endereço vê a app já com a marca, tema, serviços e ofertas dessa entidade
+   (`BrandingService.findTenant`). Nesse endereço não é possível "sair" para o Stay+ geral.
+
+## Projecto de teste e projecto de produção
+
+Toda a configuração Firebase da app está num só sítio:
+
+- `src/environments/environment.ts` → **teste** (`ioniccourse2023`), usado por `ng serve` / build de desenvolvimento;
+- `src/environments/environment.prod.ts` → **produção**, usado por `ng build --configuration production`.
+
+Para passar a produção: crie o projecto (ex.: ID `stayplus-app`, nome "Stay+"), registe uma app Web,
+copie o bloco `firebaseConfig` para `environment.prod.ts` (campo `firebase`) e:
+
+```
+firebase use --add            # escolha o projecto novo, alias "prod"
+firebase use prod
+python3 scripts/build-rules.py
+firebase deploy --only database,functions,hosting
+```
+
+`src/app/shared/config.ts` dá a todo o código `RTDB_BASE`, `FUNCTIONS_BASE` e `FIREBASE_CONFIG`.
+As funções e o `scripts/reset-data.js` descobrem o projecto sozinhos (projecto activo / chave usada).
+Para Android, descarregue também o `google-services.json` do projecto de produção para `android/app/`.
+
+## Regras da base de dados
+
+Edite `scripts/build-rules.py` (legível) e gere o `database.rules.json` com `python3 scripts/build-rules.py`.

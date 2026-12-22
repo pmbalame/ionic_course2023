@@ -5,13 +5,19 @@ import { TranslateService } from '@ngx-translate/core';
 import { Subscription } from 'rxjs';
 
 import { BrandingService } from '../shared/saas/branding.service';
-import { Entity, EntityTheme, isHexColor, slugify, STAYPLUS_THEME, THEME_PRESETS, whatsappLink } from '../shared/saas/entity.model';
-import { EntityService } from '../shared/saas/entity.service';
+import {
+  cleanDomain, CURRENCIES, currencyOf, Entity, EntityTheme, formatMoney, isHexColor, ServiceId, SERVICES, serviceOn,
+  slugify, STAYPLUS_THEME, THEME_PRESETS, whatsappLink
+} from '../shared/saas/entity.model';
+import { EntityService, OfferPrice } from '../shared/saas/entity.service';
 import { PlanService } from '../shared/saas/plan.service';
 import { ENTITY_PLANS, LimitCheck } from '../shared/saas/plans';
 
 /** Max side of the stored logo, in pixels. Small, so it travels fast and works offline. */
 const LOGO_SIZE = 256;
+
+/** Tabs of the settings page. */
+export type EntityTab = 'brand' | 'services' | 'prices' | 'domain';
 
 @Component({
   selector: 'app-entity',
@@ -21,6 +27,10 @@ const LOGO_SIZE = 256;
 export class EntityPage implements OnInit, OnDestroy {
   readonly presets = THEME_PRESETS;
   readonly plans = ENTITY_PLANS;
+  readonly services = SERVICES;
+  readonly currencies = CURRENCIES;
+
+  tab: EntityTab = 'brand';
 
   entity: Entity | null = null;
   isSetup = false;
@@ -39,8 +49,17 @@ export class EntityPage implements OnInit, OnDestroy {
     phone: '',
     email: '',
     logo: '',
-    theme: { ...STAYPLUS_THEME } as EntityTheme
+    theme: { ...STAYPLUS_THEME } as EntityTheme,
+    services: {} as Partial<Record<ServiceId, boolean>>
   };
+
+  /** Prices tab: currency and the offers being edited. */
+  currency = 'MZN';
+  offerPrices: OfferPrice[] = [];
+  pricesLoaded = false;
+
+  /** Domain tab: one domain per line. */
+  domainsText = '';
 
   offers: LimitCheck | null = null;
   bookings: LimitCheck | null = null;
@@ -61,8 +80,13 @@ export class EntityPage implements OnInit, OnDestroy {
     private alertCtrl: AlertController
   ) {}
 
+  /** Loads the entity (or starts the setup). */
   async ngOnInit() {
     this.isSetup = this.route.snapshot.queryParamMap.get('setup') === '1';
+    const tab = this.route.snapshot.queryParamMap.get('tab') as EntityTab | null;
+    if (tab && ['brand', 'services', 'prices', 'domain'].includes(tab)) {
+      this.tab = tab;
+    }
     this.sub.add(this.planService.entityPlan$.subscribe(p => (this.isPremium = p === 'premium')));
     this.entity = await this.entities.loadMyEntity(true);
     if (this.entity) {
@@ -77,20 +101,30 @@ export class EntityPage implements OnInit, OnDestroy {
         phone: e.phone || '',
         email: e.email || '',
         logo: e.logo || '',
-        theme: { ...STAYPLUS_THEME, ...e.theme }
+        theme: { ...STAYPLUS_THEME, ...e.theme },
+        services: { ...(e.services || {}) }
       };
+      this.currency = currencyOf(e);
+      this.domainsText = (e.domains || []).join('\n');
       this.slugEdited = true;
       this.loadUsage(e.id);
+      if (this.tab === 'prices') {
+        this.loadPrices();
+      }
+    } else {
+      this.tab = 'brand';
     }
     this.isLoading = false;
   }
 
+  /** Restores the saved colours when leaving. */
   ngOnDestroy() {
     this.sub.unsubscribe();
     // Leaving without saving: back to the saved colours.
     this.branding.applyTheme(this.entities.myEntity?.theme || STAYPLUS_THEME);
   }
 
+  /** Plan usage: offers, bookings, raffles. */
   private async loadUsage(entityId: string) {
     [this.offers, this.bookings, this.raffles] = await Promise.all([
       this.planService.checkEntityOffers(entityId),
@@ -99,37 +133,139 @@ export class EntityPage implements OnInit, OnDestroy {
     ]);
   }
 
+  /** Switches tab; the prices are loaded the first time. */
+  onTab(tab: EntityTab) {
+    this.tab = tab;
+    if (tab === 'prices' && !this.pricesLoaded) {
+      this.loadPrices();
+    }
+  }
+
+  /* ---------------------------- services ---------------------------- */
+
+  /** Is the service on in the form? */
+  isOn(id: ServiceId): boolean {
+    return serviceOn({ services: this.form.services }, id);
+  }
+
+  /** Turns a service on/off (saved with the "Save" button). */
+  toggleService(id: ServiceId, on: boolean) {
+    this.form.services = { ...this.form.services, [id]: on };
+  }
+
+  /** Services of one group (business / city guide). */
+  servicesOf(group: 'business' | 'guide') {
+    return this.services.filter(x => x.group === group);
+  }
+
+  /* ---------------------------- prices ---------------------------- */
+
+  /** Loads the entity's offers with their prices. */
+  async loadPrices() {
+    this.offerPrices = await this.entities.myOffers();
+    this.pricesLoaded = true;
+  }
+
+  /** "1 500 MT" in the chosen currency. */
+  money(value: number): string {
+    return formatMoney(value, this.currency);
+  }
+
+  /** Saves the currency (on the entity) and the changed offer prices. */
+  async savePrices() {
+    if (this.offerPrices.some(o => !(Number(o.price) > 0))) {
+      this.toast('entity.priceInvalid', 'warning');
+      return;
+    }
+    const loading = await this.loadingCtrl.create({ message: this.translate.instant('entity.saving') });
+    await loading.present();
+    try {
+      if (this.entity && currencyOf(this.entity) !== this.currency) {
+        this.entity = await this.entities.saveMyEntity({ currency: this.currency });
+      }
+      await this.entities.saveOfferPrices(this.offerPrices, this.currency);
+      await this.loadPrices();
+      this.toast('entity.pricesSaved', 'success');
+    } catch {
+      this.toast('entity.saveError', 'danger');
+    } finally {
+      await loading.dismiss();
+    }
+  }
+
+  /* ---------------------------- domain ---------------------------- */
+
+  /** Domains typed in the box, cleaned ('' entries removed). */
+  get domainList(): string[] {
+    return this.domainsText.split(/[\s,;]+/).map(cleanDomain).filter(Boolean);
+  }
+
+  /** Lines that are not a valid domain. */
+  get badDomains(): string[] {
+    return this.domainsText.split(/[\s,;]+/).filter(x => x && !cleanDomain(x));
+  }
+
+  /** Saves the domains (Premium only). */
+  async saveDomains() {
+    if (!this.isPremium) {
+      return this.showPremiumOnly('plans.premiumOnlyDomain');
+    }
+    if (this.badDomains.length) {
+      this.toast('entity.domainInvalid', 'warning');
+      return;
+    }
+    const loading = await this.loadingCtrl.create({ message: this.translate.instant('entity.saving') });
+    await loading.present();
+    try {
+      this.entity = await this.entities.saveDomains(this.domainList);
+      this.domainsText = (this.entity.domains || []).join('\n');
+      this.toast('entity.domainsSaved', 'success');
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : '';
+      this.toast(msg.startsWith('domain-taken') ? 'entity.domainTaken' : 'entity.saveError', 'danger');
+    } finally {
+      await loading.dismiss();
+    }
+  }
+
   /* ---------------------------- form ---------------------------- */
 
+  /** Suggests the short name from the name. */
   onNameChange() {
     if (!this.slugEdited) {
       this.form.slug = slugify(this.form.name);
     }
   }
 
+  /** Cleans the short name typed by the host. */
   onSlugChange() {
     this.slugEdited = true;
     this.form.slug = slugify(this.form.slug);
   }
 
+  /** Name missing after "Save". */
   get nameError(): boolean {
     return this.submitted && this.form.name.trim().length < 2;
   }
 
+  /** E-mail typed but not valid. */
   get emailError(): boolean {
     return !!this.form.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(this.form.email);
   }
 
+  /** wa.me link of the WhatsApp number. */
   get whatsappHref(): string {
     return whatsappLink(this.form.whatsapp);
   }
 
+  /** Link that opens the app with this entity's brand. */
   get tenantLink(): string {
     return this.form.slug ? this.branding.tenantLink(this.form.slug) : '';
   }
 
   /* ---------------------------- logo ---------------------------- */
 
+  /** Reads the chosen image and shrinks it to 256 px PNG. */
   onLogoFile(event: Event) {
     const input = event.target as HTMLInputElement;
     const file = input.files && input.files[0];
@@ -158,12 +294,14 @@ export class EntityPage implements OnInit, OnDestroy {
     reader.readAsDataURL(file);
   }
 
+  /** Removes the logo. */
   removeLogo() {
     this.form.logo = '';
   }
 
   /* ---------------------------- theme ---------------------------- */
 
+  /** Applies a ready-made theme. */
   choosePreset(id: string) {
     const p = this.presets.find(x => x.id === id);
     if (p) {
@@ -172,6 +310,7 @@ export class EntityPage implements OnInit, OnDestroy {
     }
   }
 
+  /** Own colour (Premium only). */
   async onCustomColor(which: 'primary' | 'secondary', value: string) {
     if (!this.isPremium) {
       await this.showPremiumOnly();
@@ -183,11 +322,12 @@ export class EntityPage implements OnInit, OnDestroy {
     }
   }
 
-  async showPremiumOnly() {
+  /** "Only for Premium" box with a link to the plans. */
+  async showPremiumOnly(messageKey = 'plans.premiumOnlyCustomColors') {
     const t = (k: string) => this.translate.instant(k) as string;
     const alert = await this.alertCtrl.create({
       header: t('plans.premiumOnlyTitle'),
-      message: t('plans.premiumOnlyCustomColors'),
+      message: t(messageKey),
       buttons: [
         { text: t('common.close'), role: 'cancel' },
         { text: t('plans.seePlans'), handler: () => this.router.navigateByUrl('/plans') }
@@ -196,6 +336,7 @@ export class EntityPage implements OnInit, OnDestroy {
     await alert.present();
   }
 
+  /** Copies the dedicated link. */
   async copyTenantLink() {
     try {
       await navigator.clipboard.writeText(this.tenantLink);
@@ -207,6 +348,7 @@ export class EntityPage implements OnInit, OnDestroy {
 
   /* ---------------------------- save ---------------------------- */
 
+  /** Saves brand and services (creates the entity the first time). */
   async save() {
     this.submitted = true;
     if (this.nameError || this.emailError || this.isSaving) {
@@ -235,6 +377,7 @@ export class EntityPage implements OnInit, OnDestroy {
     }
   }
 
+  /** Short message at the bottom. */
   private async toast(key: string, color: string) {
     const t = await this.toastCtrl.create({ message: this.translate.instant(key), duration: 2500, color });
     await t.present();

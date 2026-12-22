@@ -1,4 +1,4 @@
-﻿export class Booking {
+export class Booking {
   constructor(
     public id: string,
     public placeId: string,
@@ -24,6 +24,8 @@
     /** Discount applied (premium / raffle prize), in percent. */
     public discountPercent: number = 0,
     /** Set by the server when the booking went over a free-plan yearly limit ('limit-client' | 'limit-entity'). */
-    public blocked: string = ''
+    public blocked: string = '',
+    /** Currency of the booked place (ISO code). */
+    public currency: string = 'MZN'
   ) {}
 }

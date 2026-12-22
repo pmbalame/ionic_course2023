@@ -1,4 +1,4 @@
-﻿import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { AlertController, LoadingController, ModalController } from '@ionic/angular';
 import { TranslateService } from '@ngx-translate/core';
@@ -11,6 +11,8 @@ import { PlanService } from '../../shared/saas/plan.service';
 import { RateModalComponent } from '../../shared/saas/rating/rate-modal.component';
 import { applyDiscount, Promotion, PromotionService, totalDiscount } from '../../shared/saas/promotion.service';
 import { firstValueFrom } from 'rxjs';
+import { EntityService } from '../../shared/saas/entity.service';
+import { ServiceId, servicesMap } from '../../shared/saas/entity.model';
 
 /** Used when a place has no "maxGuests" field (groups are welcome). */
 const DEFAULT_MAX_GUESTS = 50;
@@ -66,8 +68,12 @@ export class CreateBookingComponent implements OnInit {
     private router: Router,
     private auth: AuthService,
     private plans: PlanService,
-    private promotions: PromotionService
+    private promotions: PromotionService,
+    private entities: EntityService
   ) {}
+
+  /** Services of the provider (meals, events, ratings... can be switched off). */
+  on: Record<ServiceId, boolean> = servicesMap(null);
 
   /** Discount of a premium client, in percent. */
   premiumPercent = 0;
@@ -82,10 +88,15 @@ export class CreateBookingComponent implements OnInit {
     return applyDiscount(this.estimatedTotal, this.discountPercent);
   }
 
+  /** Discounts (premium + raffle prize) and the provider's services. */
   private async loadDiscounts() {
     this.premiumPercent = this.plans.clientPlan.bookingDiscountPercent;
     const entityId = this.selectedPlace && this.selectedPlace.entityId;
     this.promo = entityId ? await this.promotions.bestFor(entityId).catch(() => null) : null;
+    this.on = servicesMap(entityId ? await this.entities.getEntity(entityId).catch(() => null) : null);
+    this.includeMeals = this.includeMeals && this.on.meals;
+    this.includeEvents = this.includeEvents && this.on.events;
+    this.includeHistoricTours = this.includeHistoricTours && this.on.historic;
   }
 
   ngOnInit() {
@@ -265,7 +276,7 @@ export class CreateBookingComponent implements OnInit {
           includeHistoricTours: this.includeHistoricTours
         },
         { ...this.guests },
-        { entityId, discountPercent: this.discountPercent, promoId: promo ? promo.id : '' }
+        { entityId, discountPercent: this.discountPercent, promoId: promo ? promo.id : '', currency: this.selectedPlace.currency || 'MZN' }
       )
       .pipe(
         // the ID / passport number is stored privately, outside bookings/
@@ -315,9 +326,12 @@ export class CreateBookingComponent implements OnInit {
     await this.modalCtrl.dismiss({ bookingId }, 'booked');
 
     if (payNow) {
-      this.paysuite.startPayment(bookingId);
+      this.paysuite.startPayment(bookingId, this.selectedPlace.currency || 'MZN');
     } else {
       await this.router.navigateByUrl('/bookings');
+      if (!this.on.ratings) {
+        return;
+      }
       // "How was it?" right after the request (it can also be done later from the bookings list).
       const rate = await this.modalCtrl.create({
         component: RateModalComponent,

@@ -55,10 +55,12 @@ export class RafflesPage implements OnDestroy {
     this.sub.add(this.host.isHost$.subscribe(h => (this.isHost = h)));
   }
 
+  /** Stops following the plan. */
   ngOnDestroy() {
     this.sub.unsubscribe();
   }
 
+  /** Default values of a new raffle. */
   private emptyForm(): NewRaffle {
     return {
       title: '',
@@ -72,6 +74,7 @@ export class RafflesPage implements OnDestroy {
     };
   }
 
+  /** Loads prizes (client) or raffles (host). */
   async ionViewWillEnter() {
     this.isLoading = true;
     this.promotions = (await this.promoService.myPromotions()).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
@@ -84,6 +87,7 @@ export class RafflesPage implements OnDestroy {
     this.isLoading = false;
   }
 
+  /** Raffles of the host's entity. */
   private async loadRaffles() {
     if (!this.entity) {
       return;
@@ -94,12 +98,14 @@ export class RafflesPage implements OnDestroy {
     ]);
   }
 
+  /** Prize still valid and unused. */
   isValid(p: Promotion): boolean {
     return !p.used && new Date(p.validUntil).getTime() >= Date.now();
   }
 
   /* ---------------------------- host ---------------------------- */
 
+  /** First problem of the form, or "". */
   get formError(): string {
     const f = this.form;
     if (f.title.trim().length < 3) {
@@ -117,6 +123,7 @@ export class RafflesPage implements OnDestroy {
     return '';
   }
 
+  /** Opens the form (checks the plan limit). */
   async openForm() {
     if (!this.entity) {
       this.router.navigate(['/entity'], { queryParams: { setup: 1 } });
@@ -131,6 +138,7 @@ export class RafflesPage implements OnDestroy {
     this.showForm = true;
   }
 
+  /** Creates the raffle. */
   async create() {
     this.submitted = true;
     if (this.formError || !this.entity) {
@@ -154,6 +162,7 @@ export class RafflesPage implements OnDestroy {
     }
   }
 
+  /** Counts who can win. */
   async checkCandidates(raffle: Raffle) {
     const loading = await this.loadingCtrl.create({ message: this.t('raffles.checking') });
     await loading.present();
@@ -164,6 +173,7 @@ export class RafflesPage implements OnDestroy {
     }
   }
 
+  /** Draws the winners (asks first). */
   async draw(raffle: Raffle) {
     if (!this.entity) {
       return;
@@ -198,11 +208,13 @@ export class RafflesPage implements OnDestroy {
     }
   }
 
+  /** Deletes a raffle. */
   async remove(raffle: Raffle) {
     await this.raffleService.remove(raffle);
     await this.loadRaffles();
   }
 
+  /** "Plan limit reached" alert. */
   private async limitAlert() {
     const alert = await this.alertCtrl.create({
       header: this.t('plans.limitTitle'),
@@ -215,10 +227,12 @@ export class RafflesPage implements OnDestroy {
     await alert.present();
   }
 
+  /** Translate shortcut. */
   private t(key: string, params?: object): string {
     return this.translate.instant(key, params) as string;
   }
 
+  /** Short message at the bottom. */
   private async toast(key: string, color: string) {
     const t = await this.toastCtrl.create({ message: this.t(key), duration: 2800, color });
     await t.present();

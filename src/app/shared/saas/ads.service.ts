@@ -48,6 +48,7 @@ export class AdsService {
 
   constructor(private http: HttpClient, private auth: AuthService) {}
 
+  /** All ads (cached 5 min; force = reload). */
   async all(force = false): Promise<Ad[]> {
     if (!force && this.cache && Date.now() - this.cache.at < 5 * 60_000) {
       return this.cache.ads;
@@ -60,11 +61,13 @@ export class AdsService {
     return ads;
   }
 
+  /** One random ad for a place in the app, or null. */
   async pick(placement: AdPlacement): Promise<Ad | null> {
     const list = eligibleAds(await this.all(), placement);
     return list.length ? list[Math.floor(Math.random() * list.length)] : null;
   }
 
+  /** Creates or updates an ad (admin). */
   async save(ad: Partial<Ad>): Promise<void> {
     const token = await firstValueFrom(this.auth.token.pipe(take(1)));
     const body = { ...ad, createdAt: ad.createdAt || new Date().toISOString() };
@@ -78,6 +81,7 @@ export class AdsService {
     this.cache = null;
   }
 
+  /** Deletes an ad (admin). */
   async remove(id: string): Promise<void> {
     const token = await firstValueFrom(this.auth.token.pipe(take(1)));
     await firstValueFrom(this.http.delete(`${RTDB_BASE}/ads/${id}.json?auth=${token}`));

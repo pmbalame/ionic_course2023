@@ -15,7 +15,7 @@ import { AuthService } from '../../../auth/auth.service';
 import { MapModalComponent } from '../../../../app/shared/map-modal/map-modal.component';
 import { TranslateService } from '@ngx-translate/core';
 import { EntityService } from '../../../shared/saas/entity.service';
-import { Entity, whatsappLink } from '../../../shared/saas/entity.model';
+import { Entity, ServiceId, serviceOn, whatsappLink } from '../../../shared/saas/entity.model';
 import { ChatService } from '../../../shared/saas/chat.service';
 import { Rating, RatingService, RatingSummary, summarize } from '../../../shared/saas/rating.service';
 
@@ -49,6 +49,11 @@ export class PlaceDetailPage implements OnInit, OnDestroy {
   ratings: Rating[] = [];
   summary: RatingSummary = { average: 0, count: 0, distribution: [0, 0, 0, 0, 0] };
   openingChat = false;
+
+  /** Is this service of the provider on? */
+  on(id: ServiceId): boolean {
+    return serviceOn(this.entity, id);
+  }
 
   get whatsapp(): string {
     return this.entity?.whatsapp

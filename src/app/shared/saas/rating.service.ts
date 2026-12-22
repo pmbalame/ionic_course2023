@@ -32,6 +32,7 @@ export interface RatingSummary {
   distribution: number[];
 }
 
+/** Average and count of ratings. */
 export function summarize(ratings: Pick<Rating, 'stars'>[]): RatingSummary {
   const distribution = [0, 0, 0, 0, 0];
   let sum = 0;
@@ -58,10 +59,12 @@ export interface RateTarget {
 export class RatingService {
   constructor(private http: HttpClient, private auth: AuthService) {}
 
+  /** Auth token of the logged-in user. */
   private async token(): Promise<string | null> {
     return firstValueFrom(this.auth.token.pipe(take(1)));
   }
 
+  /** Ratings where field = value. */
   private async query(field: string, value: string): Promise<Rating[]> {
     if (!value) {
       return [];
@@ -76,19 +79,23 @@ export class RatingService {
     return list.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   }
 
+  /** Ratings of a place. */
   forPlace(placeId: string): Promise<Rating[]> {
     return this.query('placeId', placeId);
   }
 
+  /** Ratings of an entity. */
   forEntity(entityId: string): Promise<Rating[]> {
     return this.query('entityId', entityId);
   }
 
+  /** Ratings given by the logged-in client. */
   async mine(): Promise<Rating[]> {
     const uid = await firstValueFrom(this.auth.userId.pipe(take(1)));
     return uid ? this.query('uid', uid) : [];
   }
 
+  /** Saves the rating of one booking. */
   async rate(target: RateTarget, stars: number, comment: string): Promise<void> {
     const uid = await firstValueFrom(this.auth.userId.pipe(take(1)));
     const token = await this.token();

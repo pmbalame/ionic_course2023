@@ -5,9 +5,18 @@ import { distinctUntilChanged, take } from 'rxjs/operators';
 
 import { AuthService } from '../../auth/auth.service';
 import { RTDB_BASE } from '../offline/rtdb-utils';
-import { Entity, slugify, STAYPLUS_THEME } from './entity.model';
+import { cleanDomain, currencyOf, domainKey, Entity, slugify, STAYPLUS_THEME } from './entity.model';
 
 type EntityData = Omit<Entity, 'id'>;
+
+/** One offer of the entity, as shown in the Prices tab. */
+export interface OfferPrice {
+  id: string;
+  title: string;
+  price: number;
+  currency: string;
+  imageUrl?: string;
+}
 
 /** Builds the "auth=" query part; reads of public nodes also work without a login. */
 export function authQuery(token: string | null | undefined, prefix = '?'): string {
@@ -41,22 +50,27 @@ export class EntityService {
     return this._myEntity.asObservable();
   }
 
+  /** Current value of myEntity$. */
   get myEntity(): Entity | null {
     return this._myEntity.value;
   }
 
+  /** Auth token of the logged-in user. */
   private async token(): Promise<string | null> {
     return firstValueFrom(this.auth.token.pipe(take(1)));
   }
 
+  /** Uid of the logged-in user. */
   private async uid(): Promise<string | null> {
     return firstValueFrom(this.auth.userId.pipe(take(1)));
   }
 
+  /** {id: data} -> [{...data, id}]. */
   private toList(data: Record<string, EntityData> | null): Entity[] {
     return data ? Object.keys(data).map(id => ({ ...data[id], id })) : [];
   }
 
+  /** Loads the entity of the logged-in host (cached; force = reload). */
   async loadMyEntity(force = false): Promise<Entity | null> {
     const uid = await this.uid();
     if (!uid) {
@@ -80,6 +94,7 @@ export class EntityService {
     return entity;
   }
 
+  /** One entity by id (cached). */
   async getEntity(id: string): Promise<Entity | null> {
     if (!id) {
       return null;
@@ -96,6 +111,7 @@ export class EntityService {
     return entity;
   }
 
+  /** Entity with this short name, or null. */
   async getBySlug(slug: string): Promise<Entity | null> {
     const clean = slugify(slug);
     if (!clean) {
@@ -110,6 +126,7 @@ export class EntityService {
     return this.toList(data)[0] || null;
   }
 
+  /** All entities, by name (admin). */
   async listEntities(): Promise<Entity[]> {
     const token = await this.token();
     const data = await firstValueFrom(
@@ -155,6 +172,9 @@ export class EntityService {
       email: (values.email ?? current?.email ?? '').trim(),
       city: (values.city ?? current?.city ?? '').trim(),
       address: (values.address ?? current?.address ?? '').trim(),
+      currency: values.currency ?? currencyOf(current),
+      services: values.services ?? current?.services ?? {},
+      domains: current?.domains ?? [],
       ratingAvg: current?.ratingAvg ?? 0,
       ratingCount: current?.ratingCount ?? 0,
       createdAt: current?.createdAt ?? now,
@@ -185,6 +205,87 @@ export class EntityService {
     ).catch(() => null);
     const now = Date.now();
     return new Set(Object.keys(data || {}).filter(id => !data![id] || new Date(data![id]).getTime() >= now));
+  }
+
+  /** Entity that owns a web address (entityDomains index), or null. */
+  async getByDomain(host: string): Promise<Entity | null> {
+    const domain = cleanDomain(host);
+    if (!domain) {
+      return null;
+    }
+    const id = await firstValueFrom(
+      this.http.get<string | null>(`${RTDB_BASE}/entityDomains/${domainKey(domain)}.json`)
+    ).catch(() => null);
+    return id ? this.getEntity(id) : null;
+  }
+
+  /**
+   * Saves the entity's own domains (Premium). Each domain is also kept in
+   * entityDomains/{a,b,com} = entityId, so the app finds the entity from the address.
+   * Throws 'domain-taken:<domain>' when another entity already uses one.
+   */
+  async saveDomains(list: string[]): Promise<Entity> {
+    const token = await this.token();
+    const entity = await this.loadMyEntity();
+    if (!token || !entity) {
+      throw new Error('not-authenticated');
+    }
+    const wanted = [...new Set(list.map(cleanDomain).filter(Boolean))];
+    const before = entity.domains || [];
+    for (const d of wanted.filter(x => !before.includes(x))) {
+      const owner = await firstValueFrom(
+        this.http.get<string | null>(`${RTDB_BASE}/entityDomains/${domainKey(d)}.json`)
+      ).catch(() => null);
+      if (owner && owner !== entity.id) {
+        throw new Error('domain-taken:' + d);
+      }
+      await firstValueFrom(this.http.put(`${RTDB_BASE}/entityDomains/${domainKey(d)}.json?auth=${token}`, JSON.stringify(entity.id)));
+    }
+    for (const d of before.filter(x => !wanted.includes(x))) {
+      await firstValueFrom(this.http.delete(`${RTDB_BASE}/entityDomains/${domainKey(d)}.json?auth=${token}`)).catch(() => undefined);
+    }
+    const updatedAt = new Date().toISOString();
+    await firstValueFrom(this.http.patch(`${RTDB_BASE}/entities/${entity.id}.json?auth=${token}`, { domains: wanted, updatedAt }));
+    const saved: Entity = { ...entity, domains: wanted, updatedAt };
+    this.cache.set(saved.id, saved);
+    this._myEntity.next(saved);
+    return saved;
+  }
+
+  /** Offers of the logged-in host's entity, for the Prices tab. */
+  async myOffers(): Promise<OfferPrice[]> {
+    const entity = await this.loadMyEntity();
+    if (!entity) {
+      return [];
+    }
+    const data = await firstValueFrom(
+      this.http.get<Record<string, { title: string; price: number; currency?: string; imageUrl?: string }> | null>(
+        `${RTDB_BASE}/offered-places.json?orderBy="entityId"&equalTo="${entity.id}"`
+      )
+    ).catch(() => null);
+    return Object.keys(data || {})
+      .map(id => ({ id, title: data![id].title, price: Number(data![id].price) || 0, currency: currencyOf(data![id]), imageUrl: data![id].imageUrl }))
+      .sort((a, b) => a.title.localeCompare(b.title));
+  }
+
+  /** Saves new prices and the currency on the entity's offers (only what changed). */
+  async saveOfferPrices(offers: OfferPrice[], currency: string): Promise<number> {
+    const token = await this.token();
+    if (!token) {
+      throw new Error('not-authenticated');
+    }
+    const current = await this.myOffers();
+    let changed = 0;
+    for (const o of offers) {
+      const before = current.find(c => c.id === o.id);
+      const price = Math.round(Number(o.price) * 100) / 100;
+      if (!before || !(price > 0) || (before.price === price && before.currency === currency)) {
+        continue;
+      }
+      await firstValueFrom(this.http.patch(`${RTDB_BASE}/offered-places/${o.id}.json?auth=${token}`, { price, currency }));
+      changed++;
+    }
+    return changed;
   }
 
   /** Forgets a cached entity (e.g. after its rating changed). */

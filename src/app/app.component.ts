@@ -10,6 +10,7 @@ import { SyncService } from './shared/offline/sync.service';
 import { OfflineDataService } from './shared/offline/offline-data.service';
 import { HostService } from './shared/host/host.service';
 import { Brand, BrandingService } from './shared/saas/branding.service';
+import { ServiceId, servicesMap } from './shared/saas/entity.model';
 import { PlanService } from './shared/saas/plan.service';
 import { ChatService } from './shared/saas/chat.service';
 import { PlanId } from './shared/saas/plans';
@@ -37,6 +38,8 @@ export class AppComponent implements OnInit, OnDestroy {
   isAdmin$!: Observable<boolean>;
   isHost$!: Observable<boolean>;
   brand$!: Observable<Brand>;
+  /** Services on/off for the current entity (menu items). */
+  on: Record<ServiceId, boolean> = servicesMap(null);
   clientPlan$!: Observable<PlanId>;
   unreadChats$!: Observable<number>;
   private unreadTimer: ReturnType<typeof setInterval> | null = null;
@@ -191,6 +194,7 @@ initializeLanguage(): void {
     this.isAdmin$ = this.adminService.isCurrentUserAdmin$;
     this.isHost$ = this.hostService.isHost$;
     this.brand$ = this.branding.brand$;
+    this.branding.services$.subscribe(on => (this.on = on));
     this.clientPlan$ = this.planService.clientPlan$;
     this.unreadChats$ = this.chatService.unread$;
     // Unread messages badge: checked at login and then every minute.

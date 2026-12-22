@@ -7,12 +7,12 @@ import { filter, map, switchMap, take } from 'rxjs/operators';
 import { AuthService } from '../../auth/auth.service';
 import { NetworkStatusService } from '../offline/network-status.service';
 import { SyncService } from '../offline/sync.service';
+import { FUNCTIONS_BASE } from '../config';
 
 /**
  * Address of your Cloud Functions. After "firebase deploy" the terminal prints the
  * address of each function: it must look like this one (project id + region).
  */
-const FUNCTIONS_BASE = 'https://us-central1-ioniccourse2023.cloudfunctions.net';
 
 /** Methods PaySuite accepts. Leave it out and the customer chooses on the PaySuite page. */
 export type PaysuiteMethod = 'mpesa' | 'emola' | 'credit_card';
@@ -61,7 +61,12 @@ export class PaysuiteService {
    *  - PaySuite: sends the customer to the secure PaySuite page.
    * Resolves true when the booking is paid now (push), so the page can refresh.
    */
-  async startPayment(bookingId: string): Promise<boolean> {
+  async startPayment(bookingId: string, currency = 'MZN'): Promise<boolean> {
+    // M-Pesa, e-Mola and PaySuite only take meticais: other currencies pay on site.
+    if (currency !== 'MZN') {
+      this.showMessage('checkout.unavailable');
+      return false;
+    }
     // Paying needs the server, and the booking must already be there
     // (a booking made offline is sent first).
     if (!(await this.readyToPay())) {
@@ -143,6 +148,7 @@ export class PaysuiteService {
     }
   }
 
+  /** "M-Pesa" or "e-Mola". */
   private walletName(method: 'mpesa' | 'emola'): string {
     return method === 'mpesa' ? 'M-Pesa' : 'e-Mola';
   }
@@ -215,6 +221,7 @@ export class PaysuiteService {
     return true;
   }
 
+  /** Alert with a translated message. */
   private showMessage(key: string) {
     this.alertCtrl
       .create({
@@ -269,6 +276,7 @@ export class PaysuiteService {
     return chosen;
   }
 
+  /** Alert with the server's error message. */
   private showError(err: any) {
     this.alertCtrl
       .create({

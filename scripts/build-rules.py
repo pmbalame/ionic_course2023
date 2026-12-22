@@ -1,0 +1,116 @@
+"""Builds database.rules.json (Realtime Database security rules).
+
+Edit the rules HERE, then run from the project root:
+    python3 scripts/build-rules.py
+    firebase deploy --only database
+"""
+import json
+ADMIN = "(auth != null && root.child('roles').child(auth.uid).val() === 'admin')"
+AUTH = "auth != null"
+NE = "newData.child('entityId').val() + ''"
+DE = "data.child('entityId').val() + ''"
+def owner_of(e):
+    return "root.child('entities').child(" + e + ").child('ownerUid').val() === auth.uid"
+O_NE = owner_of(NE); O_DE = owner_of(DE); O_Q = owner_of('query.equalTo'); O_E = owner_of('$entityId')
+RAFFLE_OF_NEW = "root.child('raffles').child(newData.child('raffleId').val() + '')"
+CONTENT = ['events','jobListings','healthcare','education','faith','historic','authorities','localServices']
+rules = {
+ ".read": False, ".write": False,
+ "roles": {".read": ADMIN, ".write": ADMIN, "$uid": {".read": f"{AUTH} && auth.uid === $uid"}},
+ "users": {".read": ADMIN, "$uid": {".read": f"({AUTH} && auth.uid === $uid) || {ADMIN}", ".write": f"({AUTH} && auth.uid === $uid) || {ADMIN}"}},
+ "offered-places": {
+   ".read": True, ".indexOn": ["userId", "entityId"],
+   "$placeId": {
+     ".write": f"{ADMIN} || ({AUTH} && ((!data.exists() && newData.child('userId').val() === auth.uid && {O_NE}) || (data.exists() && data.child('userId').val() === auth.uid)))",
+     ".validate": "!newData.exists() || (newData.hasChildren(['title', 'price', 'userId', 'entityId']) && newData.child('price').isNumber() && newData.child('price').val() > 0 && (!newData.child('currency').exists() || newData.child('currency').val().matches(/^[A-Z]{3}$/)) && (!data.exists() || newData.child('userId').val() === data.child('userId').val()))"
+   }
+ },
+ "bookings": {
+   ".read": f"{ADMIN} || ({AUTH} && query.orderByChild === 'userId' && query.equalTo === auth.uid) || ({AUTH} && query.orderByChild === 'entityId' && query.equalTo != null && {O_Q})",
+   ".indexOn": ["userId", "entityId"],
+   "$bookingId": {
+     ".read": f"{ADMIN} || ({AUTH} && (data.child('userId').val() === auth.uid || {O_DE}))",
+     ".write": f"{ADMIN} || ({AUTH} && ((!data.exists() && newData.child('userId').val() === auth.uid) || (data.exists() && data.child('userId').val() === auth.uid && data.child('paymentStatus').val() !== 'paid')))",
+     ".validate": "!newData.exists() || (newData.hasChildren(['userId', 'placeId', 'bookedFrom', 'bookedTo']) && (newData.child('paymentStatus').val() !== 'paid' || data.child('paymentStatus').val() === 'paid') && (!newData.child('discountPercent').exists() || (newData.child('discountPercent').isNumber() && newData.child('discountPercent').val() >= 0 && newData.child('discountPercent').val() <= 90)) && (!data.exists() || (newData.child('userId').val() === data.child('userId').val() && newData.child('discountPercent').val() === data.child('discountPercent').val() && newData.child('blocked').val() === data.child('blocked').val())))"
+   }
+ },
+ "bookingGuests": {"$bookingId": {
+   ".read": f"{ADMIN} || ({AUTH} && root.child('bookings').child($bookingId).child('userId').val() === auth.uid)",
+   ".write": f"{ADMIN} || ({AUTH} && root.child('bookings').child($bookingId).child('userId').val() === auth.uid)"}},
+ "payments": {".read": ADMIN, "$reference": {".read": f"{AUTH} && data.child('uid').val() === auth.uid"}},
+ "paymentProofs": {"$uid": {".read": f"({AUTH} && auth.uid === $uid) || {ADMIN}", ".write": f"({AUTH} && auth.uid === $uid) || {ADMIN}"}},
+ "createbooking": {".read": ADMIN, "$id": {".write": f"{AUTH} && !data.exists()"}},
+ "menuItems": {".read": True, "$placeId": {".write": f"{ADMIN} || ({AUTH} && root.child('offered-places').child($placeId).child('userId').val() === auth.uid)"}},
+ "mealOrders": {".read": ADMIN, ".indexOn": ["placeId", "reservationId"], "$orderId": {
+   ".read": f"{AUTH} && (root.child('bookings').child(data.child('reservationId').val() + '').child('userId').val() === auth.uid || root.child('offered-places').child(data.child('placeId').val() + '').child('userId').val() === auth.uid)",
+   ".write": f"{ADMIN} || ({AUTH} && !data.exists() && root.child('bookings').child(newData.child('reservationId').val() + '').child('userId').val() === auth.uid)"}},
+ "entities": {
+   ".read": True, ".indexOn": ["ownerUid", "slug"],
+   "$entityId": {
+     ".write": f"{ADMIN} || ({AUTH} && ((!data.exists() && newData.child('ownerUid').val() === auth.uid) || data.child('ownerUid').val() === auth.uid))",
+     ".validate": "!newData.exists() || (newData.hasChildren(['ownerUid', 'name', 'slug']) && (!newData.child('currency').exists() || newData.child('currency').val().matches(/^[A-Z]{3}$/)) && newData.child('name').isString() && newData.child('name').val().length >= 2 && newData.child('name').val().length <= 80 && newData.child('slug').isString() && newData.child('slug').val().matches(/^[a-z0-9-]{1,40}$/) && (!newData.child('logo').exists() || (newData.child('logo').isString() && newData.child('logo').val().length < 400000)) && (!data.exists() || newData.child('ownerUid').val() === data.child('ownerUid').val()))"
+   }
+ },
+ "entityDomains": {
+   ".read": True,
+   "$domain": {
+     ".write": f"{ADMIN} || ({AUTH} && ((newData.exists() && " + owner_of("newData.val() + ''") + " && (!data.exists() || data.val() === newData.val()) && root.child('subscriptions').child(newData.val() + '').child('plan').val() === 'premium') || (!newData.exists() && " + owner_of("data.val() + ''") + ")))",
+     ".validate": "!newData.exists() || (newData.isString() && root.child('entities').child(newData.val()).exists() && $domain.matches(/^[a-z0-9-]+(,[a-z0-9-]+)+$/))"
+   }
+ },
+ "subscriptions": {".read": AUTH, ".write": ADMIN},
+ "featuredEntities": {".read": True, ".write": ADMIN},
+ "clientUsage": {"$uid": {".read": f"({AUTH} && auth.uid === $uid) || {ADMIN}"}},
+ "entityUsage": {".read": True},
+ "premiumRequests": {".read": ADMIN, "$requestId": {
+   ".write": f"{ADMIN} || ({AUTH} && !data.exists() && newData.child('requestedBy').val() === auth.uid && newData.child('status').val() === 'pending')"}},
+ "chats": {
+   ".read": f"{ADMIN} || ({AUTH} && (query.orderByChild === 'clientUid' || query.orderByChild === 'ownerUid') && query.equalTo === auth.uid)",
+   ".indexOn": ["clientUid", "ownerUid"],
+   "$chatId": {
+     ".read": f"{ADMIN} || ({AUTH} && (data.child('clientUid').val() === auth.uid || data.child('ownerUid').val() === auth.uid))",
+     ".write": f"{ADMIN} || ({AUTH} && ((!data.exists() && (newData.child('clientUid').val() === auth.uid || newData.child('ownerUid').val() === auth.uid) && $chatId === newData.child('clientUid').val() + '_' + newData.child('entityId').val() && root.child('entities').child({NE}).child('ownerUid').val() === newData.child('ownerUid').val()) || (data.exists() && newData.exists() && (data.child('clientUid').val() === auth.uid || data.child('ownerUid').val() === auth.uid) && newData.child('clientUid').val() === data.child('clientUid').val() && newData.child('ownerUid').val() === data.child('ownerUid').val() && newData.child('entityId').val() === data.child('entityId').val())))"
+   }
+ },
+ "chatMessages": {"$chatId": {
+   ".read": f"{ADMIN} || ({AUTH} && (root.child('chats').child($chatId).child('clientUid').val() === auth.uid || root.child('chats').child($chatId).child('ownerUid').val() === auth.uid))",
+   "$messageId": {
+     ".write": f"{ADMIN} || ({AUTH} && !data.exists() && newData.child('sender').val() === auth.uid && (root.child('chats').child($chatId).child('clientUid').val() === auth.uid || root.child('chats').child($chatId).child('ownerUid').val() === auth.uid))",
+     ".validate": "!newData.exists() || (newData.hasChildren(['sender', 'text', 'at']) && newData.child('text').isString() && newData.child('text').val().length > 0 && newData.child('text').val().length <= 1000)"
+   }}},
+ "ratings": {
+   ".read": True, ".indexOn": ["placeId", "entityId", "uid"],
+   "$bookingId": {
+     ".write": f"{ADMIN} || ({AUTH} && !data.exists() && newData.child('uid').val() === auth.uid && root.child('bookings').child($bookingId).child('userId').val() === auth.uid && newData.child('placeId').val() === root.child('bookings').child($bookingId).child('placeId').val() && newData.child('entityId').val() === root.child('bookings').child($bookingId).child('entityId').val())",
+     ".validate": "!newData.exists() || (newData.child('stars').isNumber() && newData.child('stars').val() >= 1 && newData.child('stars').val() <= 5 && (!newData.child('comment').exists() || (newData.child('comment').isString() && newData.child('comment').val().length <= 500)))"
+   }
+ },
+ "raffles": {
+   ".read": f"{ADMIN} || ({AUTH} && query.orderByChild === 'entityId' && query.equalTo != null && {O_Q})",
+   ".indexOn": ["entityId"],
+   "$raffleId": {
+     ".read": f"{ADMIN} || ({AUTH} && data.child('ownerUid').val() === auth.uid)",
+     ".write": f"{ADMIN} || ({AUTH} && ((!data.exists() && newData.child('ownerUid').val() === auth.uid && {O_NE} && newData.child('status').val() === 'open') || (data.exists() && data.child('ownerUid').val() === auth.uid && data.child('status').val() !== 'drawn' && (!newData.exists() || (newData.child('ownerUid').val() === auth.uid && newData.child('entityId').val() === data.child('entityId').val() && newData.child('discountPercent').val() === data.child('discountPercent').val())))))",
+     ".validate": "!newData.exists() || (newData.hasChildren(['entityId', 'ownerUid', 'title', 'discountPercent', 'status']) && newData.child('discountPercent').isNumber() && newData.child('discountPercent').val() >= 1 && newData.child('discountPercent').val() <= 90)"
+   }
+ },
+ "promotions": {
+   ".read": f"{ADMIN} || ({AUTH} && query.orderByChild === 'uid' && query.equalTo === auth.uid)",
+   ".indexOn": ["uid", "entityId"],
+   "$promoId": {
+     ".read": f"{ADMIN} || ({AUTH} && (data.child('uid').val() === auth.uid || {O_DE}))",
+     ".write": f"{ADMIN} || ({AUTH} && !data.exists() && {O_NE} && {RAFFLE_OF_NEW}.child('ownerUid').val() === auth.uid && newData.child('discountPercent').val() === {RAFFLE_OF_NEW}.child('discountPercent').val()) || ({AUTH} && data.exists() && data.child('uid').val() === auth.uid && newData.child('uid').val() === data.child('uid').val() && newData.child('entityId').val() === data.child('entityId').val() && newData.child('discountPercent').val() === data.child('discountPercent').val() && newData.child('validUntil').val() === data.child('validUntil').val() && newData.child('used').val() === true)"
+   }
+ },
+ "ads": {".read": True, ".write": ADMIN},
+ "signedReports": {"$entityId": {
+   ".read": f"{ADMIN} || ({AUTH} && {O_E})",
+   "$reportId": {".write": f"!data.exists() && ({ADMIN} || ({AUTH} && {O_E}))"}}}
+}
+for c in CONTENT:
+    rules[c] = {".read": True, ".write": ADMIN}
+open('database.rules.json','w').write(json.dumps({"rules": rules}, indent=2, ensure_ascii=False) + '\n')
+fj = json.load(open('firebase.json'))
+fj['database'] = {"rules": "database.rules.json"}
+open('firebase.json','w').write(json.dumps(fj, indent=2) + '\n')
+print('ok')

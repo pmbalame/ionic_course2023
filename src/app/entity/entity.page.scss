@@ -38,3 +38,7 @@
 .usage { display: flex; justify-content: space-between; font-size: 13px; padding: 4px 0; }
 .link code { display: block; word-break: break-all; font-size: 12px; padding: 6px 0; }
 .save { margin-top: 20px; }
+
+.tabs { margin: 12px 0 4px; }
+.steps { margin: 8px 0 12px; padding-left: 20px; font-size: 13px; color: var(--ion-color-medium-shade); li { margin: 4px 0; } }
+ion-thumbnail { --size: 44px; --border-radius: 8px; }

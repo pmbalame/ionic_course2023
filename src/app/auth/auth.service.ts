@@ -19,6 +19,7 @@ import {
 import { User } from './user.model';
 import { NetworkStatusService } from '../shared/offline/network-status.service';
 import { OfflineDataService } from '../shared/offline/offline-data.service';
+import { FIREBASE_CONFIG, RTDB_BASE } from '../shared/config';
 
 export interface AuthResponseData {
   kind: string;
@@ -252,15 +253,7 @@ export class AuthService implements OnDestroy {
 
   private ensureFirebaseApp() {
     if (getApps().length === 0) {
-      initializeApp({
-        apiKey: 'AIzaSyDkSCMjY14Tfku1haUwf_5ri9xYg9uCAZA',
-        authDomain: 'ioniccourse2023.firebaseapp.com',
-        databaseURL: 'https://ioniccourse2023-default-rtdb.firebaseio.com',
-        projectId: 'ioniccourse2023',
-        storageBucket: 'ioniccourse2023.appspot.com',
-        messagingSenderId: '79264411761',
-        appId: '1:79264411761:web:32ef4908bb359763d46bd0'
-      });
+      initializeApp(FIREBASE_CONFIG);
       console.log('[AuthService] Firebase app initialized locally (fallback path).');
     }
   }
@@ -433,7 +426,7 @@ export class AuthService implements OnDestroy {
 
   saveUserProfile(userId: string, token: string, profileData: any) {
     return this.http.put(
-      `https://ioniccourse2023-default-rtdb.firebaseio.com/users/${userId}.json?auth=${token}`,
+      `${RTDB_BASE}/users/${userId}.json?auth=${token}`,
       profileData
     ).pipe(
       tap(() => this._userProfile.next(profileData)),
@@ -446,7 +439,7 @@ export class AuthService implements OnDestroy {
 
   fetchUserProfile(userId: string, token: string) {
     return this.http.get<UserProfile>(
-      `https://ioniccourse2023-default-rtdb.firebaseio.com/users/${userId}.json?auth=${token}`
+      `${RTDB_BASE}/users/${userId}.json?auth=${token}`
     ).pipe(
       tap((profile: UserProfile) => {
         console.log('[AuthService] fetchUserProfile result:', profile);

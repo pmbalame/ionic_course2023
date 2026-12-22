@@ -4,7 +4,7 @@
   </ion-thumbnail>
   <ion-label>
     <h2><strong>{{ offer.title }}</strong></h2>
-    <p>{{ offer.price | number: '1.0-2' }} MT {{ (offer.rentalType === 'long_term' ? 'offers.perMonth' : 'offers.perNight') | translate }}</p>
+    <p>{{ offer.price | money: offer.currency }} {{ (offer.rentalType === 'long_term' ? 'offers.perMonth' : 'offers.perNight') | translate }}</p>
     <p class="offer-details">
       <ion-icon name="calendar-outline" color="primary"></ion-icon>
       {{ offer.availableFrom | date: 'dd MMM yyyy' }} – {{ offer.availableTo | date: 'dd MMM yyyy' }}

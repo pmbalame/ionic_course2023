@@ -18,7 +18,7 @@
     <div class="body">
       <h1>{{ place.title }}</h1>
       <p class="price">
-        <strong>{{ place.price | number: '1.0-2' }} MT</strong>
+        <strong>{{ place.price | money: place.currency }}</strong>
         <span>{{ pricePeriodKey | translate }}</span>
         <ion-badge color="light">{{ (place.rentalType === 'long_term' ? 'offers.longTerm' : 'offers.shortStay') | translate }}</ion-badge>
       </p>
@@ -43,13 +43,13 @@
         <div class="provider__text">
           <small>{{ 'placeDetail.offeredBy' | translate }}</small>
           <strong>{{ entity.name }}</strong>
-          <app-rating-stars *ngIf="summary.count" [value]="summary.average" [count]="summary.count" [size]="13"></app-rating-stars>
+          <app-rating-stars *ngIf="summary.count && on('ratings')" [value]="summary.average" [count]="summary.count" [size]="13"></app-rating-stars>
         </div>
         <ng-container *ngIf="!isOwner">
-          <ion-button fill="outline" size="small" (click)="onChat()" [disabled]="openingChat">
+          <ion-button *ngIf="on('chat')" fill="outline" size="small" (click)="onChat()" [disabled]="openingChat">
             <ion-icon name="chatbubbles-outline" slot="start"></ion-icon>{{ 'chat.talk' | translate }}
           </ion-button>
-          <ion-button *ngIf="whatsapp" fill="clear" size="small" color="success" [href]="whatsapp" target="_blank"
+          <ion-button *ngIf="whatsapp && on('whatsapp')" fill="clear" size="small" color="success" [href]="whatsapp" target="_blank"
             [attr.aria-label]="'chat.whatsapp' | translate">
             <ion-icon name="logo-whatsapp" slot="icon-only"></ion-icon>
           </ion-button>
@@ -67,7 +67,7 @@
       <app-ad-slot placement="place" [entityId]="place.entityId"></app-ad-slot>
 
       <!-- Ratings -->
-      <section class="reviews">
+      <section class="reviews" *ngIf="on('ratings')">
         <h2>{{ 'ratings.reviews' | translate }}
           <app-rating-stars *ngIf="summary.count" [value]="summary.average" [count]="summary.count"></app-rating-stars>
         </h2>

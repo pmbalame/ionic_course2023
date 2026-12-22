@@ -27,6 +27,16 @@
       <app-powered-by [compact]="true"></app-powered-by>
     </div>
 
+    <!-- Tabs (only once the entity exists) -->
+    <ion-segment *ngIf="entity" [value]="tab" (ionChange)="onTab($any($event.detail.value))" [scrollable]="true" class="tabs">
+      <ion-segment-button value="brand"><ion-label>{{ 'entity.tabBrand' | translate }}</ion-label></ion-segment-button>
+      <ion-segment-button value="services"><ion-label>{{ 'entity.tabServices' | translate }}</ion-label></ion-segment-button>
+      <ion-segment-button value="prices"><ion-label>{{ 'entity.tabPrices' | translate }}</ion-label></ion-segment-button>
+      <ion-segment-button value="domain"><ion-label>{{ 'entity.tabDomain' | translate }}</ion-label></ion-segment-button>
+    </ion-segment>
+
+    <ng-container *ngIf="tab === 'brand' || !entity">
+
     <!-- Identity -->
     <ion-list lines="full" class="block">
       <ion-list-header><ion-label>{{ 'entity.identity' | translate }}</ion-label></ion-list-header>
@@ -119,6 +129,86 @@
       </ion-item>
     </ion-list>
 
+    </ng-container>
+
+    <!-- SERVICES: what this entity's customers can use -->
+    <ng-container *ngIf="entity && tab === 'services'">
+      <p class="hint">{{ 'entity.servicesHint' | translate }}</p>
+      <ion-list lines="full" class="block" *ngFor="let group of ['business', 'guide']">
+        <ion-list-header><ion-label>{{ 'entity.servicesGroup.' + group | translate }}</ion-label></ion-list-header>
+        <ion-item *ngFor="let sv of servicesOf($any(group))">
+          <ion-icon [name]="sv.icon" slot="start"></ion-icon>
+          <ion-toggle [checked]="isOn(sv.id)" (ionChange)="toggleService(sv.id, $event.detail.checked)" [attr.data-service]="sv.id">
+            {{ 'entity.service.' + sv.id | translate }}
+          </ion-toggle>
+        </ion-item>
+      </ion-list>
+    </ng-container>
+
+    <!-- PRICES: currency and the price of every offer -->
+    <ng-container *ngIf="entity && tab === 'prices'">
+      <ion-list lines="full" class="block">
+        <ion-item>
+          <ion-select [label]="'entity.currency' | translate" labelPlacement="stacked" [(ngModel)]="currency" interface="popover">
+            <ion-select-option *ngFor="let c of currencies" [value]="c">{{ c }}</ion-select-option>
+          </ion-select>
+        </ion-item>
+      </ion-list>
+      <p class="hint">{{ 'entity.currencyHint' | translate }}</p>
+
+      <div class="loading" *ngIf="!pricesLoaded"><ion-spinner name="crescent"></ion-spinner></div>
+      <div class="sp-empty" *ngIf="pricesLoaded && !offerPrices.length">
+        <ion-icon name="pricetags-outline"></ion-icon>
+        <p>{{ 'entity.noOffers' | translate }}</p>
+        <ion-button size="small" routerLink="/places/tabs/offers/new">{{ 'entity.createOffer' | translate }}</ion-button>
+      </div>
+      <ion-list lines="full" class="block" *ngIf="offerPrices.length">
+        <ion-list-header><ion-label>{{ 'entity.offerPrices' | translate }}</ion-label></ion-list-header>
+        <ion-item *ngFor="let o of offerPrices">
+          <ion-thumbnail slot="start" *ngIf="o.imageUrl"><img [src]="o.imageUrl" alt="" /></ion-thumbnail>
+          <ion-input [label]="o.title" labelPlacement="stacked" type="number" min="1" inputmode="decimal"
+            [(ngModel)]="o.price" [attr.data-offer]="o.id"></ion-input>
+          <ion-note slot="end">{{ money(o.price) }} / {{ 'entity.perNight' | translate }}</ion-note>
+        </ion-item>
+      </ion-list>
+      <ion-button expand="block" class="save" (click)="savePrices()" [disabled]="!pricesLoaded">
+        {{ 'entity.savePrices' | translate }}
+      </ion-button>
+    </ng-container>
+
+    <!-- DOMAIN: the entity's own web address (Premium) -->
+    <ng-container *ngIf="entity && tab === 'domain'">
+      <div class="block link">
+        <h3>{{ 'entity.dedicatedLink' | translate }}</h3>
+        <p class="hint">{{ 'entity.dedicatedLinkHint' | translate }}</p>
+        <code>{{ tenantLink }}</code>
+        <ion-button size="small" fill="clear" (click)="copyTenantLink()">
+          <ion-icon name="copy-outline" slot="start"></ion-icon>{{ 'entity.copyLink' | translate }}
+        </ion-button>
+      </div>
+
+      <div class="block">
+        <h3>{{ 'entity.ownDomain' | translate }}
+          <ion-badge color="warning" *ngIf="!isPremium"><ion-icon name="star"></ion-icon> Premium</ion-badge>
+        </h3>
+        <p class="hint">{{ 'entity.ownDomainHint' | translate }}</p>
+        <ion-item lines="full">
+          <ion-textarea [label]="'entity.domains' | translate" labelPlacement="stacked" [(ngModel)]="domainsText"
+            [autoGrow]="true" placeholder="reservas.omeuhotel.com" [disabled]="!isPremium"></ion-textarea>
+        </ion-item>
+        <ion-note color="danger" class="err" *ngIf="badDomains.length">{{ 'entity.domainInvalid' | translate }}: {{ badDomains.join(', ') }}</ion-note>
+        <ol class="steps">
+          <li>{{ 'entity.domainStep1' | translate }}</li>
+          <li>{{ 'entity.domainStep2' | translate }}</li>
+          <li>{{ 'entity.domainStep3' | translate }}</li>
+        </ol>
+        <ion-button expand="block" (click)="saveDomains()">
+          {{ (isPremium ? 'entity.saveDomains' : 'plans.seePlans') | translate }}
+        </ion-button>
+      </div>
+    </ng-container>
+
+    <ng-container *ngIf="tab === 'brand' || !entity">
     <!-- Plan and usage -->
     <div class="block plan" *ngIf="entity">
       <div class="plan__head">
@@ -141,17 +231,9 @@
       </div>
     </div>
 
-    <!-- Dedicated link -->
-    <div class="block link" *ngIf="entity && tenantLink">
-      <h3>{{ 'entity.dedicatedLink' | translate }}</h3>
-      <p class="hint">{{ 'entity.dedicatedLinkHint' | translate }}</p>
-      <code>{{ tenantLink }}</code>
-      <ion-button size="small" fill="clear" (click)="copyTenantLink()">
-        <ion-icon name="copy-outline" slot="start"></ion-icon>{{ 'entity.copyLink' | translate }}
-      </ion-button>
-    </div>
+    </ng-container>
 
-    <ion-button expand="block" class="save" (click)="save()" [disabled]="isSaving">
+    <ion-button expand="block" class="save" (click)="save()" [disabled]="isSaving" *ngIf="tab === 'brand' || tab === 'services' || !entity">
       {{ (entity ? 'entity.save' : 'entity.create') | translate }}
     </ion-button>
   </ng-container>

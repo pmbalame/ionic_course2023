@@ -100,6 +100,7 @@ export interface EntityReport {
 
 const DAY = 86400000;
 
+/** Nights between two dates (min 1). */
 export function nightsBetween(from: string, to: string): number {
   const a = new Date(from).getTime();
   const b = new Date(to).getTime();
@@ -112,10 +113,12 @@ function inPeriod(date: string | undefined, from: number, to: number): boolean {
   return !isNaN(t) && t >= from && t <= to;
 }
 
+/** Rounds to 2 decimals. */
 function round2(n: number): number {
   return Math.round(n * 100) / 100;
 }
 
+/** Builds the entity report for a period (pure, testable). */
 export function buildReport(
   input: { places: ReportPlace[]; bookings: ReportBooking[]; ratings: ReportRating[]; raffles: ReportRaffle[] },
   fromIso: string,

@@ -3,7 +3,7 @@ import { BehaviorSubject, combineLatest, Observable } from 'rxjs';
 import { distinctUntilChanged, map } from 'rxjs/operators';
 
 import { environment } from '../../../environments/environment';
-import { Entity, EntityTheme, isHexColor, STAYPLUS_THEME } from './entity.model';
+import { Entity, EntityTheme, isHexColor, isStayplusHost, ServiceId, servicesMap, STAYPLUS_THEME } from './entity.model';
 import { EntityService } from './entity.service';
 
 export interface Brand {
@@ -19,11 +19,13 @@ const TENANT_KEY = 'sp_tenant';
 
 /* ---------------------------- colour helpers (pure) ---------------------------- */
 
+/** "#ff8800" -> [255, 136, 0]. */
 function hexToRgb(hex: string): [number, number, number] {
   const n = parseInt(hex.slice(1), 16);
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }
 
+/** [255, 136, 0] -> "#ff8800". */
 function rgbToHex([r, g, b]: number[]): string {
   return '#' + [r, g, b].map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
 }
@@ -33,6 +35,7 @@ export function shade(hex: string): string {
   return rgbToHex(hexToRgb(hex).map(v => v * 0.88));
 }
 
+/** Ionic tint: 10% lighter. */
 export function tint(hex: string): string {
   return rgbToHex(hexToRgb(hex).map(v => v + (255 - v) * 0.1));
 }
@@ -50,9 +53,11 @@ export function contrastColor(hex: string): string {
 /**
  * The brand shown in the app.
  *
- *  - TENANT MODE: the app is dedicated to one entity. Either the build sets
- *    environment.tenantSlug (a white-label deployment for that entity), or someone opened
- *    a link with ?entity=<slug>. Discover then shows only that entity's offers.
+ *  - TENANT MODE: the app is dedicated to one entity, found (in this order) from:
+ *      1. environment.tenantSlug  (a white-label build for that entity),
+ *      2. the web address        (the entity's own domain, entityDomains index),
+ *      3. a link ?entity=<slug>  (remembered on the device).
+ *    Discover then shows only that entity's offers, and only its services.
  *  - Otherwise, a host sees the brand of his own entity; everybody else sees Stay+.
  *
  * Only the primary/secondary colours and the logo change. Layout, fonts, the other
@@ -62,11 +67,36 @@ export function contrastColor(hex: string): string {
 export class BrandingService {
   private _tenant = new BehaviorSubject<Entity | null>(null);
   private tenantSlug: string | null = null;
+  private byDomain = false;
+  private readyResolve: () => void = () => undefined;
+
+  /** Resolves when the tenant is known (route guards wait for it). */
+  readonly ready = new Promise<void>(r => (this.readyResolve = r));
 
   constructor(private entities: EntityService) {}
 
   /** Call once at start-up. */
   async init(): Promise<void> {
+    try {
+      await this.findTenant();
+    } finally {
+      this.readyResolve();
+    }
+    this.brand$.subscribe(brand => this.applyTheme(brand.entity?.theme || STAYPLUS_THEME));
+  }
+
+  /** Finds the entity the app is dedicated to (see the class comment). */
+  private async findTenant(): Promise<void> {
+    const envSlug = (environment as { tenantSlug?: string }).tenantSlug || '';
+    const host = window.location.hostname;
+    if (!envSlug && !isStayplusHost(host, environment.firebase.projectId)) {
+      const tenant = await this.entities.getByDomain(host);
+      if (tenant) {
+        this.byDomain = true;
+        this._tenant.next(tenant);
+        return;
+      }
+    }
     const fromUrl = new URLSearchParams(window.location.search).get('entity');
     if (fromUrl !== null) {
       if (fromUrl === '' || fromUrl === 'stayplus') {
@@ -75,13 +105,20 @@ export class BrandingService {
         localStorage.setItem(TENANT_KEY, fromUrl);
       }
     }
-    const envSlug = (environment as { tenantSlug?: string }).tenantSlug || '';
     this.tenantSlug = envSlug || localStorage.getItem(TENANT_KEY);
     if (this.tenantSlug) {
-      const tenant = await this.entities.getBySlug(this.tenantSlug);
-      this._tenant.next(tenant);
+      this._tenant.next(await this.entities.getBySlug(this.tenantSlug));
     }
-    this.brand$.subscribe(brand => this.applyTheme(brand.entity?.theme || STAYPLUS_THEME));
+  }
+
+  /** On/off of every service for the current tenant (all on without tenant). */
+  get services$(): Observable<Record<ServiceId, boolean>> {
+    return this._tenant.pipe(map(servicesMap));
+  }
+
+  /** Is this service on for the current tenant? */
+  serviceOn(id: ServiceId): boolean {
+    return servicesMap(this._tenant.value)[id];
   }
 
   get tenant$(): Observable<Entity | null> {
@@ -93,9 +130,9 @@ export class BrandingService {
     return this._tenant.value;
   }
 
-  /** True when a white-label build fixed the tenant (it cannot be left). */
+  /** True when the build or the domain fixed the tenant (it cannot be left). */
   get tenantLocked(): boolean {
-    return !!(environment as { tenantSlug?: string }).tenantSlug;
+    return this.byDomain || !!(environment as { tenantSlug?: string }).tenantSlug;
   }
 
   get brand$(): Observable<Brand> {
@@ -145,6 +182,9 @@ export class BrandingService {
         [`--ion-color-${name}-shade`]: shade(color),
         [`--ion-color-${name}-tint`]: tint(color)
       };
+      if (name === 'primary') {
+        vars['--sp-accent'] = color; // hard-coded Stay+ accents in global.scss follow the entity
+      }
       for (const key of Object.keys(vars)) {
         if (isRoot) {
           target.style.removeProperty(key); // back to src/theme/variables.scss

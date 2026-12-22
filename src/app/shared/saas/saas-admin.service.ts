@@ -28,6 +28,7 @@ export interface PremiumRequest {
 export class SaasAdminService {
   constructor(private http: HttpClient, private auth: AuthService) {}
 
+  /** Auth token (throws when logged out). */
   private async token(): Promise<string> {
     const t = await firstValueFrom(this.auth.token.pipe(take(1)));
     if (!t) {
@@ -36,6 +37,7 @@ export class SaasAdminService {
     return t;
   }
 
+  /** All plans by subscriber id. */
   async subscriptions(): Promise<Record<string, Subscription>> {
     const token = await this.token();
     return (
@@ -63,6 +65,7 @@ export class SaasAdminService {
     }
   }
 
+  /** Premium requests, newest first. */
   async requests(): Promise<PremiumRequest[]> {
     const token = await this.token();
     const data = await firstValueFrom(
@@ -72,6 +75,7 @@ export class SaasAdminService {
     return list.sort((a, b) => (a.status === 'pending' ? -1 : 1) - (b.status === 'pending' ? -1 : 1) || b.createdAt.localeCompare(a.createdAt));
   }
 
+  /** Approves (sets Premium until a date) or rejects a request. */
   async resolve(req: PremiumRequest, approve: boolean, until: string): Promise<void> {
     const token = await this.token();
     const uid = (await firstValueFrom(this.auth.userId.pipe(take(1)))) || '';

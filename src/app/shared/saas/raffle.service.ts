@@ -48,6 +48,7 @@ export class RaffleService {
     private translate: TranslateService
   ) {}
 
+  /** Auth token (throws when logged out). */
   private async token(): Promise<string> {
     const token = await firstValueFrom(this.auth.token.pipe(take(1)));
     if (!token) {
@@ -56,6 +57,7 @@ export class RaffleService {
     return token;
   }
 
+  /** Raffles of an entity, newest first. */
   async forEntity(entityId: string): Promise<Raffle[]> {
     const token = await this.token();
     const data = await firstValueFrom(
@@ -67,6 +69,7 @@ export class RaffleService {
     return list.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   }
 
+  /** Creates a raffle (checks the plan limit; throws "limit"). */
   async create(entity: Entity, values: NewRaffle): Promise<string> {
     const check = await this.plans.checkEntityRaffles(entity.id);
     if (!check.allowed) {
@@ -93,6 +96,7 @@ export class RaffleService {
     return res.name;
   }
 
+  /** Deletes a raffle that was not drawn. */
   async remove(raffle: Raffle): Promise<void> {
     const token = await this.token();
     await firstValueFrom(this.http.delete(`${RTDB_BASE}/raffles/${raffle.id}.json?auth=${token}`));

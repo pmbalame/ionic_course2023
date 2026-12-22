@@ -600,7 +600,50 @@
     "saving": "A guardar...",
     "saved": "Entidade guardada.",
     "saveError": "Não foi possível guardar. Verifique a ligação e tente de novo.",
-    "slugTaken": "Esse nome curto já está a ser usado por outra entidade. Escolha outro."
+    "slugTaken": "Esse nome curto já está a ser usado por outra entidade. Escolha outro.",
+    "tabBrand": "Marca",
+    "tabServices": "Serviços",
+    "tabPrices": "Preços",
+    "tabDomain": "Domínio",
+    "servicesHint": "Escolha o que os seus clientes podem usar. O que desligar deixa de aparecer no menu, nas suas ofertas e nas reservas.",
+    "servicesGroup": {
+      "business": "O seu negócio",
+      "guide": "Guia da cidade"
+    },
+    "service": {
+      "chat": "Chat interno",
+      "whatsapp": "Botão WhatsApp",
+      "ratings": "Avaliações",
+      "raffles": "Sorteios e promoções",
+      "meals": "Plano de refeições",
+      "localServices": "Serviços locais",
+      "events": "Eventos",
+      "jobs": "Emprego",
+      "healthcare": "Saúde",
+      "education": "Educação",
+      "faith": "Comunidade de fé",
+      "authorities": "Autoridades",
+      "historic": "Património histórico"
+    },
+    "currency": "Moeda",
+    "currencyHint": "Os preços das suas ofertas são mostrados nesta moeda. Pagamentos M-Pesa / e-Mola só em meticais (MZN); noutras moedas o cliente paga no local.",
+    "noOffers": "Ainda não tem ofertas.",
+    "createOffer": "Criar oferta",
+    "offerPrices": "Preço de cada oferta",
+    "perNight": "noite",
+    "savePrices": "Guardar preços",
+    "priceInvalid": "Todos os preços têm de ser maiores que zero.",
+    "pricesSaved": "Preços guardados.",
+    "ownDomain": "Domínio próprio",
+    "ownDomainHint": "Os seus clientes abrem o Stay+ no seu endereço, já com a sua marca e só com as suas ofertas. Um domínio por linha.",
+    "domains": "Domínios",
+    "domainInvalid": "Domínio inválido",
+    "domainTaken": "Esse domínio já está a ser usado por outra entidade.",
+    "domainStep1": "Escreva o domínio (ex.: reservas.omeuhotel.com) e guarde.",
+    "domainStep2": "A equipa Stay+ liga-o ao servidor e envia-lhe os registos DNS (A ou CNAME) a criar no seu fornecedor de domínio.",
+    "domainStep3": "Em até 24 horas o endereço fica activo, com certificado HTTPS gratuito.",
+    "saveDomains": "Guardar domínios",
+    "domainsSaved": "Domínios guardados. A equipa Stay+ vai activá-los."
   },
   "plans": {
     "title": "Planos",
@@ -646,7 +689,9 @@
     "limitRaffles": "O plano grátis permite {{limit}} sorteio(s) por ano. Passe ao Premium para fazer mais.",
     "premiumOnlyTitle": "Só no Premium",
     "premiumOnlyCustomColors": "As cores à medida são do plano Premium. No plano grátis escolha um dos temas prontos.",
-    "premiumDiscountApplied": "Desconto Premium: {{percent}}%"
+    "premiumDiscountApplied": "Desconto Premium: {{percent}}%",
+    "premiumOnlyDomain": "O domínio próprio é um privilégio do plano Premium.",
+    "rowCustomDomain": "Domínio próprio"
   },
   "chat": {
     "title": "Mensagens",
@@ -826,7 +871,8 @@
     "place_discover": "Descobrir",
     "place_place": "Detalhe do alojamento",
     "place_bookings": "Reservas",
-    "place_content": "Conteúdos"
+    "place_content": "Conteúdos",
+    "domainsHint": "Domínios próprios: adicione cada um em Firebase Console > Hosting > Adicionar domínio personalizado e em Authentication > Definições > Domínios autorizados, e envie os registos DNS à entidade."
   },
   "checkout": {
     "payNow": "Pagar agora",

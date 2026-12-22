@@ -39,6 +39,7 @@ export function totalDiscount(premiumPercent: number, promoPercent: number): num
   return Math.min(90, Math.max(0, (premiumPercent || 0) + (promoPercent || 0)));
 }
 
+/** Amount after a discount in percent. */
 export function applyDiscount(amount: number, percent: number): number {
   return Math.round(amount * (100 - percent)) / 100;
 }
@@ -47,10 +48,12 @@ export function applyDiscount(amount: number, percent: number): number {
 export class PromotionService {
   constructor(private http: HttpClient, private auth: AuthService) {}
 
+  /** Auth token of the logged-in user. */
   private async token(): Promise<string | null> {
     return firstValueFrom(this.auth.token.pipe(take(1)));
   }
 
+  /** Prizes won by the logged-in client. */
   async myPromotions(): Promise<Promotion[]> {
     const uid = await firstValueFrom(this.auth.userId.pipe(take(1)));
     if (!uid) {
@@ -65,6 +68,7 @@ export class PromotionService {
     return data ? Object.keys(data).map(id => ({ ...data[id], id })) : [];
   }
 
+  /** Best valid prize of the client for this entity, or null. */
   async bestFor(entityId: string): Promise<Promotion | null> {
     if (!entityId) {
       return null;

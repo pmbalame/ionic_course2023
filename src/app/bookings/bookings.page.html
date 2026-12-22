@@ -1,4 +1,4 @@
-﻿<ion-header [translucent]="true">
+<ion-header [translucent]="true">
   <ion-toolbar>
     <ion-buttons slot="start">
       <ion-menu-button></ion-menu-button>
@@ -71,11 +71,11 @@
                   {{ 'bookings.discount' | translate: { percent: booking.discountPercent } }}
                 </p>
                 <div class="booking-actions">
-                  <app-rating-stars *ngIf="rated[booking.id]" [value]="rated[booking.id]" [size]="14"></app-rating-stars>
-                  <ion-button *ngIf="!rated[booking.id] && !pendingIds.has(booking.id)" size="small" fill="outline" (click)="rate(booking)">
+                  <app-rating-stars *ngIf="rated[booking.id] && allows(booking, 'ratings')" [value]="rated[booking.id]" [size]="14"></app-rating-stars>
+                  <ion-button *ngIf="!rated[booking.id] && !pendingIds.has(booking.id) && allows(booking, 'ratings')" size="small" fill="outline" (click)="rate(booking)">
                     <ion-icon name="star-outline" slot="start"></ion-icon>{{ 'ratings.rate' | translate }}
                   </ion-button>
-                  <ion-button *ngIf="booking.entityId" size="small" fill="outline" (click)="message(booking)">
+                  <ion-button *ngIf="booking.entityId && allows(booking, 'chat')" size="small" fill="outline" (click)="message(booking)">
                     <ion-icon name="chatbubbles-outline" slot="start"></ion-icon>{{ 'chat.talk' | translate }}
                   </ion-button>
                 </div>

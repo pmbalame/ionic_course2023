@@ -50,6 +50,7 @@ export class PlansPage implements OnInit, OnDestroy {
     private router: Router
   ) {}
 
+  /** Follows the plans and builds the table. */
   ngOnInit() {
     this.buildRows();
     this.sub.add(this.translate.onLangChange.subscribe(() => this.buildRows()));
@@ -65,10 +66,12 @@ export class PlansPage implements OnInit, OnDestroy {
     this.loadUsage();
   }
 
+  /** Stops following the plans. */
   ngOnDestroy() {
     this.sub.unsubscribe();
   }
 
+  /** Usage of the current year. */
   private async loadUsage() {
     const uid = await firstValueFrom(this.auth.userId.pipe(take(1)));
     if (uid) {
@@ -76,18 +79,22 @@ export class PlansPage implements OnInit, OnDestroy {
     }
   }
 
+  /** Translate shortcut. */
   private t(key: string, params?: object): string {
     return this.translate.instant(key, params) as string;
   }
 
+  /** Number or "unlimited". */
   private limit(n: number | null): string {
     return n === null ? this.t('plans.unlimited') : String(n);
   }
 
+  /** "Yes" / "No". */
   private yesNo(v: boolean): string {
     return v ? '✓' : '—';
   }
 
+  /** Comparison table rows. */
   private buildRows() {
     const c = CLIENT_PLANS;
     const e = ENTITY_PLANS;
@@ -105,16 +112,19 @@ export class PlansPage implements OnInit, OnDestroy {
       { key: 'plans.rowRaffles', free: this.limit(e.free.maxRafflesPerYear), premium: this.limit(e.premium.maxRafflesPerYear) },
       { key: 'plans.rowLogoPresets', free: '✓', premium: '✓' },
       { key: 'plans.rowCustomColors', free: this.yesNo(e.free.customColors), premium: this.yesNo(e.premium.customColors) },
+      { key: 'plans.rowCustomDomain', free: this.yesNo(e.free.customDomain), premium: this.yesNo(e.premium.customDomain) },
       { key: 'plans.rowFeatured', free: this.yesNo(e.free.featured), premium: this.yesNo(e.premium.featured) },
       { key: 'plans.rowNoAds', free: this.yesNo(!e.free.showsAds), premium: this.yesNo(!e.premium.showsAds) },
       { key: 'plans.rowFullReports', free: this.yesNo(e.free.fullReports), premium: this.yesNo(e.premium.fullReports) }
     ];
   }
 
+  /** Plan of the current view (client or entity). */
   get currentPlan(): PlanId {
     return this.segment === 'client' ? this.clientPlan : this.entityPlan;
   }
 
+  /** Sends a Premium request to the admins. */
   async requestPremium() {
     if (!this.isAuthenticated) {
       this.router.navigateByUrl('/auth');
@@ -159,6 +169,7 @@ export class PlansPage implements OnInit, OnDestroy {
     }
   }
 
+  /** Short message at the bottom. */
   private async toast(key: string, color: string) {
     const t = await this.toastCtrl.create({ message: this.t(key), duration: 3000, color });
     await t.present();

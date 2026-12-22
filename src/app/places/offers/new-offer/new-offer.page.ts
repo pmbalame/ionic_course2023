@@ -9,6 +9,7 @@ import { PlacesService } from '../../places.service';
 import { PlaceLocation } from '../../location.model';
 import { EntityService } from '../../../shared/saas/entity.service';
 import { PlanService } from '../../../shared/saas/plan.service';
+import { currencyOf } from '../../../shared/saas/entity.model';
 
 /** Turns a "data:image/...;base64,..." string (or plain base64) into a Blob to upload. */
 export function dataUrlToBlob(data: string): Blob {
@@ -178,7 +179,8 @@ export class NewOfferPage implements OnInit {
               v.location,
               uploadRes.imageUrl,
               v.rentalType,
-              entity.id
+              entity.id,
+              currencyOf(entity)
             )
           )
         )

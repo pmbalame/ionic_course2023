@@ -5,6 +5,7 @@ import {delay, switchMap, take, tap, map} from"rxjs/operators";
 
 import { HttpClient } from "@angular/common/http";
 import { AuthService } from "../../../app/auth/auth.service";
+import { RTDB_BASE } from '../../shared/config';
 
 interface CreateBookingData {
     guestId: string,
@@ -50,7 +51,7 @@ export class CreateBookingService {
         endDate
         );
         return this.http
-        .post<{name: string}>(`https://ioniccourse2023-default-rtdb.firebaseio.com/createbooking.json?auth=${token}`,
+        .post<{name: string}>(`${RTDB_BASE}/createbooking.json?auth=${token}`,
          {...newCreateBooking, id: null}
          ).pipe(switchMap(resData => {
             generatedId = resData.name;
@@ -67,7 +68,7 @@ export class CreateBookingService {
     }
     cancelCreateBooking(createbookingId: string){
       return this.http.delete(
-        `https://ioniccourse2023-default-rtdb.firebaseio.com/createbooking/${createbookingId}.json`
+        `${RTDB_BASE}/createbooking/${createbookingId}.json`
         ).pipe(switchMap(() => {
           return this.createbooking;
         }), take(1),
@@ -78,7 +79,7 @@ export class CreateBookingService {
 
       fetchBookings() {
         return this.http.get<{[key: string]: CreateBookingData}>(
-          `https://ioniccourse2023-default-rtdb.firebaseio.com/createbooking.json?orderBy="userId"&equalTo="${
+          `${RTDB_BASE}/createbooking.json?orderBy="userId"&equalTo="${
             this.authService.userId
           }"`
         )

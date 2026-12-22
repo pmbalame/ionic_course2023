@@ -5,7 +5,7 @@ import { firstValueFrom, Subscription } from 'rxjs';
 import { take } from 'rxjs/operators';
 
 import { AdminService } from '../shared/admin/admin.service';
-import { Entity } from '../shared/saas/entity.model';
+import { currencyOf, Entity } from '../shared/saas/entity.model';
 import { EntityService } from '../shared/saas/entity.service';
 import { PlanService } from '../shared/saas/plan.service';
 import { ENTITY_PLANS, PlanId } from '../shared/saas/plans';
@@ -15,6 +15,7 @@ import { ReportService, SignedReport } from '../shared/saas/report.service';
 /** Rows of detail shown in the free plan (the full list is a Premium feature). */
 const FREE_DETAIL_ROWS = 20;
 
+/** Date -> "YYYY-MM-DD". */
 function isoDay(d: Date): string {
   return d.toISOString().slice(0, 10);
 }
@@ -33,6 +34,11 @@ export class ReportsPage implements OnDestroy {
   isAdmin = false;
   entities: Entity[] = [];
   entity: Entity | null = null;
+
+  /** Currency of the entity's prices. */
+  get currency(): string {
+    return currencyOf(this.entity);
+  }
   entityPlan: PlanId = 'free';
 
   preset: 'month' | 'year' | '12m' | 'custom' = 'year';
@@ -63,10 +69,12 @@ export class ReportsPage implements OnDestroy {
     this.applyPreset('year');
   }
 
+  /** Stops following the user. */
   ngOnDestroy() {
     this.sub.unsubscribe();
   }
 
+  /** Loads the entity (host) or the list (admin). */
   async ionViewWillEnter() {
     this.isAdmin = await firstValueFrom(this.admin.isCurrentUserAdmin$.pipe(take(1)));
     const own = await this.entityService.loadMyEntity();
@@ -79,23 +87,28 @@ export class ReportsPage implements OnDestroy {
     }
   }
 
+  /** Premium entities see every row. */
   get fullDetail(): boolean {
     return this.isAdmin || ENTITY_PLANS[this.entityPlan].fullReports;
   }
 
+  /** Rows shown (free plan: first 20). */
   get visibleBookings() {
     const rows = this.report ? this.report.bookings : [];
     return this.fullDetail ? rows : rows.slice(0, FREE_DETAIL_ROWS);
   }
 
+  /** Rows hidden by the free plan. */
   get hiddenRows(): number {
     return this.report ? this.report.bookings.length - this.visibleBookings.length : 0;
   }
 
+  /** Largest bar of the chart. */
   maxDistribution(): number {
     return Math.max(1, ...(this.report?.ratingDistribution || [1]));
   }
 
+  /** Admin: chooses the entity. */
   async selectEntity(id: string) {
     this.entity = (await this.entityService.getEntity(id)) || null;
     this.entityPlan = this.entity ? await this.plans.planOf(this.entity.id) : 'free';
@@ -104,6 +117,7 @@ export class ReportsPage implements OnDestroy {
     this.history = this.entity ? await this.reports.listSigned(this.entity.id).catch(() => []) : [];
   }
 
+  /** Sets the dates of a period preset. */
   applyPreset(p: 'month' | 'year' | '12m' | 'custom') {
     this.preset = p;
     const now = new Date();
@@ -121,6 +135,7 @@ export class ReportsPage implements OnDestroy {
     }
   }
 
+  /** Changes the period and rebuilds. */
   async onPreset(p: 'month' | 'year' | '12m' | 'custom') {
     this.applyPreset(p);
     if (p !== 'custom') {
@@ -128,6 +143,7 @@ export class ReportsPage implements OnDestroy {
     }
   }
 
+  /** Builds the report. */
   async generate() {
     if (!this.entity || !this.from || !this.to || this.from > this.to) {
       return;
@@ -145,10 +161,12 @@ export class ReportsPage implements OnDestroy {
     }
   }
 
+  /** Prints / saves as PDF. */
   print() {
     window.print();
   }
 
+  /** Downloads the bookings as CSV. */
   downloadCsv() {
     if (!this.report || !this.entity) {
       return;
@@ -161,10 +179,12 @@ export class ReportsPage implements OnDestroy {
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
 
+  /** Report built and signature drawn. */
   get canSign(): boolean {
     return !!this.report && !!this.signature && this.signerName.trim().length >= 3 && !this.saving;
   }
 
+  /** Saves the signed report with its code. */
   async signAndSave() {
     if (!this.canSign || !this.report || !this.entity) {
       return;
@@ -200,6 +220,7 @@ export class ReportsPage implements OnDestroy {
     });
   }
 
+  /** Short message at the bottom. */
   private async toast(key: string, color: string) {
     const t = await this.toastCtrl.create({ message: this.translate.instant(key), duration: 2500, color });
     await t.present();

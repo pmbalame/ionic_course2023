@@ -13,8 +13,9 @@
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type Json = any;
 
-export const RTDB_HOST = 'ioniccourse2023-default-rtdb.firebaseio.com';
-export const RTDB_BASE = `https://${RTDB_HOST}`;
+// The database address comes from the build config (src/app/shared/config.ts).
+import { RTDB_BASE, RTDB_HOST } from '../config';
+export { RTDB_HOST, RTDB_BASE };
 
 /** Query parameters that only change the answer's format or identity, not its content. */
 const IGNORED_PARAMS = new Set(['auth', 'print', 'format', 'download']);

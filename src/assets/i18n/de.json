@@ -489,7 +489,50 @@
     "saving": "Saving...",
     "saved": "Business saved.",
     "saveError": "Could not save. Check the connection and try again.",
-    "slugTaken": "That short name is already used by another business. Choose another one."
+    "slugTaken": "That short name is already used by another business. Choose another one.",
+    "tabBrand": "Brand",
+    "tabServices": "Services",
+    "tabPrices": "Prices",
+    "tabDomain": "Domain",
+    "servicesHint": "Choose what your customers can use. Whatever you switch off disappears from the menu, your offers and bookings.",
+    "servicesGroup": {
+      "business": "Your business",
+      "guide": "City guide"
+    },
+    "service": {
+      "chat": "In-app chat",
+      "whatsapp": "WhatsApp button",
+      "ratings": "Ratings",
+      "raffles": "Raffles and promotions",
+      "meals": "Meal plan",
+      "localServices": "Local services",
+      "events": "Events",
+      "jobs": "Jobs",
+      "healthcare": "Healthcare",
+      "education": "Education",
+      "faith": "Faith community",
+      "authorities": "Authorities",
+      "historic": "Historic heritage"
+    },
+    "currency": "Currency",
+    "currencyHint": "Your offer prices are shown in this currency. M-Pesa / e-Mola payments only in meticais (MZN); in other currencies the customer pays on site.",
+    "noOffers": "You have no offers yet.",
+    "createOffer": "Create offer",
+    "offerPrices": "Price of each offer",
+    "perNight": "night",
+    "savePrices": "Save prices",
+    "priceInvalid": "Every price must be greater than zero.",
+    "pricesSaved": "Prices saved.",
+    "ownDomain": "Own domain",
+    "ownDomainHint": "Your customers open Stay+ at your address, with your brand and only your offers. One domain per line.",
+    "domains": "Domains",
+    "domainInvalid": "Invalid domain",
+    "domainTaken": "That domain is already used by another entity.",
+    "domainStep1": "Type the domain (e.g. bookings.myhotel.com) and save.",
+    "domainStep2": "The Stay+ team connects it to the server and sends you the DNS records (A or CNAME) to create at your domain provider.",
+    "domainStep3": "Within 24 hours the address is live, with a free HTTPS certificate.",
+    "saveDomains": "Save domains",
+    "domainsSaved": "Domains saved. The Stay+ team will activate them."
   },
   "plans": {
     "title": "Plans",
@@ -535,7 +578,9 @@
     "limitRaffles": "The free plan allows {{limit}} raffle(s) per year. Go Premium to run more.",
     "premiumOnlyTitle": "Premium only",
     "premiumOnlyCustomColors": "Custom colours are a Premium feature. On the free plan choose one of the ready-made themes.",
-    "premiumDiscountApplied": "Premium discount: {{percent}}%"
+    "premiumDiscountApplied": "Premium discount: {{percent}}%",
+    "premiumOnlyDomain": "An own domain is a Premium plan privilege.",
+    "rowCustomDomain": "Own domain"
   },
   "chat": {
     "title": "Messages",
@@ -715,7 +760,8 @@
     "place_discover": "Discover",
     "place_place": "Place detail",
     "place_bookings": "Bookings",
-    "place_content": "Content"
+    "place_content": "Content",
+    "domainsHint": "Own domains: add each one in Firebase Console > Hosting > Add custom domain and in Authentication > Settings > Authorized domains, then send the DNS records to the entity."
   },
   "checkout": {
     "payNow": "Pay now",

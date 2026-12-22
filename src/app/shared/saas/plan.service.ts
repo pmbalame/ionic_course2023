@@ -66,18 +66,22 @@ export class PlanService {
     return this._entityPlan.asObservable();
   }
 
+  /** Limits of the current client plan. */
   get clientPlan(): ClientPlan {
     return CLIENT_PLANS[this._clientPlan.value];
   }
 
+  /** Limits of the current entity plan. */
   get entityPlan(): EntityPlan {
     return ENTITY_PLANS[this._entityPlan.value];
   }
 
+  /** True when the client is Premium. */
   get isClientPremium(): boolean {
     return this._clientPlan.value === 'premium';
   }
 
+  /** True when the host's entity is Premium. */
   get isEntityPremium(): boolean {
     return this._entityPlan.value === 'premium';
   }
@@ -90,10 +94,12 @@ export class PlanService {
     );
   }
 
+  /** Auth token of the logged-in user. */
   private async token(): Promise<string | null> {
     return firstValueFrom(this.auth.token.pipe(take(1)));
   }
 
+  /** subscriptions/{id}, or null. */
   async getSubscription(id: string): Promise<Subscription | null> {
     if (!id) {
       return null;
@@ -104,6 +110,7 @@ export class PlanService {
     ).catch(() => null);
   }
 
+  /** "free" or "premium" for a client uid or entity id. */
   async planOf(id: string): Promise<PlanId> {
     return activePlan(await this.getSubscription(id));
   }
@@ -158,12 +165,14 @@ export class PlanService {
 
   /* ---------------------------- entities ---------------------------- */
 
+  /** Offers used / allowed for the entity. */
   async checkEntityOffers(entityId: string): Promise<LimitCheck> {
     const plan = ENTITY_PLANS[await this.planOf(entityId)];
     const offers = await this.query<Dated>('offered-places', 'entityId', entityId);
     return checkLimit(offers.length, plan.maxOffers);
   }
 
+  /** Bookings this year used / allowed for the entity. */
   async checkEntityBookings(entityId: string): Promise<LimitCheck> {
     const plan = ENTITY_PLANS[await this.planOf(entityId)];
     let used = await this.usage('entityUsage', entityId);
@@ -175,6 +184,7 @@ export class PlanService {
     return checkLimit(used, plan.maxBookingsPerYear);
   }
 
+  /** Raffles this year used / allowed for the entity. */
   async checkEntityRaffles(entityId: string): Promise<LimitCheck> {
     const plan = ENTITY_PLANS[await this.planOf(entityId)];
     const raffles = await this.query<Dated>('raffles', 'entityId', entityId);

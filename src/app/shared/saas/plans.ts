@@ -21,6 +21,8 @@ export interface EntityPlan {
   maxRafflesPerYear: number | null;
   /** Free entities choose one of the preset themes; premium ones choose any colour. */
   customColors: boolean;
+  /** Own web address (e.g. reservas.hotel.com). */
+  customDomain: boolean;
   /** Shown first in Discover, with a "Destaque" badge. */
   featured: boolean;
   /** Ads are shown on the entity's pages. */
@@ -50,6 +52,7 @@ export const ENTITY_PLANS: Record<PlanId, EntityPlan> = {
     maxBookingsPerYear: 60,
     maxRafflesPerYear: 1,
     customColors: false,
+    customDomain: false,
     featured: false,
     showsAds: true,
     fullReports: false,
@@ -60,6 +63,7 @@ export const ENTITY_PLANS: Record<PlanId, EntityPlan> = {
     maxBookingsPerYear: null,
     maxRafflesPerYear: null,
     customColors: true,
+    customDomain: true,
     featured: true,
     showsAds: false,
     fullReports: true,
@@ -115,6 +119,7 @@ export interface LimitCheck {
   remaining: number | null;
 }
 
+/** Is one more allowed? (limit null = unlimited). */
 export function checkLimit(used: number, limit: number | null): LimitCheck {
   if (limit === null) {
     return { allowed: true, used, limit, remaining: null };

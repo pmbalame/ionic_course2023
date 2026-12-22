@@ -38,7 +38,7 @@ ion-card-title {
 }
 
 ion-card-subtitle {
-  color: #E87D3A;
+  color: var(--sp-accent, #E87D3A);
   font-weight: 500;
   font-size: 0.85rem;
 }
@@ -66,7 +66,7 @@ ion-segment-button {
   --border-radius: 10px;
   --color: #888;
   --color-checked: #ffffff;
-  --background-checked: #E87D3A;
+  --background-checked: var(--sp-accent, #E87D3A);
   font-weight: 500;
   font-size: 0.8rem;
   text-transform: uppercase;
@@ -222,8 +222,9 @@ ion-segment {
 ion-segment-button {
   --color:               #7A7570;
   --color-checked:       #FFFFFF;
-  --background-checked:  #C4531E;
-  --indicator-color:     #C4531E;
+  /* --sp-accent = the entity's colour (set by BrandingService); Stay+ keeps #C4531E */
+  --background-checked:  var(--sp-accent, #C4531E);
+  --indicator-color:     var(--sp-accent, #C4531E);
   font-weight: 500;
   font-size: 13px;
   text-transform: uppercase;

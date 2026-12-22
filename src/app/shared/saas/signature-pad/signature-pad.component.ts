@@ -31,6 +31,7 @@ export class SignaturePadComponent implements AfterViewInit {
   private drawing = false;
   private ctx!: CanvasRenderingContext2D;
 
+  /** Prepares the canvas. */
   ngAfterViewInit() {
     const canvas = this.canvasRef.nativeElement;
     const ratio = window.devicePixelRatio || 1;
@@ -45,11 +46,13 @@ export class SignaturePadComponent implements AfterViewInit {
     this.ctx.strokeStyle = '#1a237e';
   }
 
+  /** Pointer position inside the canvas. */
   private point(e: PointerEvent): [number, number] {
     const r = this.canvasRef.nativeElement.getBoundingClientRect();
     return [e.clientX - r.left, e.clientY - r.top];
   }
 
+  /** Starts a stroke. */
   down(e: PointerEvent) {
     this.drawing = true;
     (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
@@ -58,6 +61,7 @@ export class SignaturePadComponent implements AfterViewInit {
     this.ctx.moveTo(x, y);
   }
 
+  /** Draws while the pointer is down. */
   move(e: PointerEvent) {
     if (!this.drawing) {
       return;
@@ -68,6 +72,7 @@ export class SignaturePadComponent implements AfterViewInit {
     this.empty = false;
   }
 
+  /** Ends the stroke and emits the PNG. */
   up() {
     if (!this.drawing) {
       return;
@@ -78,6 +83,7 @@ export class SignaturePadComponent implements AfterViewInit {
     }
   }
 
+  /** Erases the signature. */
   clear() {
     const c = this.canvasRef.nativeElement;
     this.ctx.clearRect(0, 0, c.width, c.height);

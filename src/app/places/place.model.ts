@@ -13,6 +13,8 @@ export class Place {
     public location: PlaceLocation,
     public rentalType: "short_stay" | "long_term" = "short_stay",
     /** Entity (tenant) that publishes this place. Empty on places created before Stay+ SaaS. */
-    public entityId: string = ""
+    public entityId: string = "",
+    /** Currency of the price (ISO code). */
+    public currency: string = "MZN"
   ) {}
 }

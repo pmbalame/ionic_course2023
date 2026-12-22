@@ -29,6 +29,7 @@ export interface SignedReport {
 export class ReportService {
   constructor(private http: HttpClient, private auth: AuthService) {}
 
+  /** Auth token (throws when logged out). */
   private async token(): Promise<string> {
     const t = await firstValueFrom(this.auth.token.pipe(take(1)));
     if (!t) {
@@ -44,6 +45,7 @@ export class ReportService {
     return data ? Object.keys(data).map(id => ({ ...data[id], id })) : [];
   }
 
+  /** Loads the data and builds the report. */
   async build(entityId: string, from: string, to: string): Promise<EntityReport> {
     const token = await this.token();
     const [places, bookings, ratings, raffles] = await Promise.all([
@@ -55,12 +57,14 @@ export class ReportService {
     return buildReport({ places, bookings, ratings, raffles }, from, to);
   }
 
+  /** SHA-256 hex of a text (signature code). */
   async sha256(text: string): Promise<string> {
     const bytes = new TextEncoder().encode(text);
     const digest = await crypto.subtle.digest('SHA-256', bytes);
     return [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, '0')).join('');
   }
 
+  /** Saves a signed report (cannot be changed later). */
   async saveSigned(r: Omit<SignedReport, 'id' | 'signedAt' | 'signedBy' | 'hash'>): Promise<SignedReport> {
     const token = await this.token();
     const uid = (await firstValueFrom(this.auth.userId.pipe(take(1)))) || '';
@@ -73,6 +77,7 @@ export class ReportService {
     return { ...body, id: res.name };
   }
 
+  /** Signed reports of an entity, newest first. */
   async listSigned(entityId: string): Promise<SignedReport[]> {
     const token = await this.token();
     const data = await firstValueFrom(

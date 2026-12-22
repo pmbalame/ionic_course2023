@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { AuthService } from '../auth/auth.service';
 import { take, switchMap } from 'rxjs/operators';
+import { RTDB_BASE } from '../shared/config';
 
 export interface AppEvent {
   id: string;
@@ -36,7 +37,7 @@ export class EventsPage implements OnInit {
     { value: 'sport',    label: 'Desporto' },
   ];
 
-  readonly DB = 'https://ioniccourse2023-default-rtdb.firebaseio.com';
+  readonly DB = RTDB_BASE;
 
   constructor(
     private http: HttpClient,

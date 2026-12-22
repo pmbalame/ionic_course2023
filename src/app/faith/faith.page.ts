@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { AuthService } from '../auth/auth.service';
 import { take, switchMap } from 'rxjs/operators';
+import { RTDB_BASE } from '../shared/config';
 
 export interface FaithPlace {
   id: string;
@@ -27,7 +28,7 @@ export class FaithPage implements OnInit {
   isLoading = true;
   selectedType = 'all';
 
-  readonly DB = 'https://ioniccourse2023-default-rtdb.firebaseio.com';
+  readonly DB = RTDB_BASE;
 
   readonly types = [
     { value: 'all',        labelKey: 'faith.filterAll',        icon: 'heart-outline',   emoji: '🙏' },

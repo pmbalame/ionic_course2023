@@ -29,7 +29,6 @@ const { initializeApp, cert } = require('firebase-admin/app');
 const { getDatabase } = require('firebase-admin/database');
 const { getAuth } = require('firebase-admin/auth');
 
-const DATABASE_URL = 'https://ioniccourse2023-default-rtdb.firebaseio.com';
 
 /** Registos de negócio: ofertas, reservas e tudo o que depende delas. */
 const TRANSACTIONAL_NODES = [
@@ -58,6 +57,7 @@ const wipeAll = args.includes('--all');
 const includeUsers = wipeAll || args.includes('--users');
 const keyArg = args.indexOf('--key');
 
+/** Path of the service-account key file. */
 function findKey() {
   const candidates = keyArg >= 0
     ? [args[keyArg + 1]]
@@ -70,13 +70,19 @@ function findKey() {
   process.exit(1);
 }
 
+/** Number of children of a node. */
 function count(value) {
   return value && typeof value === 'object' ? Object.keys(value).length : 0;
 }
 
+/** Backup, then delete (only with --confirm). */
 async function main() {
   const keyPath = findKey();
-  initializeApp({ credential: cert(require(keyPath)), databaseURL: DATABASE_URL });
+  // The database is the one of the project the key belongs to (test or production).
+  const key = require(keyPath);
+  const databaseURL = `https://${key.project_id}-default-rtdb.firebaseio.com`;
+  console.log(`Projecto: ${key.project_id}`);
+  initializeApp({ credential: cert(key), databaseURL });
   const db = getDatabase();
   const auth = getAuth();
 

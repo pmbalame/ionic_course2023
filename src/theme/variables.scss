@@ -19,7 +19,7 @@
   --ion-toolbar-color: #ffffff;
   --ion-tab-bar-background: #ffffff;
   --ion-tab-bar-color: #999;
-  --ion-tab-bar-color-selected: #E87D3A;
+  --ion-tab-bar-color-selected: var(--sp-accent, #E87D3A);
 
   --ion-item-background: #ffffff;
   --ion-border-color: #e0d8cf;

@@ -5,6 +5,7 @@ import { webOnlyGuard } from './shared/platform/web-only.guard';
 import { adminGuard } from './shared/admin/admin.guard';
 import { hostGuard } from './shared/host/host.guard';
 import { hostOrAdminGuard } from './shared/saas/host-or-admin.guard';
+import { serviceGuard } from './shared/saas/service.guard';
 
 const routes: Routes = [
 
@@ -34,38 +35,48 @@ const routes: Routes = [
   {
     path: 'chats',
     loadChildren: () => import('./chat/chat.module').then(m => m.ChatPageModule),
-    canLoad: [AuthGuard]
+    canLoad: [AuthGuard],
+    canActivate: [serviceGuard],
+    data: { service: 'chat' }
   },
   {
     path: 'raffles',
     loadChildren: () => import('./raffles/raffles.module').then(m => m.RafflesPageModule),
-    canLoad: [AuthGuard]
+    canLoad: [AuthGuard],
+    canActivate: [serviceGuard],
+    data: { service: 'raffles' }
   },
   { path: 'plans', loadChildren: () => import('./plans/plans.module').then(m => m.PlansPageModule) },
   {
     path: 'meal-plan',
-    loadChildren: () => import('./meal-plan/meal-plan.module').then( m => m.MealPlanPageModule)
+    loadChildren: () => import('./meal-plan/meal-plan.module').then( m => m.MealPlanPageModule),
+    canActivate: [serviceGuard],
+    data: { service: 'meals' }
   },
   {
     path: 'events',
-    loadChildren: () => import('./events/events.module').then( m => m.EventsPageModule)
+    loadChildren: () => import('./events/events.module').then( m => m.EventsPageModule),
+    canActivate: [serviceGuard],
+    data: { service: 'events' }
   },
 
   { path: 'health-profile', loadChildren: () => import('./health-profile/health-profile.module').then(m => m.HealthProfilePageModule) },
-  { path: 'meal-plan/:bookingId', loadChildren: () => import('./meal-plan/meal-plan.module').then(m => m.MealPlanPageModule) },
-  { path: 'healthcare', loadChildren: () => import('./healthcare/healthcare.module').then(m => m.HealthcarePageModule) },
-  { path: 'authorities', loadChildren: () => import('./authorities/authorities.module').then(m => m.AuthoritiesPageModule) },
-  { path: 'jobs', loadChildren: () => import('./jobs/jobs.module').then(m => m.JobsPageModule) },
-  { path: 'education', loadChildren: () => import('./education/education.module').then(m => m.EducationPageModule) },
-  { path: 'faith', loadChildren: () => import('./faith/faith.module').then(m => m.FaithPageModule) },
-  { path: 'historic', loadChildren: () => import('./historic/historic.module').then(m => m.HistoricPageModule) },
+  { path: 'meal-plan/:bookingId', loadChildren: () => import('./meal-plan/meal-plan.module').then(m => m.MealPlanPageModule), canActivate: [serviceGuard], data: { service: 'meals' } },
+  { path: 'healthcare', loadChildren: () => import('./healthcare/healthcare.module').then(m => m.HealthcarePageModule), canActivate: [serviceGuard], data: { service: 'healthcare' } },
+  { path: 'authorities', loadChildren: () => import('./authorities/authorities.module').then(m => m.AuthoritiesPageModule), canActivate: [serviceGuard], data: { service: 'authorities' } },
+  { path: 'jobs', loadChildren: () => import('./jobs/jobs.module').then(m => m.JobsPageModule), canActivate: [serviceGuard], data: { service: 'jobs' } },
+  { path: 'education', loadChildren: () => import('./education/education.module').then(m => m.EducationPageModule), canActivate: [serviceGuard], data: { service: 'education' } },
+  { path: 'faith', loadChildren: () => import('./faith/faith.module').then(m => m.FaithPageModule), canActivate: [serviceGuard], data: { service: 'faith' } },
+  { path: 'historic', loadChildren: () => import('./historic/historic.module').then(m => m.HistoricPageModule), canActivate: [serviceGuard], data: { service: 'historic' } },
   {
     path: 'relocation-package',
     loadChildren: () => import('./relocation-package/relocation-package.module').then( m => m.RelocationPackagePageModule)
   },
   {
     path: 'local-services',
-    loadChildren: () => import('./local-services/local-services.module').then( m => m.LocalServicesPageModule)
+    loadChildren: () => import('./local-services/local-services.module').then( m => m.LocalServicesPageModule),
+    canActivate: [serviceGuard],
+    data: { service: 'localServices' }
   },
 
   // ---------------------------------------------------------------------

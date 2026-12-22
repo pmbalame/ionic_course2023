@@ -7,6 +7,7 @@ import { EntityService } from '../../shared/saas/entity.service';
 import { activePlan, PlanId, Subscription } from '../../shared/saas/plans';
 import { SaasAdminService } from '../../shared/saas/saas-admin.service';
 
+/** Date one year from today. */
 function inOneYear(): string {
   const d = new Date();
   d.setFullYear(d.getFullYear() + 1);
@@ -23,6 +24,7 @@ function inOneYear(): string {
       <div class="sp-empty" *ngIf="!isLoading && filtered.length === 0">
         <ion-icon name="business-outline"></ion-icon><p>{{ 'common.emptyList' | translate }}</p>
       </div>
+      <p class="hint" *ngIf="withDomains">{{ 'admin.domainsHint' | translate }}</p>
       <table *ngIf="filtered.length">
         <thead><tr>
           <th></th><th>{{ 'entity.name' | translate }}</th><th>{{ 'entity.city' | translate }}</th><th>{{ 'entity.contacts' | translate }}</th>
@@ -31,7 +33,11 @@ function inOneYear(): string {
         <tbody>
           <tr *ngFor="let e of filtered">
             <td><img *ngIf="e.logo" [src]="e.logo" alt="" /></td>
-            <td><strong>{{ e.name }}</strong><br /><small>/{{ e.slug }} · {{ e.createdAt | date:'dd/MM/yyyy' }}</small></td>
+            <td><strong>{{ e.name }}</strong><br /><small>/{{ e.slug }} · {{ e.currency || 'MZN' }} · {{ e.createdAt | date:'dd/MM/yyyy' }}</small>
+              <div class="domains" *ngIf="e.domains?.length">
+                <ion-icon name="globe-outline"></ion-icon>
+                <a *ngFor="let d of e.domains" [href]="'https://' + d" target="_blank">{{ d }}</a>
+              </div></td>
             <td>{{ e.city || '—' }}</td>
             <td><small>{{ e.email }}<br />{{ e.whatsapp || e.phone }}</small></td>
             <td>
@@ -53,6 +59,8 @@ function inOneYear(): string {
     th, td { padding: 6px; border-bottom: 1px solid var(--ion-color-light-shade); text-align: left; vertical-align: middle; }
     img { width: 36px; height: 36px; object-fit: contain; }
     small { color: var(--ion-color-medium); }
+    .domains { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; font-size: 12px; margin-top: 2px; }
+    .hint { font-size: 13px; color: var(--ion-color-medium-shade); }
   `]
 })
 export class AdminEntitiesPage {
@@ -62,6 +70,11 @@ export class AdminEntitiesPage {
   search = '';
   isLoading = true;
 
+  /** Entities with an own domain (to connect in Firebase Hosting). */
+  get withDomains(): number {
+    return this.entities.filter(e => e.domains?.length).length;
+  }
+
   constructor(
     private entityService: EntityService,
     private admin: SaasAdminService,
@@ -69,6 +82,7 @@ export class AdminEntitiesPage {
     private translate: TranslateService
   ) {}
 
+  /** Loads entities and plans. */
   async ionViewWillEnter() {
     this.isLoading = true;
     [this.entities, this.subs] = await Promise.all([this.entityService.listEntities(), this.admin.subscriptions()]);
@@ -79,11 +93,13 @@ export class AdminEntitiesPage {
     this.isLoading = false;
   }
 
+  /** Entities matching the search. */
   get filtered(): Entity[] {
     const q = this.search.trim().toLowerCase();
     return q ? this.entities.filter(e => `${e.name} ${e.slug} ${e.city} ${e.email}`.toLowerCase().includes(q)) : this.entities;
   }
 
+  /** Saves the plan of an entity. */
   async save(e: Entity) {
     const v = this.edit[e.id];
     try {
@@ -94,6 +110,7 @@ export class AdminEntitiesPage {
     }
   }
 
+  /** Short message at the bottom. */
   private async toast(key: string, color: string) {
     const t = await this.toastCtrl.create({ message: this.translate.instant(key), duration: 2000, color });
     await t.present();

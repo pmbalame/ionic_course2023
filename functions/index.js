@@ -38,13 +38,14 @@ const E2PAYMENTS_CLIENT_SECRET = defineSecret('E2PAYMENTS_CLIENT_SECRET');
 const E2PAYMENTS_MPESA_WALLET = defineSecret('E2PAYMENTS_MPESA_WALLET');
 const E2PAYMENTS_EMOLA_WALLET = defineSecret('E2PAYMENTS_EMOLA_WALLET');
 
-// Where PaySuite may send the customer back after paying. Add your real site address.
+// Where PaySuite may send the customer back after paying: local tests, this project's
+// Firebase Hosting site, and the entities' own domains (checked in safeReturnUrl).
+const PROJECT_ID = process.env.GCLOUD_PROJECT || process.env.GCP_PROJECT || '';
 const ALLOWED_RETURN_ORIGINS = [
   'http://localhost:8100',
   'http://localhost:8101',
-  // Firebase Hosting (web version). Add your own domain here if you connect one.
-  'https://ioniccourse2023.web.app',
-  'https://ioniccourse2023.firebaseapp.com'
+  `https://${PROJECT_ID}.web.app`,
+  `https://${PROJECT_ID}.firebaseapp.com`
 ];
 
 // Methods PaySuite accepts in the "method" field. Leave it out to let the customer choose.
@@ -56,6 +57,7 @@ const REUSE_PENDING_MS = 30 * 60 * 1000;
 
 const db = () => admin.database();
 
+/** CORS headers; answers the browser's OPTIONS check. */
 function cors(req, res) {
   res.set('Access-Control-Allow-Origin', '*');
   res.set('Access-Control-Allow-Headers', 'Authorization, Content-Type');
@@ -67,6 +69,7 @@ function cors(req, res) {
   return false;
 }
 
+/** JSON error answer. */
 function fail(res, code, message) {
   return res.status(code).json({ status: 'error', message });
 }
@@ -96,6 +99,7 @@ function computeAmount(booking, offer) {
 const PREMIUM_CLIENT_DISCOUNT = 5;
 const MAX_DISCOUNT = 90;
 
+/** Discount worked out on the server (Premium + valid prize). */
 async function serverDiscount(booking, offer, uid, bookingId) {
   let percent = 0;
   const sub = (await db().ref(`subscriptions/${uid}`).get()).val();
@@ -119,13 +123,22 @@ async function serverDiscount(booking, offer, uid, bookingId) {
   return Math.min(MAX_DISCOUNT, Math.max(0, percent));
 }
 
-function safeReturnUrl(value) {
+/** Return address after paying: only Stay+ itself or an entity's own domain. */
+async function safeReturnUrl(value) {
+  let url;
   try {
-    const url = new URL(String(value));
-    return ALLOWED_RETURN_ORIGINS.includes(url.origin) ? url.toString() : undefined;
+    url = new URL(String(value));
   } catch (e) {
     return undefined;
   }
+  if (ALLOWED_RETURN_ORIGINS.includes(url.origin)) {
+    return url.toString();
+  }
+  if (url.protocol !== 'https:') {
+    return undefined;
+  }
+  const owner = (await db().ref(`entityDomains/${url.hostname.replace(/\./g, ',')}`).get()).val();
+  return owner ? url.toString() : undefined;
 }
 
 /* ------------------------------------------------------------------ */
@@ -148,10 +161,12 @@ function secretSet(secret, minLength) {
   return value.length >= (minLength || 3) && !/^(none|nenhum|placeholder|x+|-)$/i.test(value);
 }
 
+/** True when PaySuite has a real token. */
 function paysuiteConfigured() {
   return secretSet(PAYSUITE_TOKEN, 20);
 }
 
+/** True when e2Payments is set up for this method. */
 function e2Configured(method) {
   const wallet = method === 'emola' ? E2PAYMENTS_EMOLA_WALLET : E2PAYMENTS_MPESA_WALLET;
   return secretSet(E2PAYMENTS_CLIENT_ID, 6) && secretSet(E2PAYMENTS_CLIENT_SECRET, 10) && secretSet(wallet, 3);
@@ -198,6 +213,10 @@ async function loadPayableBooking(uid, bookingId) {
   }
 
   const offer = (await db().ref(`offered-places/${booking.placeId}`).get()).val();
+  // M-Pesa, e-Mola and PaySuite only take meticais.
+  if (offer && offer.currency && offer.currency !== 'MZN') {
+    throw new HttpError(422, `Este alojamento cobra em ${offer.currency}: o pagamento é feito no local.`);
+  }
   const fullAmount = computeAmount(booking, offer);
   const discount = await serverDiscount(booking, offer, uid, bookingId);
   const amount = Math.round(fullAmount * (100 - discount)) / 100;
@@ -257,6 +276,7 @@ async function confirmPaid(reference, record, collectedAmount, extra) {
   return 'paid';
 }
 
+/** Marks a pending payment (and its booking) as failed. */
 async function markFailed(reference, record, extra) {
   const paymentRef = db().ref(`payments/${reference}`);
   const tx = await paymentRef.child('status').transaction(cur => (cur === 'pending' ? 'failed' : undefined));
@@ -272,6 +292,7 @@ async function markFailed(reference, record, extra) {
   }
 }
 
+/** Sends an HttpError, or 500 for anything else. */
 function sendError(res, err, where) {
   if (err instanceof HttpError) {
     return fail(res, err.code, err.message);
@@ -358,7 +379,7 @@ exports.createPayment = functions
       if (method) {
         payload.method = method;
       }
-      const back = safeReturnUrl(returnUrl);
+      const back = await safeReturnUrl(returnUrl);
       if (back) {
         payload.return_url = back;
       }
@@ -412,6 +433,7 @@ function signatureMatches(rawBody, received, secret) {
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
+/** PaySuite calls this with the payment result. */
 exports.paysuiteWebhook = functions
   .region(REGION)
   .runWith({ secrets: [PAYSUITE_WEBHOOK_SECRET] })
@@ -476,6 +498,7 @@ const E2_LOCK_MS = 4 * 60 * 1000;
 
 let e2Token = null; // { value, expiresAt } cached while the function instance is warm
 
+/** e2Payments access token (cached while valid). */
 async function e2AccessToken() {
   if (e2Token && e2Token.expiresAt > Date.now() + 60000) {
     return e2Token.value;
@@ -514,6 +537,7 @@ function e2Reason(json) {
   return typeof text === 'string' ? text.slice(0, 160) : '';
 }
 
+/** M-Pesa / e-Mola: prompt on the customer's phone, waits for the PIN. */
 exports.payMobile = functions
   .region(REGION)
   .runWith({
@@ -639,6 +663,7 @@ exports.payMobile = functions
 const FREE_ENTITY_BOOKINGS_PER_YEAR = 60;
 const FREE_CLIENT_BOOKINGS_PER_YEAR = 6;
 
+/** True when subscriptions/{id} is an active Premium. */
 async function isPremium(id) {
   const sub = (await db().ref(`subscriptions/${id}`).get()).val();
   return !!(sub && sub.plan === 'premium' && (!sub.until || new Date(sub.until).getTime() >= Date.now()));

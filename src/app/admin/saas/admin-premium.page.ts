@@ -52,6 +52,7 @@ export class AdminPremiumPage {
     private translate: TranslateService
   ) {}
 
+  /** Loads the requests and the names. */
   async ionViewWillEnter() {
     this.isLoading = true;
     this.requests = await this.admin.requests().catch(() => []);
@@ -67,6 +68,7 @@ export class AdminPremiumPage {
     this.isLoading = false;
   }
 
+  /** Approves or rejects a request. */
   async resolve(r: PremiumRequest, approve: boolean) {
     try {
       await this.admin.resolve(r, approve, this.until[r.id]);

@@ -6,6 +6,7 @@ import { take, map, tap, switchMap } from "rxjs/operators";
 import { Place } from "./place.model";
 import { AuthService } from "../auth/auth.service";
 import { PlaceLocation } from "./location.model";
+import { FUNCTIONS_BASE, RTDB_BASE } from '../shared/config';
 
 interface PlaceData {
   availableFrom: string;
@@ -18,6 +19,7 @@ interface PlaceData {
   location: PlaceLocation;
   rentalType: string;
   entityId?: string;
+  currency?: string;
 }
 
 @Injectable({
@@ -34,7 +36,7 @@ export class PlacesService {
 
   fetchPlaces() {
     return this.http.get<{ [key: string]: PlaceData }>(
-      "https://ioniccourse2023-default-rtdb.firebaseio.com/offered-places.json"
+      `${RTDB_BASE}/offered-places.json`
     ).pipe(
       map(resData => {
         const places = [];
@@ -51,7 +53,8 @@ export class PlacesService {
               resData[key].userId,
               resData[key].location,
               ((resData[key].rentalType || "short_stay") as "short_stay" | "long_term") as "short_stay" | "long_term",
-              resData[key].entityId || ""
+              resData[key].entityId || "",
+              resData[key].currency || "MZN"
             ));
           }
         }
@@ -65,7 +68,7 @@ export class PlacesService {
 
   getPlace(id: string) {
     return this.http.get<PlaceData>(
-      `https://ioniccourse2023-default-rtdb.firebaseio.com/offered-places/${id}.json`
+      `${RTDB_BASE}/offered-places/${id}.json`
     ).pipe(
       map(placeData => {
         if (!placeData) throw new Error("No place data found!");
@@ -80,7 +83,8 @@ export class PlacesService {
           placeData.userId,
           placeData.location,
           (placeData.rentalType || "short_stay") as "short_stay" | "long_term",
-          placeData.entityId || ""
+          placeData.entityId || "",
+          placeData.currency || "MZN"
         );
       })
     );
@@ -93,7 +97,7 @@ export class PlacesService {
       take(1),
       switchMap(token => {
         return this.http.post<{imageUrl: string, imagePath: string}>(
-          "https://us-central1-ioniccourse2023.cloudfunctions.net/storeImage",
+          `${FUNCTIONS_BASE}/storeImage`,
           uploadData, {headers: {Authorization: "Bearer " + token}}
         );
       })
@@ -109,7 +113,8 @@ export class PlacesService {
     location: PlaceLocation,
     imageUrl: string,
     rentalType: string = "short_stay",
-    entityId: string = ""
+    entityId: string = "",
+    currency: string = "MZN"
   ) {
     let generatedId: string;
     let fetchedUserId: string;
@@ -136,10 +141,11 @@ export class PlacesService {
           fetchedUserId,
           location,
           rentalType as "short_stay" | "long_term",
-          entityId
+          entityId,
+          currency
         );
         return this.http.post<{ name: string }>(
-          `https://ioniccourse2023-default-rtdb.firebaseio.com/offered-places.json?auth=${token}`,
+          `${RTDB_BASE}/offered-places.json?auth=${token}`,
           { ...newPlace, id: null }
         );
       }),
@@ -190,10 +196,11 @@ export class PlacesService {
           oldPlace.userId,
           oldPlace.location,
           oldPlace.rentalType,
-          oldPlace.entityId
+          oldPlace.entityId,
+          oldPlace.currency
         );
         return this.http.put(
-          `https://ioniccourse2023-default-rtdb.firebaseio.com/offered-places/${placeId}.json?auth=${fetchedToken}`,
+          `${RTDB_BASE}/offered-places/${placeId}.json?auth=${fetchedToken}`,
           { ...updatedPlaces[updatedPlaceIndex], id: null }
         );
       }),

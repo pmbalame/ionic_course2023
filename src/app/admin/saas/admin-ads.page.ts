@@ -73,23 +73,28 @@ export class AdminAdsPage {
     private translate: TranslateService
   ) {}
 
+  /** Loads the ads. */
   async ionViewWillEnter() {
     this.ads = (await this.adsService.all(true)).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   }
 
+  /** Empties the form. */
   reset() {
     this.form = { ...EMPTY };
     this.error = '';
   }
 
+  /** Puts an ad in the form. */
   editAd(a: Ad) {
     this.form = { ...a };
   }
 
+  /** Empty or https link. */
   private validUrl(u?: string): boolean {
     return !u || /^https:\/\/[^\s]+$/.test(u);
   }
 
+  /** Saves the ad. */
   async save() {
     if (!this.form.title?.trim()) {
       this.error = 'admin.adErrTitle';
@@ -110,6 +115,7 @@ export class AdminAdsPage {
     }
   }
 
+  /** Deletes the ad (asks first). */
   async remove(a: Ad) {
     const alert = await this.alertCtrl.create({
       header: this.translate.instant('admin.adDeleteConfirm'),
@@ -125,6 +131,7 @@ export class AdminAdsPage {
     }
   }
 
+  /** Short message at the bottom. */
   private async toast(key: string, color: string) {
     const t = await this.toastCtrl.create({ message: this.translate.instant(key), duration: 2000, color });
     await t.present();

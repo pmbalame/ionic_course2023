@@ -28,7 +28,7 @@
     </ng-template>
 
     <div class="tiles">
-      <a class="tile" *ngFor="let t of tiles" [routerLink]="t.link">
+      <a class="tile" *ngFor="let t of tiles" [routerLink]="t.link" [queryParams]="t.query">
         <ion-icon [name]="t.icon"></ion-icon>
         <span>{{ t.key | translate }}</span>
         <ion-badge *ngIf="t.link === '/chats' && unread > 0" color="danger">{{ unread }}</ion-badge>

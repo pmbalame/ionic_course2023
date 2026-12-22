@@ -44,6 +44,7 @@ export class AdSlotComponent implements OnInit, OnDestroy {
 
   constructor(private ads: AdsService, private plans: PlanService, private entities: EntityService) {}
 
+  /** Picks an ad unless the user/entity is Premium. */
   ngOnInit() {
     this.sub.add(
       this.plans.showAds$.subscribe(async show => {
@@ -60,6 +61,7 @@ export class AdSlotComponent implements OnInit, OnDestroy {
     );
   }
 
+  /** Stops listening to the plan. */
   ngOnDestroy() {
     this.sub.unsubscribe();
   }

@@ -23,6 +23,7 @@ export class RatingStarsComponent {
   @Input() count: number | null = null;
   @Output() valueChange = new EventEmitter<number>();
 
+  /** Full, half or empty star for position i. */
   icon(i: number): string {
     if (this.value >= i) {
       return 'star';
@@ -30,6 +31,7 @@ export class RatingStarsComponent {
     return this.value >= i - 0.5 ? 'star-half' : 'star-outline';
   }
 
+  /** Chooses i stars (editable mode). */
   pick(i: number) {
     if (this.editable) {
       this.value = i;

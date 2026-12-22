@@ -1,4 +1,4 @@
-﻿<ion-header>
+<ion-header>
   <ion-toolbar>
     <ion-title>{{ selectedPlace.title }}</ion-title>
     <ion-buttons slot="primary">
@@ -91,7 +91,7 @@
         <strong *ngIf="estimatedTotal > 0">
           {{ 'createBooking.estimatedTotal' | translate }}:
           <s *ngIf="discountPercent > 0">{{ estimatedTotal | number:'1.0-2' }}</s>
-          {{ discountedTotal | number:'1.0-2' }} MT
+          {{ discountedTotal | money: selectedPlace.currency }}
         </strong>
       </div>
       <div class="cb-promo" *ngIf="nights > 0 && discountPercent > 0">
@@ -102,22 +102,22 @@
     </section>
 
     <!-- Include in booking -->
-    <section class="cb-card" *ngIf="available">
+    <section class="cb-card" *ngIf="available && (on.meals || on.events || on.historic)">
       <h3 class="cb-title">{{ 'createBooking.includeInBooking' | translate }}</h3>
 
-      <ion-item lines="none" class="cb-toggle">
+      <ion-item lines="none" class="cb-toggle" *ngIf="on.meals">
         <ion-icon name="restaurant-outline" slot="start" color="primary"></ion-icon>
         <ion-label>{{ 'createBooking.includeMeals' | translate }}</ion-label>
         <ion-toggle [(ngModel)]="includeMeals" name="includeMeals"></ion-toggle>
       </ion-item>
 
-      <ion-item lines="none" class="cb-toggle">
+      <ion-item lines="none" class="cb-toggle" *ngIf="on.events">
         <ion-icon name="calendar-outline" slot="start" color="primary"></ion-icon>
         <ion-label>{{ 'createBooking.includeEvents' | translate }}</ion-label>
         <ion-toggle [(ngModel)]="includeEvents" name="includeEvents"></ion-toggle>
       </ion-item>
 
-      <ion-item lines="none" class="cb-toggle">
+      <ion-item lines="none" class="cb-toggle" *ngIf="on.historic">
         <ion-icon name="compass-outline" slot="start" color="primary"></ion-icon>
         <ion-label>{{ 'createBooking.includeHistoricTours' | translate }}</ion-label>
         <ion-toggle [(ngModel)]="includeHistoricTours" name="includeHistoricTours"></ion-toggle>

@@ -57,12 +57,14 @@ export class ChatsPage {
 
   constructor(private chatService: ChatService, private auth: AuthService) {}
 
+  /** Loads the chats. */
   async ionViewWillEnter() {
     const uid: string | null = await firstValueFrom(this.auth.userId.pipe(take(1)));
     this.uid = uid || '';
     await this.load();
   }
 
+  /** Loads the chats (pull to refresh). */
   async load(event?: Event) {
     try {
       this.chats = await this.chatService.myChats();
@@ -78,6 +80,7 @@ export class ChatsPage {
     return c.clientUid === this.uid ? c.entityName : c.clientName || '—';
   }
 
+  /** True when the chat has unread messages. */
   unread(c: Chat): boolean {
     return isUnread(c, this.uid);
   }

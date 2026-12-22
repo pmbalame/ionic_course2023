@@ -34,6 +34,7 @@ export interface Winner {
   name: string;
 }
 
+/** Date N months before now. */
 export function monthsAgo(months: number, now: Date = new Date()): Date {
   const d = new Date(now.getTime());
   d.setUTCMonth(d.getUTCMonth() - months);

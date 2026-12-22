@@ -58,8 +58,8 @@
     <section class="kpis">
       <div class="kpi"><span>{{ 'reports.kBookings' | translate }}</span><strong>{{ report.kpis.bookings }}</strong>
         <small>{{ report.kpis.paidBookings }} {{ 'reports.paid' | translate }} · {{ report.kpis.unpaidBookings }} {{ 'reports.unpaid' | translate }}</small></div>
-      <div class="kpi"><span>{{ 'reports.kRevenue' | translate }}</span><strong>{{ report.kpis.revenuePaid | number:'1.0-2' }} MT</strong>
-        <small>{{ 'reports.pending' | translate }}: {{ report.kpis.revenuePending | number:'1.0-2' }} MT</small></div>
+      <div class="kpi"><span>{{ 'reports.kRevenue' | translate }}</span><strong>{{ report.kpis.revenuePaid | money: currency }}</strong>
+        <small>{{ 'reports.pending' | translate }}: {{ report.kpis.revenuePending | money: currency }}</small></div>
       <div class="kpi"><span>{{ 'reports.kNights' | translate }}</span><strong>{{ report.kpis.nights }}</strong>
         <small>{{ 'reports.occupancy' | translate }}: {{ report.kpis.occupancy }}%</small></div>
       <div class="kpi"><span>{{ 'reports.kGuests' | translate }}</span><strong>{{ report.kpis.guests }}</strong>
@@ -82,7 +82,7 @@
         <tbody>
           <tr *ngFor="let p of report.places">
             <td>{{ p.title }}</td><td>{{ p.bookings }}</td><td>{{ p.nights }}</td>
-            <td>{{ p.revenue | number:'1.0-2' }} MT</td>
+            <td>{{ p.revenue | money: currency }}</td>
             <td>{{ p.ratingCount ? (p.ratingAvg | number:'1.1-1') + ' (' + p.ratingCount + ')' : '—' }}</td>
           </tr>
           <tr *ngIf="report.places.length === 0"><td colspan="5" class="empty">{{ 'common.emptyList' | translate }}</td></tr>
@@ -103,7 +103,7 @@
             <td>{{ b.date | date:'dd/MM/yy' }}</td><td>{{ b.place }}</td><td>{{ b.client || '—' }}</td>
             <td>{{ b.from | date:'dd/MM' }}–{{ b.to | date:'dd/MM/yy' }} ({{ b.nights }})</td><td>{{ b.guests }}</td>
             <td><span class="st st--{{ b.status }}">{{ ('reports.st_' + b.status) | translate }}</span></td>
-            <td>{{ b.amount | number:'1.0-2' }} MT</td>
+            <td>{{ b.amount | money: currency }}</td>
           </tr>
           <tr *ngIf="report.bookings.length === 0"><td colspan="7" class="empty">{{ 'common.emptyList' | translate }}</td></tr>
         </tbody>

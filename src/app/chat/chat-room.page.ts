@@ -88,6 +88,7 @@ export class ChatRoomPage implements OnDestroy {
     private translate: TranslateService
   ) {}
 
+  /** Name of the other side. */
   get title(): string {
     if (!this.chat) {
       return this.translate.instant('chat.title');
@@ -95,6 +96,7 @@ export class ChatRoomPage implements OnDestroy {
     return this.chat.clientUid === this.uid ? this.chat.entityName : this.chat.clientName;
   }
 
+  /** Loads the chat and starts listening. */
   async ionViewWillEnter() {
     const chatId = this.route.snapshot.paramMap.get('chatId') || '';
     const uid: string | null = await firstValueFrom(this.auth.userId.pipe(take(1)));
@@ -117,14 +119,17 @@ export class ChatRoomPage implements OnDestroy {
     this.isLoading = false;
   }
 
+  /** Stops listening. */
   ionViewWillLeave() {
     this.cleanup();
   }
 
+  /** Stops listening. */
   ngOnDestroy() {
     this.cleanup();
   }
 
+  /** Closes the live connection and timers. */
   private cleanup() {
     if (this.stop) {
       this.stop();
@@ -135,6 +140,7 @@ export class ChatRoomPage implements OnDestroy {
     }
   }
 
+  /** Reloads the messages and marks them read. */
   private async reload() {
     if (!this.chat) {
       return;
@@ -147,6 +153,7 @@ export class ChatRoomPage implements OnDestroy {
     }
   }
 
+  /** Enter sends, Shift+Enter breaks the line. */
   onEnter(event: Event) {
     const e = event as KeyboardEvent;
     if (!e.shiftKey) {
@@ -155,6 +162,7 @@ export class ChatRoomPage implements OnDestroy {
     }
   }
 
+  /** Sends the typed message. */
   async send() {
     if (!this.chat || !this.text.trim() || this.sending) {
       return;

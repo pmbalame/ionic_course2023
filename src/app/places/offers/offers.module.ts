@@ -9,9 +9,11 @@ import { OffersPageRoutingModule } from './offers-routing.module';
 
 import { OffersPage } from './offers.page';
 import { OfferItemComponent } from './offer-item/offer-item.component';
+import { SaasModule } from '../../shared/saas/saas.module';
 
 @NgModule({
   imports: [
+    SaasModule,
     CommonModule,
     FormsModule,
     IonicModule,

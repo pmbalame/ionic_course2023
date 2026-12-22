@@ -12,6 +12,7 @@ import { PaysuiteService } from '../shared/payments/paysuite.service';
 import { OfflineDataService } from '../shared/offline/offline-data.service';
 import { AuthService } from '../auth/auth.service';
 import { TranslateService } from '@ngx-translate/core';
+import { Entity, ServiceId, serviceOn } from '../shared/saas/entity.model';
 
 @Component({
   selector: 'app-bookings',
@@ -39,6 +40,23 @@ export class BookingsPage implements OnInit, OnDestroy {
     private chatService: ChatService,
     private router: Router
   ) {}
+
+  /** entityId -> provider, to know which of its services are on. */
+  providers: Record<string, Entity | null> = {};
+
+  /** Is this service on for the provider of the booking? */
+  allows(booking: Booking, id: ServiceId): boolean {
+    return serviceOn(this.providers[booking.entityId], id);
+  }
+
+  /** Loads the providers of the listed bookings (cached by EntityService). */
+  private async loadProviders(bookings: Booking[]) {
+    for (const id of new Set(bookings.map(b => b.entityId).filter(Boolean))) {
+      if (!(id in this.providers)) {
+        this.providers[id] = await this.entities.getEntity(id).catch(() => null);
+      }
+    }
+  }
 
   /** bookingId -> stars already given */
   rated: Record<string, number> = {};
@@ -85,6 +103,7 @@ export class BookingsPage implements OnInit, OnDestroy {
   ngOnInit() {
    this.bookingSub = this.bookingService.bookings.subscribe(bookings =>{
     this.loadedBookings = bookings;
+    this.loadProviders(bookings);
    });
     this.pendingSub = combineLatest([this.authService.userId, this.offlineData.ops$]).subscribe(([uid]) => {
       this.pendingIds = new Set(
@@ -125,7 +144,8 @@ export class BookingsPage implements OnInit, OnDestroy {
 
   /** "Pay now": M-Pesa / e-Mola prompt on the phone, or the secure PaySuite page. */
   async pay(bookingId: string) {
-    const paid = await this.paysuite.startPayment(bookingId);
+    const booking = this.loadedBookings.find(b => b.id === bookingId);
+    const paid = await this.paysuite.startPayment(bookingId, booking ? booking.currency : 'MZN');
     if (paid) {
       this.bookingService.fetchBookings().subscribe({ error: () => undefined });
     }

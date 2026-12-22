@@ -47,10 +47,12 @@ export class RateModalComponent {
     private translate: TranslateService
   ) {}
 
+  /** Closes without rating. */
   close() {
     this.modalCtrl.dismiss(null, 'cancel');
   }
 
+  /** Saves the rating and closes. */
   async send() {
     if (!this.stars || this.sending) {
       return;

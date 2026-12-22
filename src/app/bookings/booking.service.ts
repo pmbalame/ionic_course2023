@@ -1,12 +1,12 @@
-﻿import { Injectable } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, Observable, of } from 'rxjs';
 import { take, tap, switchMap, map, catchError } from 'rxjs/operators';
 
 import { Booking } from './booking.model';
 import { AuthService } from '../auth/auth.service';
+import { RTDB_BASE } from '../shared/config';
 
-const RTDB_BASE = 'https://ioniccourse2023-default-rtdb.firebaseio.com';
 
 interface BookingData {
   bookedFrom: string;
@@ -28,6 +28,7 @@ interface BookingData {
   entityId?: string;
   discountPercent?: number;
   blocked?: string;
+  currency?: string;
 }
 
 /** How many of the guests are men, women and children. */
@@ -52,6 +53,8 @@ export interface BookingMeta {
   discountPercent?: number;
   /** promotions/{promoId} used, if any. */
   promoId?: string;
+  /** Currency of the booked place. */
+  currency?: string;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -120,7 +123,8 @@ export class BookingService {
             createdAt: new Date().toISOString(),
             // promotion won in a raffle / premium discount (checked again by the payment function)
             discountPercent: meta.discountPercent || 0,
-            promoId: meta.promoId || ''
+            promoId: meta.promoId || '',
+            currency: meta.currency || 'MZN'
           }
         );
       }),
@@ -218,7 +222,8 @@ export class BookingService {
                 Number(bookingData[key].guestsChildren) || 0,
                 bookingData[key].entityId || '',
                 Number(bookingData[key].discountPercent) || 0,
-                bookingData[key].blocked || ''
+                bookingData[key].blocked || '',
+                bookingData[key].currency || 'MZN'
               )
             );
           }
