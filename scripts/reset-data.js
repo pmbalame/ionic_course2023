@@ -17,6 +17,7 @@
  *
  * Precisa da chave da conta de serviço do Firebase, que NUNCA vai para o Git:
  *   service-account-key.json na raiz do projecto (ou indique outro ficheiro com --key caminho).
+ *   Base de dados fora dos EUA? Indique o endereço com --db https://<projecto>-default-rtdb.<região>.firebasedatabase.app
  *
  * Sem --all mantém também as entidades (entities), os planos (subscriptions,
  * featuredEntities) e a publicidade (ads).
@@ -80,7 +81,8 @@ async function main() {
   const keyPath = findKey();
   // The database is the one of the project the key belongs to (test or production).
   const key = require(keyPath);
-  const databaseURL = `https://${key.project_id}-default-rtdb.firebaseio.com`;
+  const dbArg = args.indexOf('--db');
+  const databaseURL = dbArg >= 0 ? args[dbArg + 1] : `https://${key.project_id}-default-rtdb.firebaseio.com`;
   console.log(`Projecto: ${key.project_id}`);
   initializeApp({ credential: cert(key), databaseURL });
   const db = getDatabase();

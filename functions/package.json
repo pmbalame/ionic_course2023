@@ -1,6 +1,6 @@
 {
   "name": "functions",
-  "description": "Stay+ Cloud Functions (PaySuite payments)",
+  "description": "Stay+ Cloud Functions (payments, photos, plan limits)",
   "private": true,
   "main": "index.js",
   "engines": {
@@ -8,6 +8,7 @@
   },
   "dependencies": {
     "firebase-admin": "^14.5.0",
-    "firebase-functions": "^7.4.0"
+    "firebase-functions": "^7.4.0",
+    "busboy": "^1.6.0"
   }
 }

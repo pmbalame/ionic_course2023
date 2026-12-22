@@ -20,11 +20,15 @@
  */
 
 const crypto = require('crypto');
-const admin = require('firebase-admin');
+const { initializeApp } = require('firebase-admin/app');
+const { getDatabase, ServerValue } = require('firebase-admin/database');
+const { getAuth } = require('firebase-admin/auth');
+const { getStorage } = require('firebase-admin/storage');
+const Busboy = require('busboy');
 const functions = require('firebase-functions/v1');
 const { defineSecret } = require('firebase-functions/params');
 
-admin.initializeApp();
+initializeApp();
 
 const REGION = 'us-central1';
 const PAYSUITE_API = 'https://paysuite.tech/api/v1';
@@ -55,7 +59,7 @@ const ALLOWED_METHODS = ['mpesa', 'emola', 'credit_card'];
 // This also stops someone from flooding PaySuite (limit: 100 requests per minute).
 const REUSE_PENDING_MS = 30 * 60 * 1000;
 
-const db = () => admin.database();
+const db = () => getDatabase();
 
 /** CORS headers; answers the browser's OPTIONS check. */
 function cors(req, res) {
@@ -183,7 +187,7 @@ class HttpError extends Error {
 async function callerUid(req) {
   const idToken = (req.get('Authorization') || '').replace(/^Bearer\s+/i, '');
   try {
-    return (await admin.auth().verifyIdToken(idToken)).uid;
+    return (await getAuth().verifyIdToken(idToken)).uid;
   } catch (e) {
     throw new HttpError(401, 'Sessão inválida. Inicie sessão novamente.');
   }
@@ -267,10 +271,10 @@ async function confirmPaid(reference, record, collectedAmount, extra) {
   if (!tx.committed) {
     return 'already';
   }
-  await paymentRef.update(Object.assign({ paidAt: admin.database.ServerValue.TIMESTAMP }, extra || {}));
+  await paymentRef.update(Object.assign({ paidAt: ServerValue.TIMESTAMP }, extra || {}));
   await db().ref(`bookings/${record.bookingId}`).update({
     paymentStatus: 'paid',
-    paidAt: admin.database.ServerValue.TIMESTAMP,
+    paidAt: ServerValue.TIMESTAMP,
     paymentReference: reference
   });
   return 'paid';
@@ -279,7 +283,8 @@ async function confirmPaid(reference, record, collectedAmount, extra) {
 /** Marks a pending payment (and its booking) as failed. */
 async function markFailed(reference, record, extra) {
   const paymentRef = db().ref(`payments/${reference}`);
-  const tx = await paymentRef.child('status').transaction(cur => (cur === 'pending' ? 'failed' : undefined));
+  // The first try may see null (no local copy yet): the database then retries with the real value.
+  const tx = await paymentRef.child('status').transaction(cur => (cur === null || cur === 'pending' ? 'failed' : undefined));
   if (tx.committed) {
     if (extra) {
       await paymentRef.update(extra);
@@ -413,7 +418,7 @@ exports.createPayment = functions
         checkoutUrl: json.data.checkout_url,
         // What the price was calculated from. The webhook checks the booking still matches.
         snapshot: { placeId: booking.placeId, bookedFrom: booking.bookedFrom, bookedTo: booking.bookedTo },
-        createdAt: admin.database.ServerValue.TIMESTAMP
+        createdAt: ServerValue.TIMESTAMP
       });
       await db().ref(`bookings/${bookingId}`).update({ paymentStatus: 'pending', paymentReference: reference });
 
@@ -592,7 +597,7 @@ exports.payMobile = functions
         discountPercent: discount,
         status: 'pending',
         snapshot: { placeId: booking.placeId, bookedFrom: booking.bookedFrom, bookedTo: booking.bookedTo },
-        createdAt: admin.database.ServerValue.TIMESTAMP
+        createdAt: ServerValue.TIMESTAMP
       };
       await db().ref(`payments/${reference}`).set(record);
       await db().ref(`bookings/${bookingId}`).update({ paymentStatus: 'pending', paymentReference: reference });
@@ -654,6 +659,62 @@ exports.payMobile = functions
 
 
 /* ------------------------------------------------------------------ */
+/* 3b) Offer photos                                                     */
+/* ------------------------------------------------------------------ */
+const IMAGE_TYPES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
+
+/** Reads the one file of a multipart upload ("image"): { buffer, mimeType } or null. */
+function readUpload(req) {
+  return new Promise((resolve, reject) => {
+    let file = null;
+    let tooBig = false;
+    const bb = Busboy({ headers: req.headers, limits: { files: 1, fileSize: MAX_IMAGE_BYTES } });
+    bb.on('file', (name, stream, info) => {
+      const chunks = [];
+      stream.on('data', d => chunks.push(d));
+      stream.on('limit', () => (tooBig = true));
+      stream.on('end', () => (file = { buffer: Buffer.concat(chunks), mimeType: info.mimeType }));
+    });
+    bb.on('error', reject);
+    bb.on('close', () => (tooBig ? reject(new HttpError(413, 'Imagem demasiado grande (máx. 8 MB).')) : resolve(file)));
+    bb.end(req.rawBody);
+  });
+}
+
+/** Saves an offer photo in Cloud Storage and returns its public link. */
+exports.storeImage = functions
+  .region(REGION)
+  .runWith({ memory: '512MB' })
+  .https.onRequest(async (req, res) => {
+    if (cors(req, res)) {
+      return;
+    }
+    if (req.method !== 'POST') {
+      return fail(res, 405, 'Use POST.');
+    }
+    try {
+      const uid = await callerUid(req);
+      const file = await readUpload(req);
+      const ext = file && IMAGE_TYPES[file.mimeType];
+      if (!file || !ext || !file.buffer.length) {
+        return fail(res, 400, 'Envie uma imagem JPG, PNG ou WebP.');
+      }
+      const imagePath = `offers/${uid}/${Date.now()}-${crypto.randomBytes(4).toString('hex')}.${ext}`;
+      const token = crypto.randomUUID();
+      const bucket = getStorage().bucket();
+      await bucket.file(imagePath).save(file.buffer, {
+        contentType: file.mimeType,
+        metadata: { cacheControl: 'public, max-age=31536000', metadata: { firebaseStorageDownloadTokens: token } }
+      });
+      const imageUrl = `https://firebasestorage.googleapis.com/v0/b/${bucket.name}/o/${encodeURIComponent(imagePath)}?alt=media&token=${token}`;
+      return res.status(201).json({ imageUrl, imagePath });
+    } catch (err) {
+      return sendError(res, err, 'storeImage');
+    }
+  });
+
+/* ------------------------------------------------------------------ */
 /* 4) Stay+ SaaS: yearly usage and free-plan limits                     */
 /* ------------------------------------------------------------------ */
 /*
@@ -699,9 +760,9 @@ exports.onBookingCreated = functions
       }
     }
     if (blocked) {
-      await snap.ref.update({ blocked, blockedAt: admin.database.ServerValue.TIMESTAMP });
+      await snap.ref.update({ blocked, blockedAt: ServerValue.TIMESTAMP });
     }
     // The server is the clock: createdAt as the server saw it.
-    await snap.ref.update({ serverCreatedAt: admin.database.ServerValue.TIMESTAMP });
+    await snap.ref.update({ serverCreatedAt: ServerValue.TIMESTAMP });
     return null;
   });
