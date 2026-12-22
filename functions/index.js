@@ -39,7 +39,13 @@ const E2PAYMENTS_MPESA_WALLET = defineSecret('E2PAYMENTS_MPESA_WALLET');
 const E2PAYMENTS_EMOLA_WALLET = defineSecret('E2PAYMENTS_EMOLA_WALLET');
 
 // Where PaySuite may send the customer back after paying. Add your real site address.
-const ALLOWED_RETURN_ORIGINS = ['http://localhost:8100', 'http://localhost:8101'];
+const ALLOWED_RETURN_ORIGINS = [
+  'http://localhost:8100',
+  'http://localhost:8101',
+  // Firebase Hosting (web version). Add your own domain here if you connect one.
+  'https://ioniccourse2023.web.app',
+  'https://ioniccourse2023.firebaseapp.com'
+];
 
 // Methods PaySuite accepts in the "method" field. Leave it out to let the customer choose.
 const ALLOWED_METHODS = ['mpesa', 'emola', 'credit_card'];
