@@ -3,7 +3,8 @@ import { BehaviorSubject, combineLatest, Observable } from 'rxjs';
 import { distinctUntilChanged, map } from 'rxjs/operators';
 
 import { environment } from '../../../environments/environment';
-import { Entity, EntityTheme, isHexColor, isStayplusHost, ServiceId, servicesMap, STAYPLUS_THEME } from './entity.model';
+import { Entity, isStayplusHost, ServiceId, servicesMap } from './entity.model';
+import { EntityTheme, resolveTheme, STAYPLUS_THEME, themeVars } from './theme';
 import { EntityService } from './entity.service';
 
 export interface Brand {
@@ -17,38 +18,8 @@ export interface Brand {
 
 const TENANT_KEY = 'sp_tenant';
 
-/* ---------------------------- colour helpers (pure) ---------------------------- */
-
-/** "#ff8800" -> [255, 136, 0]. */
-function hexToRgb(hex: string): [number, number, number] {
-  const n = parseInt(hex.slice(1), 16);
-  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-}
-
-/** [255, 136, 0] -> "#ff8800". */
-function rgbToHex([r, g, b]: number[]): string {
-  return '#' + [r, g, b].map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
-}
-
-/** Ionic's shade (12% black) and tint (10% white). */
-export function shade(hex: string): string {
-  return rgbToHex(hexToRgb(hex).map(v => v * 0.88));
-}
-
-/** Ionic tint: 10% lighter. */
-export function tint(hex: string): string {
-  return rgbToHex(hexToRgb(hex).map(v => v + (255 - v) * 0.1));
-}
-
-/** White text on dark colours, black text on light ones (WCAG relative luminance). */
-export function contrastColor(hex: string): string {
-  const [r, g, b] = hexToRgb(hex).map(v => {
-    const c = v / 255;
-    return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
-  });
-  const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  return lum > 0.4 ? '#000000' : '#ffffff';
-}
+// Colour helpers moved to theme.ts (re-exported for old imports).
+export { contrastColor, shade, tint } from './theme';
 
 /**
  * The brand shown in the app.
@@ -60,8 +31,8 @@ export function contrastColor(hex: string): string {
  *    Discover then shows only that entity's offers, and only its services.
  *  - Otherwise, a host sees the brand of his own entity; everybody else sees Stay+.
  *
- * Only the primary/secondary colours and the logo change. Layout, fonts, the other
- * colours and the "Powered by Stay+" mark always stay (root standards of Stay+).
+ * The entity's theme (colours, light/dark, font, corners) and logo change the look;
+ * the layout and the "Powered by Stay+" mark always stay. Default theme: Tropical beach.
  */
 @Injectable({ providedIn: 'root' })
 export class BrandingService {
@@ -167,31 +138,12 @@ export class BrandingService {
     return `${window.location.origin}/places/tabs/discover?entity=${encodeURIComponent(slug)}`;
   }
 
-  /** Sets Ionic's primary/secondary CSS variables. Anything invalid falls back to Stay+. */
-  applyTheme(theme: EntityTheme, target: HTMLElement = document.documentElement): void {
-    const primary = isHexColor(theme.primary) ? theme.primary : STAYPLUS_THEME.primary;
-    const secondary = isHexColor(theme.secondary) ? theme.secondary : STAYPLUS_THEME.secondary;
-    const isRoot = primary.toLowerCase() === STAYPLUS_THEME.primary.toLowerCase()
-      && secondary.toLowerCase() === STAYPLUS_THEME.secondary.toLowerCase();
-    for (const [name, color] of [['primary', primary], ['secondary', secondary]] as const) {
-      const vars: Record<string, string> = {
-        [`--ion-color-${name}`]: color,
-        [`--ion-color-${name}-rgb`]: hexToRgb(color).join(','),
-        [`--ion-color-${name}-contrast`]: contrastColor(color),
-        [`--ion-color-${name}-contrast-rgb`]: hexToRgb(contrastColor(color)).join(','),
-        [`--ion-color-${name}-shade`]: shade(color),
-        [`--ion-color-${name}-tint`]: tint(color)
-      };
-      if (name === 'primary') {
-        vars['--sp-accent'] = color; // hard-coded Stay+ accents in global.scss follow the entity
-      }
-      for (const key of Object.keys(vars)) {
-        if (isRoot) {
-          target.style.removeProperty(key); // back to src/theme/variables.scss
-        } else {
-          target.style.setProperty(key, vars[key]);
-        }
-      }
+  /** Applies a theme to the whole app (CSS variables). Anything invalid falls back to the default. */
+  applyTheme(theme: Partial<EntityTheme> | null, target: HTMLElement = document.documentElement): void {
+    const vars = themeVars(theme);
+    for (const key of Object.keys(vars)) {
+      target.style.setProperty(key, vars[key]);
     }
+    target.classList.toggle('sp-dark', resolveTheme(theme).mode === 'dark');
   }
 }

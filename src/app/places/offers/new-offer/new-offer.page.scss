@@ -19,7 +19,7 @@
 ion-input,
 ion-textarea,
 ion-select {
-  --background: #ffffff;
+  --background: var(--sp-card);
   --border-radius: 12px;
 }
 
@@ -48,7 +48,7 @@ ion-select {
   padding: 10px 14px;
   border: 1px solid #d9d0c6;
   border-radius: 12px;
-  background: #ffffff;
+  background: var(--sp-card);
   color: inherit;
   font: inherit;
   text-align: left;

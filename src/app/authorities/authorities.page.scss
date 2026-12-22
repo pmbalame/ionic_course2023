@@ -1,5 +1,5 @@
-ion-toolbar { --background: #1A1814; --color: white; }
-.auth-content { --background: #F5F0E8; }
+ion-toolbar { --background: var(--sp-toolbar); --color: var(--sp-toolbar-text); }
+.auth-content { --background: var(--sp-bg); }
 
 .sos-panel {
   background: #B71C1C; padding: 16px;
@@ -14,9 +14,9 @@ ion-toolbar { --background: #1A1814; --color: white; }
 }
 
 .quick-numbers {
-  background: #1A1814; padding: 8px 16px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  background: var(--sp-toolbar); padding: 8px 16px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
   .qn-label { color: rgba(255,255,255,0.5); font-size: 11px; }
-  .qn-item { color: #E8A020; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .qn-item { color: var(--sp-highlight); font-size: 12px; font-weight: 600; cursor: pointer; }
   .qn-sep { color: rgba(255,255,255,0.3); font-size: 12px; }
 }
 
@@ -24,14 +24,14 @@ ion-toolbar { --background: #1A1814; --color: white; }
 .places-list { padding: 8px 12px 80px; display: flex; flex-direction: column; gap: 10px; }
 
 .place-card {
-  background: white; border-radius: 12px; padding: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  background: var(--sp-card); border-radius: 12px; padding: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.06);
   .badge-row { display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
   .type-badge { font-size: 11px; display: flex; align-items: center; gap: 3px; ion-icon { font-size: 12px; } }
-  .place-name { font-size: 15px; font-weight: 600; color: #1A1814; margin-bottom: 4px; }
-  .place-address { font-size: 12px; color: #7A7570; display: flex; align-items: center; gap: 4px; margin-bottom: 6px; ion-icon { font-size: 14px; color: #C4531E; } }
-  .opening-hours { font-size: 12px; color: #7A7570; display: flex; align-items: center; gap: 4px; margin-bottom: 6px; ion-icon { font-size: 14px; } }
+  .place-name { font-size: 15px; font-weight: 600; color: var(--sp-text); margin-bottom: 4px; }
+  .place-address { font-size: 12px; color: var(--sp-muted); display: flex; align-items: center; gap: 4px; margin-bottom: 6px; ion-icon { font-size: 14px; color: var(--sp-accent); } }
+  .opening-hours { font-size: 12px; color: var(--sp-muted); display: flex; align-items: center; gap: 4px; margin-bottom: 6px; ion-icon { font-size: 14px; } }
   .services { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 6px; }
   .service-tag { background: #EEEDFE; color: #3C3489; font-size: 11px; padding: 2px 8px; border-radius: 12px; font-weight: 500; }
-  .languages { font-size: 11px; color: #7A7570; display: flex; align-items: center; gap: 4px; margin-bottom: 8px; ion-icon { font-size: 13px; } }
+  .languages { font-size: 11px; color: var(--sp-muted); display: flex; align-items: center; gap: 4px; margin-bottom: 8px; ion-icon { font-size: 13px; } }
   .call-row { display: flex; gap: 8px; }
 }

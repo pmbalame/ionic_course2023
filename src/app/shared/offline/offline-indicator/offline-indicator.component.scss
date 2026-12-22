@@ -58,7 +58,7 @@
   }
 
   &.syncing {
-    background: var(--ion-color-primary, #e87d3a);
+    background: var(--ion-color-primary, var(--sp-accent));
   }
 
   &.failed {

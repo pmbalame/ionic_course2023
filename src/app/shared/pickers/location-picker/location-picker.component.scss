@@ -4,7 +4,7 @@
   height: 220px;
   border: 1.5px dashed #d0c4b6;
   border-radius: 14px;
-  background: #ffffff;
+  background: var(--sp-card);
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -48,7 +48,7 @@
   gap: 6px;
   padding: 8px 12px;
   font-size: 0.85rem;
-  background: #ffffff;
+  background: var(--sp-card);
 }
 
 .change {

@@ -26,7 +26,7 @@ ion-content.profile-content {
   margin-bottom: 20px;
   padding: 20px 22px;
   border-radius: 18px;
-  background: linear-gradient(135deg, #c4531e, #a8431a);
+  background: linear-gradient(135deg, var(--sp-accent), #a8431a);
   color: #fff;
   box-shadow: 0 8px 24px rgba(196, 83, 30, 0.28);
 }
@@ -82,7 +82,7 @@ ion-list.card {
   margin: 0 0 20px;
   padding: 20px 22px 8px;
   border-radius: 18px;
-  background: #fff;
+  background: var(--sp-card);
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.07);
 }
 
@@ -123,14 +123,14 @@ ion-item.field {
   --min-height: 58px;
   --padding-start: 14px;
   --inner-padding-end: 12px;
-  --detail-icon-color: #c4531e;
+  --detail-icon-color: var(--sp-accent);
   --detail-icon-opacity: 1;
   margin: 0;
   transition: box-shadow 0.15s;
 
   // orange ring while a field is being edited
   &.item-has-focus {
-    --border-color: #c4531e;
+    --border-color: var(--sp-accent);
     box-shadow: 0 0 0 3px rgba(196, 83, 30, 0.15);
   }
 
@@ -174,7 +174,7 @@ ion-item.field--picker {
 /* ---------- Save bar ---------- */
 ion-footer.save-bar {
   border-top: 1px solid rgba(0, 0, 0, 0.08);
-  background: #fff;
+  background: var(--sp-card);
 }
 
 .save-bar-inner {
@@ -184,7 +184,7 @@ ion-footer.save-bar {
 }
 
 .save-btn {
-  --background: #c4531e;
+  --background: var(--sp-accent);
   --background-hover: #b04b1b;
   --background-activated: #9c4217;
   --color: #fff;
@@ -199,7 +199,7 @@ ion-footer.save-bar {
 
   // the app's global button style paints every ion-button, so style the real inner button
   &::part(native) {
-    background: #c4531e !important;
+    background: var(--sp-accent) !important;
     color: #fff !important;
     border-radius: 999px;
   }
@@ -268,7 +268,7 @@ ion-footer.save-bar {
 
   strong {
     font-size: 0.95rem;
-    color: #1a1a2e;
+    color: var(--sp-text);
   }
 
   span {
@@ -286,7 +286,7 @@ ion-footer.save-bar {
   padding: 9px 18px;
   border: 1.5px solid rgba(0, 0, 0, 0.12);
   border-radius: 999px;
-  background: #fff;
+  background: var(--sp-card);
   color: #6f6760;
   font: inherit;
   font-size: 0.85rem;
@@ -295,12 +295,12 @@ ion-footer.save-bar {
   transition: border-color 0.15s, background 0.15s, color 0.15s;
 
   &:hover {
-    border-color: #c4531e;
+    border-color: var(--sp-accent);
   }
 
   &.active {
-    border-color: #c4531e;
-    background: #c4531e;
+    border-color: var(--sp-accent);
+    background: var(--sp-accent);
     color: #fff;
   }
 }
@@ -333,7 +333,7 @@ ion-footer.save-bar {
 
   ion-icon {
     font-size: 1.1rem;
-    color: #c4531e;
+    color: var(--sp-accent);
   }
 }
 
@@ -348,8 +348,8 @@ ion-footer.save-bar {
   padding: 12px 18px;
   border: 1.5px solid rgba(0, 0, 0, 0.12);
   border-radius: 12px;
-  background: #fff;
-  color: #1a1a2e;
+  background: var(--sp-card);
+  color: var(--sp-text);
   font: inherit;
   font-size: 0.9rem;
   font-weight: 600;
@@ -357,11 +357,11 @@ ion-footer.save-bar {
   transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
 
   &:hover {
-    border-color: #c4531e;
+    border-color: var(--sp-accent);
   }
 
   &.selected {
-    border-color: #c4531e;
+    border-color: var(--sp-accent);
     background: #fff4ee;
     color: #a8431a;
     box-shadow: 0 0 0 3px rgba(196, 83, 30, 0.15);
@@ -397,7 +397,7 @@ ion-footer.save-bar {
 .proof-title {
   font-size: 0.95rem;
   font-weight: 700;
-  color: #1a1a2e;
+  color: var(--sp-text);
 }
 
 .proof-help {
@@ -415,8 +415,8 @@ ion-footer.save-bar {
   padding: 20px 12px;
   border: none;
   border-radius: 12px;
-  background: #fff;
-  color: #c4531e;
+  background: var(--sp-card);
+  color: var(--sp-accent);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
@@ -442,12 +442,12 @@ ion-footer.save-bar {
   gap: 12px;
   padding: 12px 14px;
   border-radius: 12px;
-  background: #fff;
+  background: var(--sp-card);
 
   ion-icon {
     flex: 0 0 auto;
     font-size: 1.8rem;
-    color: #c4531e;
+    color: var(--sp-accent);
   }
 }
 
@@ -474,7 +474,7 @@ ion-footer.save-bar {
   padding: 6px 8px;
   border: none;
   background: none;
-  color: #c4531e;
+  color: var(--sp-accent);
   font: inherit;
   font-size: 0.82rem;
   font-weight: 600;
@@ -507,6 +507,6 @@ ion-footer.save-bar {
 
   ion-icon {
     font-size: 1.6rem;
-    color: #c4531e;
+    color: var(--sp-accent);
   }
 }

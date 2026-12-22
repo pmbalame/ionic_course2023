@@ -40,7 +40,7 @@ ion-segment-button {
   @include stayplus-font-body;
   color: #fff !important;
   --color: #fff;
-  --background: #c4531e;
+  --background: var(--sp-accent);
   --background-hover: #b04b1b;
   --background-focused: #b04b1b;
   --background-activated: #9c4217;
@@ -57,7 +57,7 @@ ion-segment-button {
   // Style the real inner <button> directly: Ionic's default toolbar colours
   // (white pill, dark text) cannot override this.
   &::part(native) {
-    background: #c4531e !important;
+    background: var(--sp-accent) !important;
     color: #fff !important;
     border-radius: 999px;
     box-shadow: 0 4px 14px rgba(196, 83, 30, 0.4);
@@ -209,7 +209,7 @@ ion-segment-button {
     transition: color 0.15s;
 
     &:hover {
-      color: var(--stayplus-accent-1, #c4531e);
+      color: var(--stayplus-accent-1, var(--sp-accent));
     }
   }
 }

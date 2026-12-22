@@ -8,7 +8,7 @@
 
 ion-input,
 ion-textarea {
-  --background: #ffffff;
+  --background: var(--sp-card);
   --border-radius: 12px;
 }
 

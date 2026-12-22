@@ -6,15 +6,20 @@ import { Subscription } from 'rxjs';
 
 import { BrandingService } from '../shared/saas/branding.service';
 import {
-  cleanDomain, CURRENCIES, currencyOf, Entity, EntityTheme, formatMoney, isHexColor, ServiceId, SERVICES, serviceOn,
-  slugify, STAYPLUS_THEME, THEME_PRESETS, whatsappLink
+  cleanDomain, CURRENCIES, currencyOf, Entity, formatMoney, ServiceId, SERVICES, serviceOn, slugify, whatsappLink
 } from '../shared/saas/entity.model';
+import {
+  FullTheme, isHexColor, presetTheme, resolveTheme, STAYPLUS_THEME, THEME_CORNERS, THEME_FONTS, THEME_PRESETS, ThemeCorners, ThemeFont, ThemeMode
+} from '../shared/saas/theme';
 import { EntityService, OfferPrice } from '../shared/saas/entity.service';
 import { PlanService } from '../shared/saas/plan.service';
 import { ENTITY_PLANS, LimitCheck } from '../shared/saas/plans';
 
 /** Max side of the stored logo, in pixels. Small, so it travels fast and works offline. */
 const LOGO_SIZE = 256;
+
+/** Colours a Premium entity can pick itself. */
+type ColorField = 'primary' | 'secondary' | 'accent' | 'toolbar' | 'background';
 
 /** Tabs of the settings page. */
 export type EntityTab = 'brand' | 'services' | 'prices' | 'domain';
@@ -26,6 +31,10 @@ export type EntityTab = 'brand' | 'services' | 'prices' | 'domain';
 })
 export class EntityPage implements OnInit, OnDestroy {
   readonly presets = THEME_PRESETS;
+  readonly fonts = (Object.keys(THEME_FONTS) as ThemeFont[]).map(id => ({ id, ...THEME_FONTS[id] }));
+  readonly corners = (Object.keys(THEME_CORNERS) as ThemeCorners[]).map(id => ({ id, ...THEME_CORNERS[id] }));
+  /** Colours a Premium entity can pick itself. */
+  readonly colorFields: ColorField[] = ['primary', 'secondary', 'accent', 'toolbar', 'background'];
   readonly plans = ENTITY_PLANS;
   readonly services = SERVICES;
   readonly currencies = CURRENCIES;
@@ -49,7 +58,7 @@ export class EntityPage implements OnInit, OnDestroy {
     phone: '',
     email: '',
     logo: '',
-    theme: { ...STAYPLUS_THEME } as EntityTheme,
+    theme: { ...STAYPLUS_THEME } as FullTheme,
     services: {} as Partial<Record<ServiceId, boolean>>
   };
 
@@ -101,7 +110,7 @@ export class EntityPage implements OnInit, OnDestroy {
         phone: e.phone || '',
         email: e.email || '',
         logo: e.logo || '',
-        theme: { ...STAYPLUS_THEME, ...e.theme },
+        theme: resolveTheme(e.theme),
         services: { ...(e.services || {}) }
       };
       this.currency = currencyOf(e);
@@ -301,25 +310,40 @@ export class EntityPage implements OnInit, OnDestroy {
 
   /* ---------------------------- theme ---------------------------- */
 
-  /** Applies a ready-made theme. */
+  /** Applies a ready-made theme (keeps the chosen font and corners). */
   choosePreset(id: string) {
-    const p = this.presets.find(x => x.id === id);
+    const p = this.presets.find(x => x.preset === id);
     if (p) {
-      this.form.theme = { preset: p.id, primary: p.primary, secondary: p.secondary };
+      this.form.theme = { ...presetTheme(p), font: this.form.theme.font, corners: this.form.theme.corners };
       this.branding.applyTheme(this.form.theme);
     }
   }
 
-  /** Own colour (Premium only). */
-  async onCustomColor(which: 'primary' | 'secondary', value: string) {
+  /** Light/dark mode, font or corners (free for every plan). */
+  setOption(key: 'mode', value: ThemeMode): void;
+  setOption(key: 'font', value: ThemeFont): void;
+  setOption(key: 'corners', value: ThemeCorners): void;
+  setOption(key: 'mode' | 'font' | 'corners', value: string) {
+    this.form.theme = resolveTheme({ ...this.form.theme, [key]: value });
+    this.branding.applyTheme(this.form.theme);
+  }
+
+  /** Own colour (Premium only). The current colours become a 'custom' theme. */
+  async onCustomColor(which: ColorField, value: string) {
     if (!this.isPremium) {
       await this.showPremiumOnly();
       return;
     }
     if (isHexColor(value)) {
-      this.form.theme = { ...this.form.theme, preset: 'custom', [which]: value };
+      this.form.theme = resolveTheme({ ...this.form.theme, preset: 'custom', [which]: value });
       this.branding.applyTheme(this.form.theme);
     }
+  }
+
+  /** Back to the Stay+ default (Tropical beach). */
+  resetTheme() {
+    this.form.theme = { ...STAYPLUS_THEME };
+    this.branding.applyTheme(this.form.theme);
   }
 
   /** "Only for Premium" box with a link to the plans. */

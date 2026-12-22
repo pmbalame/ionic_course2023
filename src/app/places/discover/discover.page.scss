@@ -1,12 +1,11 @@
 // discover.page.scss — Capulana theme
 
 ion-content {
-  --background: #F5F0E8;
+  --background: var(--sp-bg);
 }
 
 ion-toolbar {
-  --background: #1A1814;
-  --color: white;
+  --background: var(--sp-toolbar); --color: var(--sp-toolbar-text);
 }
 
 // Capulana stripe
@@ -14,7 +13,7 @@ ion-toolbar:first-child::after {
   content: '';
   display: block;
   height: 3px;
-  background: linear-gradient(90deg, #C4531E 33%, #E8A020 33% 66%, #0D3D30 66%);
+  background: var(--sp-stripe);
   position: absolute;
   bottom: 0; left: 0; right: 0;
 }
@@ -46,8 +45,8 @@ ion-skeleton-text {
   text-align: center;
 
   .empty-icon { font-size: 64px; margin-bottom: 16px; }
-  h3 { font-size: 18px; font-weight: 600; color: #1A1814; margin-bottom: 8px; }
-  p  { font-size: 14px; color: #7A7570; line-height: 1.5; max-width: 260px; }
+  h3 { font-size: 18px; font-weight: 600; color: var(--sp-text); margin-bottom: 8px; }
+  p  { font-size: 14px; color: var(--sp-muted); line-height: 1.5; max-width: 260px; }
 }
 
 .tenant-banner {

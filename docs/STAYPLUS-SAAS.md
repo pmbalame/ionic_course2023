@@ -100,7 +100,7 @@ do cliente não é guardado. Se o serviço não responder a tempo, o pagamento f
 
 | Separador | O que a entidade controla |
 |---|---|
-| **Marca** | Nome, logotipo, tema (6 temas; cores próprias = Premium), contactos |
+| **Marca** | Nome, logotipo, tema (14 temas prontos, modo claro/escuro, letra, cantos; cores próprias = Premium), contactos |
 | **Serviços** | Liga/desliga para os seus clientes: chat, WhatsApp, avaliações, sorteios, refeições e os guias da cidade (emprego, saúde, educação, eventos...). O que estiver desligado desaparece do menu, das suas ofertas e das reservas, e a página fica bloqueada (`serviceGuard`) |
 | **Preços** | Moeda (MZN, USD, EUR, ZAR...) e preço de cada oferta, tudo num só ecrã |
 | **Domínio** | Link dedicado (`?entity=slug`) e **domínio próprio** (Premium) |
@@ -142,3 +142,14 @@ Para Android, descarregue também o `google-services.json` do projecto de produ�
 ## Regras da base de dados
 
 Edite `scripts/build-rules.py` (legível) e gere o `database.rules.json` com `python3 scripts/build-rules.py`.
+
+## Temas
+
+- **Tema padrão: Praia tropical** (mar turquesa, areia, coral). É o aspecto do Stay+ e de qualquer entidade sem tema escolhido.
+- Tudo vem de `src/app/shared/saas/theme.ts`: `THEME_PRESETS` (14 temas prontos), `resolveTheme()` (preenche o que falta) e `themeVars()` (gera as variáveis CSS).
+- As páginas usam só variáveis: `--sp-accent` (cor principal), `--sp-secondary`, `--sp-highlight`, `--sp-toolbar`, `--sp-bg`, `--sp-card`, `--sp-text`, `--sp-muted`, `--sp-radius`, `--sp-font-body`/`--sp-font-head`. Não escreva cores fixas nas páginas.
+- `src/theme/variables.scss` tem o tema padrão (gerado por `themeVars()`), para o primeiro ecrã já sair com as cores certas.
+- **Grátis:** temas prontos, modo claro/escuro, letra (Moderna, Clássica, Arredondada, Simples) e cantos (Suaves, Redondos, Rectos).
+- **Premium:** cores próprias (principal, secundária, destaque, barra do topo, fundo).
+- Entidades antigas com o tema `stayplus` passam automaticamente para Praia tropical.
+- As letras vêm do Google Fonts (em `src/index.html`). Sem internet a app usa as letras do sistema; o aspecto não se estraga.

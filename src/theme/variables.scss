@@ -1,26 +1,79 @@
+/* Default theme of Stay+: Tropical beach (turquoise sea, sand, coral sunset).
+   Generated from src/app/shared/saas/theme.ts (themeVars). Entity themes override these at run time. */
 :root {
-  --ion-color-primary: #E87D3A;
-  --ion-color-primary-rgb: 232,125,58;
+  --ion-color-primary: #087F8C;
+  --ion-color-primary-rgb: 8,127,140;
   --ion-color-primary-contrast: #ffffff;
-  --ion-color-primary-shade: #cc6e33;
-  --ion-color-primary-tint: #ea8a4e;
-
-  --ion-color-secondary: #2E6B5E;
-  --ion-color-secondary-rgb: 46,107,94;
+  --ion-color-primary-contrast-rgb: 255,255,255;
+  --ion-color-primary-shade: #07707b;
+  --ion-color-primary-tint: #218c98;
+  --ion-color-secondary: #F26B4F;
+  --ion-color-secondary-rgb: 242,107,79;
   --ion-color-secondary-contrast: #ffffff;
-  --ion-color-secondary-shade: #285e53;
-  --ion-color-secondary-tint: #437a6e;
-
-  --ion-background-color: #F5F0EA;
-  --ion-text-color: #1a1a2e;
+  --ion-color-secondary-contrast-rgb: 255,255,255;
+  --ion-color-secondary-shade: #d55e46;
+  --ion-color-secondary-tint: #f37a61;
+  --ion-color-tertiary: #FFC857;
+  --ion-color-tertiary-rgb: 255,200,87;
+  --ion-color-tertiary-contrast: #000000;
+  --ion-color-tertiary-contrast-rgb: 0,0,0;
+  --ion-color-tertiary-shade: #e0b04d;
+  --ion-color-tertiary-tint: #ffce68;
+  --ion-color-light: #f1e9db;
+  --ion-color-light-rgb: 241,233,219;
+  --ion-color-light-contrast: #000000;
+  --ion-color-light-contrast-rgb: 0,0,0;
+  --ion-color-light-shade: #d4cdc1;
+  --ion-color-light-tint: #f2ebdf;
+  --sp-accent: #087F8C;
+  --sp-secondary: #F26B4F;
+  --sp-highlight: #FFC857;
+  --sp-highlight-text: #000000;
+  --sp-toolbar: #06627A;
+  --sp-toolbar-text: #ffffff;
+  --sp-bg: #FBF3E4;
+  --sp-card: #ffffff;
+  --sp-text: #032c37;
+  --sp-muted: #6b8080;
+  --sp-border: rgba(0,0,0,0.08);
+  --sp-stripe: linear-gradient(90deg, #087F8C 0% 33%, #FFC857 33% 66%, #F26B4F 66% 100%);
+  --sp-font-body: 'DM Sans', sans-serif;
+  --sp-font-head: 'Playfair Display', serif;
+  --sp-radius: 12px;
+  --sp-radius-sm: 8px;
+  --ion-font-family: 'DM Sans', sans-serif;
+  --ion-background-color: #FBF3E4;
+  --ion-background-color-rgb: 251,243,228;
+  --ion-text-color: #032c37;
+  --ion-text-color-rgb: 3,44,55;
   --ion-card-background: #ffffff;
-
-  --ion-toolbar-background: #2E6B5E;
+  --ion-item-background: #ffffff;
+  --ion-overlay-background-color: #ffffff;
+  --ion-toolbar-background: #06627A;
   --ion-toolbar-color: #ffffff;
   --ion-tab-bar-background: #ffffff;
-  --ion-tab-bar-color: #999;
-  --ion-tab-bar-color-selected: var(--sp-accent, #E87D3A);
-
-  --ion-item-background: #ffffff;
-  --ion-border-color: #e0d8cf;
+  --ion-tab-bar-color: #738685;
+  --ion-tab-bar-color-selected: #087F8C;
+  --ion-border-color: #e2dbcd;
+  --ion-color-medium: #667c7c;
+  --ion-color-medium-shade: #4d686b;
+  --ion-color-step-50: #efe9db;
+  --ion-color-step-100: #e2dfd3;
+  --ion-color-step-150: #d6d5ca;
+  --ion-color-step-200: #c9cbc1;
+  --ion-color-step-250: #bdc1b9;
+  --ion-color-step-300: #b1b7b0;
+  --ion-color-step-350: #a4ada7;
+  --ion-color-step-400: #98a39f;
+  --ion-color-step-450: #8b9996;
+  --ion-color-step-500: #7f908e;
+  --ion-color-step-550: #738685;
+  --ion-color-step-600: #667c7c;
+  --ion-color-step-650: #5a7274;
+  --ion-color-step-700: #4d686b;
+  --ion-color-step-750: #415e62;
+  --ion-color-step-800: #35545a;
+  --ion-color-step-850: #284a51;
+  --ion-color-step-900: #1c4048;
+  --ion-color-step-950: #0f3640;
 }

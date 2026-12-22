@@ -9,306 +9,137 @@
 @import '~@ionic/angular/css/text-transformation.css';
 @import '~@ionic/angular/css/flex-utils.css';
 
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500&display=swap');
+/* Fonts are loaded in src/index.html (a failed font download must never block these styles). */
 
-* {
-  font-family: 'DM Sans', sans-serif;
+/* ═══════════════════════════════════════════════════════════
+   STAY+ LOOK — every colour, font and corner comes from the theme.
+   Default: Tropical beach (src/theme/variables.scss).
+   An entity's theme replaces the variables at run time (BrandingService.applyTheme).
+   --sp-accent  main colour      --sp-secondary  second colour   --sp-highlight  small touches
+   --sp-toolbar header bar       --sp-bg  page   --sp-card  cards --sp-text / --sp-muted  text
+   ═══════════════════════════════════════════════════════════ */
+
+* { font-family: var(--sp-font-body, 'DM Sans', sans-serif); }
+
+h1, h2, h3, ion-title, ion-card-title, .card-title {
+  font-family: var(--sp-font-head, 'Playfair Display', serif);
+  letter-spacing: -0.2px;
 }
 
-h1, h2, h3, ion-title, .card-title {
-  font-family: 'Playfair Display', serif;
-  letter-spacing: -0.3px;
-}
+body { color: var(--sp-text); }
 
-ion-content {
-  --background: #F5F0EA;
-}
+ion-content { --background: var(--sp-bg); }
 
-ion-card {
-  border-radius: 18px;
-  box-shadow: 0 4px 20px rgba(0,0,0,0.08);
-  overflow: hidden;
-  margin: 12px;
-}
-
-ion-card-title {
-  font-family: 'Playfair Display', serif;
-  font-size: 1.2rem;
-  color: #1a1a2e;
-}
-
-ion-card-subtitle {
-  color: var(--sp-accent, #E87D3A);
-  font-weight: 500;
-  font-size: 0.85rem;
-}
-
-ion-item {
-  --border-radius: 12px;
-  --background: #ffffff;
-  margin-bottom: 8px;
-}
-
-ion-button {
-  --border-radius: 12px;
-  font-weight: 500;
-  letter-spacing: 0.5px;
-}
-
-ion-segment {
-  --background: #e8e0d8;
-  border-radius: 12px;
-  padding: 4px;
-  margin: 12px;
-}
-
-ion-segment-button {
-  --border-radius: 10px;
-  --color: #888;
-  --color-checked: #ffffff;
-  --background-checked: var(--sp-accent, #E87D3A);
-  font-weight: 500;
-  font-size: 0.8rem;
-  text-transform: uppercase;
-  letter-spacing: 0.8px;
-}
-
+/* ── HEADER BAR (with the theme stripe under it) ── */
 ion-toolbar {
-  --background: #2E6B5E;
-  --color: #ffffff;
+  --background: var(--sp-toolbar);
+  --color: var(--sp-toolbar-text);
   --border-width: 0;
-  padding: 4px 0;
-}
-
-ion-back-button {
-  color: #ffffff;
-}
-
-ion-tab-bar {
-  border-top: 1px solid #e0d8cf;
-  padding: 4px 0;
-  box-shadow: 0 -4px 12px rgba(0,0,0,0.06);
-}
-
-ion-list {
-  background: transparent;
-  padding: 8px 12px;
-}
-
-ion-list ion-item {
-  --background: #ffffff;
-  --border-radius: 14px;
-  margin-bottom: 8px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-}
-
-ion-avatar {
-  border-radius: 10px !important;
-}
-
-/* ═══════════════════════════════════════════
-   STAYDISCOVER — CAPULANA THEME
-   Dark charcoal · Rust · Capulana gold
-   ═══════════════════════════════════════════ */
-
-:root {
-  --sd-charcoal:    #1A1814;
-  --sd-rust:        #C4531E;
-  --sd-rust-light:  #F0997B;
-  --sd-gold:        #E8A020;
-  --sd-gold-light:  #FAEEDA;
-  --sd-forest:      #0D3D30;
-  --sd-ocean:       #1D9E75;
-  --sd-sand:        #F5F0E8;
-  --sd-white:       #FFFFFF;
-  --sd-muted:       #7A7570;
-
-  /* Ionic overrides */
-  --ion-color-primary:          #C4531E;
-  --ion-color-primary-rgb:      196, 83, 30;
-  --ion-color-primary-contrast: #FFFFFF;
-  --ion-color-primary-shade:    #993C1D;
-  --ion-color-primary-tint:     #D85A30;
-
-  --ion-color-secondary:          #E8A020;
-  --ion-color-secondary-rgb:      232, 160, 32;
-  --ion-color-secondary-contrast: #412402;
-  --ion-color-secondary-shade:    #BA7517;
-  --ion-color-secondary-tint:     #EF9F27;
-
-  --ion-color-dark:          #1A1814;
-  --ion-color-dark-rgb:      26, 24, 20;
-  --ion-color-dark-contrast: #FFFFFF;
-  --ion-color-dark-shade:    #0D0C0A;
-  --ion-color-dark-tint:     #2A2520;
-
-  --ion-background-color:     #F5F0E8;
-  --ion-background-color-rgb: 245, 240, 232;
-  --ion-text-color:           #1A1814;
-  --ion-text-color-rgb:       26, 24, 20;
-
-  --ion-font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
-}
-
-/* ── TOOLBAR (header bars) ── */
-ion-toolbar {
-  --background: #1A1814;
-  --color:      #FFFFFF;
   --border-color: transparent;
+  padding: 4px 0;
 }
-
-/* Capulana stripe under every toolbar */
-ion-toolbar::after {
+ion-header ion-toolbar:last-of-type::after {
   content: '';
-  display: block;
+  position: absolute; left: 0; right: 0; bottom: 0;
   height: 3px;
-  background: linear-gradient(
-    90deg,
-    #C4531E 0% 33%,
-    #E8A020 33% 66%,
-    #0D3D30 66% 100%
-  );
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
+  background: var(--sp-stripe);
 }
-
-ion-title {
-  color: #FFFFFF;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-}
+ion-title { color: var(--sp-toolbar-text); font-weight: 600; }
+ion-back-button, ion-toolbar ion-menu-button { --color: var(--sp-toolbar-text); color: var(--sp-toolbar-text); }
+ion-toolbar ion-button { --color: var(--sp-toolbar-text); }
+ion-toolbar ion-searchbar { --background: var(--sp-card); --color: var(--sp-text); }
 
 /* ── TAB BAR ── */
 ion-tab-bar {
-  --background:        #1A1814;
-  --color:             rgba(255,255,255,0.5);
-  --color-selected:    #E8A020;
-  --border-color:      #2A2520;
+  --background: var(--sp-card);
+  --color: var(--sp-muted);
+  --color-selected: var(--sp-accent);
+  --border: 0;
   border-top: 3px solid transparent;
-  border-image: linear-gradient(90deg, #C4531E 33%, #E8A020 33% 66%, #0D3D30 66%) 1;
+  border-image: var(--sp-stripe) 1;
+  padding: 4px 0;
+  box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.06);
 }
-
-ion-tab-button {
-  --color:          rgba(255,255,255,0.5);
-  --color-selected: #E8A020;
-}
+ion-tab-button { --color: var(--sp-muted); --color-selected: var(--sp-accent); }
 
 /* ── BUTTONS ── */
-ion-button[color="primary"],
-ion-button:not([color]) {
-  --background:         #C4531E;
-  --background-hover:   #993C1D;
-  --background-activated: #993C1D;
-  --color:              #FFFFFF;
-  --border-radius:      8px;
-  font-weight: 600;
-  letter-spacing: 0.03em;
-}
+ion-button { --border-radius: var(--sp-radius-sm); font-weight: 600; letter-spacing: 0.03em; }
+ion-button[color="secondary"] { --border-radius: var(--sp-radius-sm); }
+ion-fab-button { --background: var(--sp-accent); --color: var(--ion-color-primary-contrast); }
 
-ion-button[color="secondary"] {
-  --background:         #E8A020;
-  --color:              #412402;
-  --border-radius:      8px;
-  font-weight: 600;
-}
-
-/* ── SEGMENT (ALL PLACES / BOOKABLE) ── */
+/* ── SEGMENTS ── */
 ion-segment {
-  --background: rgba(26,24,20,0.06);
+  --background: rgba(var(--ion-text-color-rgb), 0.06);
+  border-radius: var(--sp-radius);
+  padding: 4px;
 }
-
 ion-segment-button {
-  --color:               #7A7570;
-  --color-checked:       #FFFFFF;
-  /* --sp-accent = the entity's colour (set by BrandingService); Stay+ keeps #C4531E */
-  --background-checked:  var(--sp-accent, #C4531E);
-  --indicator-color:     var(--sp-accent, #C4531E);
+  --border-radius: var(--sp-radius-sm);
+  --color: var(--sp-muted);
+  --color-checked: var(--ion-color-primary-contrast);
+  --background-checked: var(--sp-accent);
+  --indicator-color: var(--sp-accent);
   font-weight: 500;
   font-size: 13px;
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }
 
-/* ── CARDS ── */
+/* ── CARDS & LISTS ── */
 ion-card {
-  --background:    #FFFFFF;
-  border-radius:   12px;
-  border:          0.5px solid rgba(26,24,20,0.10);
-  box-shadow:      none;
-  overflow:        hidden;
+  --background: var(--sp-card);
+  --color: var(--sp-text);
+  border-radius: var(--sp-radius);
+  border: 0.5px solid var(--sp-border);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+  overflow: hidden;
+  margin: 12px;
 }
+ion-card-header { padding-bottom: 4px; }
+ion-card-title { font-size: 16px; font-weight: 600; color: var(--sp-text); }
+ion-card-subtitle { color: var(--sp-accent); font-weight: 500; font-size: 13px; }
 
-ion-card-header {
-  padding-bottom: 4px;
-}
-
-ion-card-title {
-  font-size:   16px;
-  font-weight: 600;
-  color:       #1A1814;
-}
-
-ion-card-subtitle {
-  color:       #C4531E;
-  font-weight: 500;
-  font-size:   13px;
-}
-
-/* Left accent stripe on list items */
 ion-item {
-  --background:           #FFFFFF;
-  --border-color:         rgba(26,24,20,0.08);
-  --padding-start:        16px;
-  --inner-padding-end:    16px;
+  --background: var(--sp-card);
+  --color: var(--sp-text);
+  --border-color: var(--sp-border);
+  --border-radius: var(--sp-radius-sm);
+  --padding-start: 16px;
+  --inner-padding-end: 16px;
 }
+ion-list { background: transparent; }
+ion-list-header { color: var(--sp-text); }
+ion-avatar { border-radius: var(--sp-radius-sm) !important; }
+ion-note { color: var(--sp-muted); }
 
 /* ── PRICE LABELS ── */
-.price-label {
-  color:       #C4531E;
-  font-weight: 600;
-  font-size:   14px;
-}
+.price-label { color: var(--sp-accent); font-weight: 600; font-size: 14px; }
 
 /* ── HEALTH BADGES ── */
 .health-badge-safe    { background: #E1F5EE; color: #085041; border-radius: 4px; padding: 2px 7px; font-size: 11px; font-weight: 500; }
 .health-badge-warning { background: #FAEEDA; color: #633806; border-radius: 4px; padding: 2px 7px; font-size: 11px; font-weight: 500; }
 .health-badge-blocked { background: #FAECE7; color: #712B13; border-radius: 4px; padding: 2px 7px; font-size: 11px; font-weight: 500; }
 
-/* ── CAPULANA DIVIDER ── */
-.capulana-divider {
+/* ── THEME STRIPE DIVIDER ── */
+.capulana-divider, .sp-divider {
   height: 3px;
-  background: linear-gradient(90deg, #C4531E 33%, #E8A020 33% 66%, #0D3D30 66%);
+  background: var(--sp-stripe);
   border-radius: 2px;
   margin: 12px 0;
 }
 
-/* ── BACK BUTTON ── */
-ion-back-button {
-  --color: #E8A020;
-}
+ion-spinner { color: var(--sp-accent); }
 
-/* ── SPINNER ── */
-ion-spinner {
-  color: #C4531E;
-}
+ion-toast { --background: var(--sp-toolbar); --color: var(--sp-toolbar-text); }
 
-/* ── TOAST ── */
-ion-toast {
-  --background: #1A1814;
-  --color:      #FFFFFF;
-}
-
-/* ── LOADING ── */
 ion-loading {
-  --background: #1A1814;
-  --spinner-color: #E8A020;
-  --message-color: #FFFFFF;
+  --background: var(--sp-card);
+  --spinner-color: var(--sp-accent);
+  --message-color: var(--sp-text);
 }
 
 .custom-loading {
-  --background: rgba(255, 255, 255, 0.95);
+  --background: rgba(var(--ion-background-color-rgb), 0.95);
   --spinner-color: transparent;
 
   .loading-logo {
@@ -372,7 +203,7 @@ ion-loading {
   }
 
   .alert-button-group {
-    border-top: 1px solid #eee;
+    border-top: 1px solid var(--sp-border);
     padding: 8px;
     
     .alert-button {
@@ -426,7 +257,7 @@ ion-loading {
 }
 
 .alert-button-group {
-  border-top: 1px solid #eee !important;
+  border-top: 1px solid var(--sp-border) !important;
   padding: 8px !important;
 
   .alert-button {
@@ -460,44 +291,44 @@ ion-loading {
   display: inline-flex; align-items: center; justify-content: center;
   position: relative; width: 48px; height: 48px;
   &::before, &::after { content: ''; position: absolute; border-radius: 50%; }
-  &::before { inset: 0; border: 3px solid transparent; border-top-color: #C4531E; animation: sd-spin 1.2s linear infinite; }
-  &::after  { inset: 8px; border: 3px solid transparent; border-top-color: #E8A020; animation: sd-spin 1.8s linear infinite reverse; }
-  .sd-dot { position: absolute; inset: 18px; border-radius: 50%; background: #1D9E75; animation: sd-pulse 1.2s ease-in-out infinite; }
+  &::before { inset: 0; border: 3px solid transparent; border-top-color: var(--sp-accent); animation: sd-spin 1.2s linear infinite; }
+  &::after  { inset: 8px; border: 3px solid transparent; border-top-color: var(--sp-highlight); animation: sd-spin 1.8s linear infinite reverse; }
+  .sd-dot { position: absolute; inset: 18px; border-radius: 50%; background: var(--sp-secondary); animation: sd-pulse 1.2s ease-in-out infinite; }
 }
 
 .sd-loading-overlay {
-  position: fixed; inset: 0; background: rgba(26,24,20,0.88);
+  position: fixed; inset: 0; background: rgba(var(--ion-background-color-rgb), 0.92);
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   z-index: 9999; gap: 20px; backdrop-filter: blur(4px);
-  .sd-loading-logo { width: 80px; height: 80px; object-fit: contain; animation: sd-breathe 2s ease-in-out infinite; filter: drop-shadow(0 4px 16px rgba(196,83,30,0.5)); }
-  .sd-loading-text { color: rgba(255,255,255,0.7); font-size: 13px; letter-spacing: 2px; font-family: Arial; }
+  .sd-loading-logo { width: 80px; height: 80px; object-fit: contain; animation: sd-breathe 2s ease-in-out infinite; filter: drop-shadow(0 4px 16px rgba(var(--ion-color-primary-rgb),0.5)); }
+  .sd-loading-text { color: var(--sp-muted); font-size: 13px; letter-spacing: 2px; font-family: Arial; }
 }
 
 ion-button.sd-submitting {
-  --background: #993C1D; --opacity: 0.85;
+  --background: var(--ion-color-primary-shade); --opacity: 0.85;
   position: relative; overflow: hidden;
   &::after { content: ''; position: absolute; top: 0; left: -100%; right: 0; bottom: 0;
-    background: linear-gradient(90deg, transparent 0%, rgba(232,160,32,0.3) 50%, transparent 100%);
+    background: linear-gradient(90deg, transparent 0%, rgba(var(--ion-color-tertiary-rgb),0.3) 50%, transparent 100%);
     animation: sd-shimmer 1.2s ease-in-out infinite; }
 }
 
 .sd-success-flash { animation: sd-flash 0.6s ease-out; }
 
 .sd-skeleton {
-  background: linear-gradient(90deg, #2A2520 25%, #3A3028 50%, #2A2520 75%);
+  background: linear-gradient(90deg, var(--ion-color-step-100) 25%, var(--ion-color-step-150) 50%, var(--ion-color-step-100) 75%);
   background-size: 200% 100%; animation: sd-skeleton-wave 1.5s ease-in-out infinite; border-radius: 8px;
 }
 
 .sd-progress {
-  height: 3px; background: #2A2520; border-radius: 2px; overflow: hidden;
+  height: 3px; background: var(--ion-color-step-100); border-radius: 2px; overflow: hidden;
   &::after { content: ''; display: block; height: 100%;
-    background: linear-gradient(90deg, #C4531E, #E8A020, #1D9E75);
+    background: var(--sp-stripe);
     animation: sd-progress 2s ease-in-out infinite; border-radius: 2px; }
 }
 
 @keyframes sd-spin         { to { transform: rotate(360deg); } }
 @keyframes sd-pulse        { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.4); opacity: 0.5; } }
-@keyframes sd-breathe      { 0%,100% { transform: scale(1); filter: drop-shadow(0 4px 16px rgba(196,83,30,0.5)); } 50% { transform: scale(1.08); filter: drop-shadow(0 8px 28px rgba(196,83,30,0.8)); } }
+@keyframes sd-breathe      { 0%,100% { transform: scale(1); filter: drop-shadow(0 4px 16px rgba(var(--ion-color-primary-rgb),0.5)); } 50% { transform: scale(1.08); filter: drop-shadow(0 8px 28px rgba(var(--ion-color-primary-rgb),0.8)); } }
 @keyframes sd-shimmer      { 0% { left: -100%; } 100% { left: 100%; } }
 @keyframes sd-flash        { 0% { background: rgba(29,158,117,0.4); } 100% { background: transparent; } }
 @keyframes sd-skeleton-wave{ 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
@@ -509,15 +340,15 @@ ion-modal.date-picker-modal {
   --width: min(360px, 92vw);
   --height: min(560px, 90vh);
   --border-radius: 18px;
-  --background: #ffffff;
+  --background: var(--sp-card);
   --box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
   --backdrop-opacity: 0.45;
 
   ion-datetime {
     width: 100%;
     height: 100%;
-    --background: #ffffff;
-    --background-rgb: 255, 255, 255;
+    --background: var(--sp-card);
+    --background-rgb: var(--ion-background-color-rgb);
   }
 }
 

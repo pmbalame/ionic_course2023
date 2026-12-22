@@ -14,7 +14,7 @@
     <p class="intro" *ngIf="!entity">{{ 'entity.setupIntro' | translate }}</p>
 
     <!-- Live preview -->
-    <div class="preview" [style.--pv-primary]="form.theme.primary" [style.--pv-secondary]="form.theme.secondary">
+    <div class="preview">
       <div class="preview__bar">
         <img *ngIf="form.logo" [src]="form.logo" alt="logo" />
         <ion-icon *ngIf="!form.logo" name="storefront-outline"></ion-icon>
@@ -77,31 +77,56 @@
       </div>
     </ion-list>
 
-    <!-- Theme -->
+    <!-- Theme: presets, mode, font and corners are free; own colours are Premium -->
     <ion-list lines="none" class="block">
       <ion-list-header><ion-label>{{ 'entity.theme' | translate }}</ion-label></ion-list-header>
       <div class="presets">
-        <button type="button" class="preset" *ngFor="let p of presets" [class.preset--on]="form.theme.preset === p.id"
-          (click)="choosePreset(p.id)">
-          <span class="dot" [style.background]="p.primary"></span>
-          <span class="dot" [style.background]="p.secondary"></span>
-          <span class="preset__label">{{ p.label }}</span>
+        <button type="button" class="preset" *ngFor="let p of presets" [attr.data-preset]="p.preset"
+          [class.preset--on]="form.theme.preset === p.preset" (click)="choosePreset(p.preset)">
+          <span class="preset__swatch" [style.background]="p.background">
+            <span class="preset__bar" [style.background]="p.toolbar"></span>
+            <span class="preset__dots">
+              <i [style.background]="p.primary"></i><i [style.background]="p.secondary"></i><i [style.background]="p.accent"></i>
+            </span>
+          </span>
+          <span class="preset__label">{{ 'themes.' + p.preset | translate }}</span>
         </button>
       </div>
-      <div class="custom">
-        <label>
-          {{ 'entity.primaryColor' | translate }}
-          <input type="color" [value]="form.theme.primary" (click)="!isPremium && $event.preventDefault(); !isPremium && showPremiumOnly()"
-            (input)="onCustomColor('primary', $any($event.target).value)" />
-        </label>
-        <label>
-          {{ 'entity.secondaryColor' | translate }}
-          <input type="color" [value]="form.theme.secondary" (click)="!isPremium && $event.preventDefault(); !isPremium && showPremiumOnly()"
-            (input)="onCustomColor('secondary', $any($event.target).value)" />
-        </label>
+
+      <h4 class="opt-title">{{ 'entity.themeMode' | translate }}</h4>
+      <ion-segment class="opt-mode" [value]="form.theme.mode" (ionChange)="setOption('mode', $any($event.detail.value))">
+        <ion-segment-button value="light" data-mode="light"><ion-label>☀ {{ 'entity.modeLight' | translate }}</ion-label></ion-segment-button>
+        <ion-segment-button value="dark" data-mode="dark"><ion-label>☾ {{ 'entity.modeDark' | translate }}</ion-label></ion-segment-button>
+      </ion-segment>
+
+      <h4 class="opt-title">{{ 'entity.themeFont' | translate }}</h4>
+      <div class="chips">
+        <button type="button" class="chip" *ngFor="let f of fonts" [attr.data-font]="f.id" [class.chip--on]="form.theme.font === f.id"
+          [style.font-family]="f.head" (click)="setOption('font', f.id)">Aa · {{ 'themes.font_' + f.id | translate }}</button>
+      </div>
+
+      <h4 class="opt-title">{{ 'entity.themeCorners' | translate }}</h4>
+      <div class="chips">
+        <button type="button" class="chip" *ngFor="let c of corners" [attr.data-corners]="c.id" [class.chip--on]="form.theme.corners === c.id"
+          [style.border-radius]="c.radius" (click)="setOption('corners', c.id)">{{ 'themes.corners_' + c.id | translate }}</button>
+      </div>
+
+      <h4 class="opt-title">
+        {{ 'entity.customColors' | translate }}
         <ion-badge color="warning" *ngIf="!isPremium"><ion-icon name="star"></ion-icon> Premium</ion-badge>
+      </h4>
+      <div class="custom">
+        <label *ngFor="let c of colorFields">
+          <input type="color" [attr.data-color]="c" [value]="form.theme[c]"
+            (click)="!isPremium && $event.preventDefault(); !isPremium && showPremiumOnly()"
+            (input)="onCustomColor(c, $any($event.target).value)" />
+          {{ 'entity.color_' + c | translate }}
+        </label>
       </div>
       <p class="hint">{{ 'entity.themeHint' | translate }}</p>
+      <ion-button fill="clear" size="small" class="reset-theme" *ngIf="form.theme.preset !== 'tropical'" (click)="resetTheme()">
+        {{ 'entity.resetTheme' | translate }}
+      </ion-button>
     </ion-list>
 
     <!-- Contacts -->
