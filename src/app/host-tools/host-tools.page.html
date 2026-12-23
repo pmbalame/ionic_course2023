@@ -8,7 +8,7 @@
 <ion-content class="ion-padding">
   <div class="wrap">
     <div class="hero" *ngIf="entity; else noEntity">
-      <img *ngIf="entity.logo" [src]="entity.logo" alt="logo" />
+      <img [src]="entity.logo | entityLogo" [class.logo-placeholder]="!entity.logo" alt="logo" />
       <div>
         <h1>{{ entity.name }}</h1>
         <ion-badge [color]="plan === 'premium' ? 'warning' : 'medium'">{{ (plan === 'premium' ? 'plans.premium' : 'plans.free') | translate }}</ion-badge>
@@ -18,7 +18,7 @@
     </div>
     <ng-template #noEntity>
       <div class="hero">
-        <ion-icon name="storefront-outline"></ion-icon>
+        <img [src]="'' | entityLogo" class="logo-placeholder" alt="Stay+" />
         <div>
           <h1>{{ 'entity.setupTitle' | translate }}</h1>
           <p>{{ 'entity.setupIntro' | translate }}</p>

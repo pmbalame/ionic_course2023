@@ -10,11 +10,12 @@ import { RatingStarsComponent } from './rating/rating-stars.component';
 import { RateModalComponent } from './rating/rate-modal.component';
 import { SignaturePadComponent } from './signature-pad/signature-pad.component';
 import { MoneyPipe } from './money.pipe';
+import { EntityLogoPipe } from './entity-logo.pipe';
 
-/** Small shared pieces of the Stay+ SaaS layer (brand mark, ads, ratings, money...). */
+/** Small shared pieces of the Stay+ SaaS layer (brand mark, logo, ads, ratings, money...). */
 @NgModule({
-  declarations: [PoweredByComponent, AdSlotComponent, RatingStarsComponent, RateModalComponent, SignaturePadComponent, MoneyPipe],
+  declarations: [PoweredByComponent, AdSlotComponent, RatingStarsComponent, RateModalComponent, SignaturePadComponent, MoneyPipe, EntityLogoPipe],
   imports: [CommonModule, FormsModule, IonicModule, TranslateModule],
-  exports: [PoweredByComponent, AdSlotComponent, RatingStarsComponent, RateModalComponent, SignaturePadComponent, MoneyPipe]
+  exports: [PoweredByComponent, AdSlotComponent, RatingStarsComponent, RateModalComponent, SignaturePadComponent, MoneyPipe, EntityLogoPipe]
 })
 export class SaasModule {}

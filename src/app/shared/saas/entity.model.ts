@@ -9,6 +9,14 @@ import { EntityTheme } from './theme';
 export type { EntityTheme } from './theme';
 export { isHexColor, STAYPLUS_THEME, THEME_PRESETS } from './theme';
 
+/** The Stay+ logo: the brand of the platform, and the placeholder for entities without a logo. */
+export const STAYPLUS_LOGO = 'assets/logo/logo_256_transparent.png';
+
+/** The entity's own logo, or the Stay+ logo while it has none. */
+export function logoOf(logo?: string | null): string {
+  return logo || STAYPLUS_LOGO;
+}
+
 export interface Entity {
   id: string;
   ownerUid: string;

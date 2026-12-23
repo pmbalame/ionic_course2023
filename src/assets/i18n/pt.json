@@ -576,7 +576,7 @@
     "logo": "Logótipo",
     "chooseLogo": "Escolher logótipo",
     "removeLogo": "Remover",
-    "logoHint": "PNG ou JPG. É reduzido para 256 px.",
+    "logoHint": "PNG ou JPG. É reduzido para 256 px. Enquanto não enviar o seu, aparece o logótipo Stay+.",
     "theme": "Tema",
     "primaryColor": "Cor principal",
     "secondaryColor": "Cor secundária",

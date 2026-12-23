@@ -38,7 +38,7 @@
   <!-- ======================== The report ======================== -->
   <article class="report" *ngIf="entity && report && !isLoading">
     <header class="report__head">
-      <img *ngIf="entity.logo" [src]="entity.logo" alt="logo" />
+      <img [src]="entity.logo | entityLogo" alt="logo" />
       <div class="report__id">
         <h1>{{ entity.name }}</h1>
         <p>{{ 'reports.subtitle' | translate: { from: (from | date:'dd/MM/yyyy'), to: (to | date:'dd/MM/yyyy') } }}</p>

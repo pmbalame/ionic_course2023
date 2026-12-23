@@ -16,8 +16,7 @@
     <!-- Live preview -->
     <div class="preview">
       <div class="preview__bar">
-        <img *ngIf="form.logo" [src]="form.logo" alt="logo" />
-        <ion-icon *ngIf="!form.logo" name="storefront-outline"></ion-icon>
+        <img [src]="form.logo | entityLogo" alt="logo" />
         <span>{{ form.name || ('entity.namePlaceholder' | translate) }}</span>
       </div>
       <div class="preview__body">
@@ -61,8 +60,8 @@
       <ion-list-header><ion-label>{{ 'entity.logo' | translate }}</ion-label></ion-list-header>
       <div class="logo-row">
         <div class="logo-box">
-          <img *ngIf="form.logo" [src]="form.logo" alt="logo" />
-          <ion-icon *ngIf="!form.logo" name="image-outline"></ion-icon>
+          <!-- Stay+ logo until the entity uploads its own -->
+          <img [src]="form.logo | entityLogo" [class.logo-placeholder]="!form.logo" alt="logo" />
         </div>
         <div>
           <ion-button size="small" (click)="logoInput.click()">

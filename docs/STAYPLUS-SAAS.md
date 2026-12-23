@@ -153,3 +153,8 @@ Edite `scripts/build-rules.py` (legível) e gere o `database.rules.json` com `py
 - **Premium:** cores próprias (principal, secundária, destaque, barra do topo, fundo).
 - Entidades antigas com o tema `stayplus` passam automaticamente para Praia tropical.
 - As letras vêm do Google Fonts (em `src/index.html`). Sem internet a app usa as letras do sistema; o aspecto não se estraga.
+
+## Logótipo
+
+- O logótipo Stay+ (`STAYPLUS_LOGO` em `entity.model.ts`) é a marca da plataforma: entrada, menu do Stay+ e "Powered by Stay+".
+- Onde aparece o logótipo de uma entidade, use `[src]="entity.logo | entityLogo"`: sem logótipo próprio, mostra o logótipo Stay+ no lugar.

@@ -377,3 +377,6 @@ ion-modal.date-picker-modal {
   ion-content::part(scroll) { position: static !important; overflow: visible !important; }
   @page { margin: 14mm; }
 }
+
+/* Stay+ logo shown in place of an entity logo that was not uploaded yet */
+img.logo-placeholder { object-fit: contain; padding: 2px; }

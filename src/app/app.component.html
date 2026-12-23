@@ -6,8 +6,8 @@
         <ng-container *ngIf="brand$ | async as brand">
           <!-- Entity brand (tenant link / white-label, or the host's own entity) -->
           <div class="menu-title" *ngIf="brand.entity; else stayplusTitle">
-            <img *ngIf="brand.logo" [src]="brand.logo" alt="logo" class="menu-logo" />
-            <ion-icon *ngIf="!brand.logo" name="storefront-outline" class="menu-logo-icon"></ion-icon>
+            <!-- No logo yet: the Stay+ logo holds its place -->
+            <img [src]="brand.logo | entityLogo" [class.logo-placeholder]="!brand.logo" alt="logo" class="menu-logo" />
             <span class="menu-entity-name">{{ brand.name }}</span>
           </div>
           <app-powered-by *ngIf="brand.entity" [compact]="true"></app-powered-by>

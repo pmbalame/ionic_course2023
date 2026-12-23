@@ -38,8 +38,7 @@
 
       <!-- Provider -->
       <div class="provider" *ngIf="entity">
-        <img *ngIf="entity.logo" [src]="entity.logo" alt="logo" />
-        <ion-icon *ngIf="!entity.logo" name="storefront-outline" class="provider__icon"></ion-icon>
+        <img [src]="entity.logo | entityLogo" [class.logo-placeholder]="!entity.logo" alt="logo" />
         <div class="provider__text">
           <small>{{ 'placeDetail.offeredBy' | translate }}</small>
           <strong>{{ entity.name }}</strong>

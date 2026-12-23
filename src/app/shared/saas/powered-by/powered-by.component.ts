@@ -19,6 +19,10 @@ import { Component, Input } from '@angular/core';
     .sp-powered strong { color: #06627A; } /* Stay+ brand: deep sea */
     .sp-powered .plus { color: #F26B4F; } /* Stay+ brand: coral */
     :host-context(.sp-dark) .sp-powered strong { color: #2EC4B6; }
+    /* On the top bar: follow the bar's text colour so it stays readable */
+    :host-context(ion-toolbar) .sp-powered { color: var(--sp-toolbar-text); opacity: 0.85; }
+    :host-context(ion-toolbar) .sp-powered strong { color: var(--sp-toolbar-text); }
+    :host-context(ion-toolbar) .sp-powered .plus { color: var(--sp-highlight); }
     .sp-powered--compact { padding: 2px 0; font-size: 11px; }
   `]
 })

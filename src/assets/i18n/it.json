@@ -465,7 +465,7 @@
     "logo": "Logo",
     "chooseLogo": "Choose logo",
     "removeLogo": "Remove",
-    "logoHint": "PNG or JPG. It is resized to 256 px.",
+    "logoHint": "PNG or JPG. It is resized to 256 px. Until you upload yours, the Stay+ logo is shown.",
     "theme": "Theme",
     "primaryColor": "Main colour",
     "secondaryColor": "Secondary colour",

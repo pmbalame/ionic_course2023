@@ -19,7 +19,7 @@
 
   <!-- Tenant mode: the entity this app/link is dedicated to -->
   <div class="tenant-banner" *ngIf="tenant">
-    <img *ngIf="tenant.logo" [src]="tenant.logo" alt="logo" />
+    <img [src]="tenant.logo | entityLogo" [class.logo-placeholder]="!tenant.logo" alt="logo" />
     <div class="tenant-banner__text">
       <strong>{{ tenant.name }}</strong>
       <small *ngIf="tenant.city">{{ tenant.city }}</small>
