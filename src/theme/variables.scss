@@ -36,7 +36,7 @@
   --sp-text: #032c37;
   --sp-muted: #6b8080;
   --sp-border: rgba(0,0,0,0.08);
-  --sp-stripe: linear-gradient(90deg, #087F8C 0% 33%, #FFC857 33% 66%, #F26B4F 66% 100%);
+  --sp-stripe: linear-gradient(90deg, transparent, #FFC857 20%, #FFC857 80%, transparent);
   --sp-font-body: 'DM Sans', sans-serif;
   --sp-font-head: 'Playfair Display', serif;
   --sp-radius: 12px;

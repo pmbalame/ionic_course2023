@@ -201,7 +201,8 @@ export function themeVars(saved?: Partial<EntityTheme> | null): Record<string, s
     '--sp-text': text,
     '--sp-muted': mix(text, background, 0.42),
     '--sp-border': dark ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.08)',
-    '--sp-stripe': `linear-gradient(90deg, ${t.primary} 0% 33%, ${t.accent} 33% 66%, ${t.secondary} 66% 100%)`,
+    // Thin line under the header: one colour (the highlight) fading softly at both ends
+    '--sp-stripe': `linear-gradient(90deg, transparent, ${t.accent} 20%, ${t.accent} 80%, transparent)`,
     '--sp-font-body': font.body,
     '--sp-font-head': font.head,
     '--sp-radius': corners.radius,

@@ -41,7 +41,7 @@ ion-toolbar {
 ion-header ion-toolbar:last-of-type::after {
   content: '';
   position: absolute; left: 0; right: 0; bottom: 0;
-  height: 3px;
+  height: 2px;
   background: var(--sp-stripe);
 }
 ion-title { color: var(--sp-toolbar-text); font-weight: 600; }
@@ -54,9 +54,7 @@ ion-tab-bar {
   --background: var(--sp-card);
   --color: var(--sp-muted);
   --color-selected: var(--sp-accent);
-  --border: 0;
-  border-top: 3px solid transparent;
-  border-image: var(--sp-stripe) 1;
+  --border: 1px solid var(--sp-border);
   padding: 4px 0;
   box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.06);
 }

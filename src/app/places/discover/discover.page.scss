@@ -8,15 +8,6 @@ ion-toolbar {
   --background: var(--sp-toolbar); --color: var(--sp-toolbar-text);
 }
 
-// Capulana stripe
-ion-toolbar:first-child::after {
-  content: '';
-  display: block;
-  height: 3px;
-  background: var(--sp-stripe);
-  position: absolute;
-  bottom: 0; left: 0; right: 0;
-}
 
 ion-searchbar {
   padding-bottom: 8px;
