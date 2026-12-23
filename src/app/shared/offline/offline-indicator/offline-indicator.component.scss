@@ -23,7 +23,7 @@
   font-size: 0.82rem;
   line-height: 1.2;
   color: #fff;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 6px 18px rgba(2, 62, 88, 0.3);
 
   ion-icon {
     font-size: 1.1rem;
@@ -54,7 +54,10 @@
   }
 
   &.offline {
-    background: #3a3a3c;
+    /* offline: deep-ocean pill (theme top bar) */
+    background: var(--sp-toolbar-bg, #3a3a3c);
+    color: var(--sp-toolbar-text, #fff);
+    border-left: 4px solid var(--sp-highlight, #FFB703);
   }
 
   &.syncing {

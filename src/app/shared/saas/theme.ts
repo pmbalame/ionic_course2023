@@ -42,7 +42,8 @@ const preset = (id: string, label: string, primary: string, secondary: string, a
 
 /** Ready-made themes every entity (free plan too) can choose. The first one is the default. */
 export const THEME_PRESETS: ThemePreset[] = [
-  preset('tropical', 'Praia tropical', '#087F8C', '#F26B4F', '#FFC857', '#06627A', '#FBF3E4'),
+  // Tropical tourism: turquoise lagoon, hibiscus coral, mango sun, deep ocean, warm sand
+  preset('tropical', 'Praia tropical', '#0A9396', '#F25F5C', '#FFB703', '#023E58', '#FFF7EA'),
   preset('lagoon', 'Lagoa', '#0E7C86', '#2BB3A3', '#F7D08A', '#0B4F5C', '#EEF8F6'),
   preset('capulana', 'Capulana', '#C4531E', '#E8A020', '#0D3D30', '#1A1814', '#F5F0E8'),
   preset('savanna', 'Savana', '#9C5A1E', '#6B8E23', '#E1A95F', '#4E3B24', '#F6EFE2'),
@@ -126,10 +127,19 @@ export function luminance(hex: string): number {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
+/** WCAG contrast between two colours (1 to 21). */
+export function contrastRatio(a: string, b: string): number {
+  const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p);
+  return (x + 0.05) / (y + 0.05);
+}
+
 /** White text on dark colours, black text on light ones. */
 export function contrastColor(hex: string): string {
   return luminance(hex) > 0.4 ? '#000000' : '#ffffff';
 }
+
+/** Colours of messages: success (palm), warning (mango), danger (hibiscus). */
+export const NOTICE = { success: '#1F8A70', warning: '#F4A261', danger: '#E63946' };
 
 /* ---------------------------- theme -> CSS ---------------------------- */
 
@@ -225,6 +235,23 @@ export function themeVars(saved?: Partial<EntityTheme> | null): Record<string, s
     '--ion-color-medium-shade': mix(text, background, 0.3)
   };
   // Ionic's grey steps (inputs, lists, alerts) go from the background to the text colour.
+  // Header: gradient from the top-bar colour towards the main colour (text must read on both ends)
+  const barText = contrastColor(t.toolbar);
+  let amount = 0.6;
+  while (amount > 0 && contrastRatio(barText, mix(t.toolbar, t.primary, amount)) < 4.5) {
+    amount -= 0.05; // stop the gradient early when the text would get hard to read
+  }
+  const toolbarEnd = mix(t.toolbar, t.primary, Math.max(0, amount));
+  Object.assign(vars, {
+    '--sp-toolbar-2': toolbarEnd,
+    '--sp-toolbar-bg': `linear-gradient(120deg, ${t.toolbar} 0%, ${toolbarEnd} 100%)`,
+    '--sp-toolbar-text': barText,
+    '--ion-toolbar-color': barText,
+    // Notifications and alerts: palm green, mango, hibiscus (same in every theme, so meaning never changes)
+    ...ionColor('success', NOTICE.success),
+    ...ionColor('warning', NOTICE.warning),
+    ...ionColor('danger', NOTICE.danger)
+  });
   for (let step = 50; step <= 950; step += 50) {
     vars[`--ion-color-step-${step}`] = mix(background, text, step / 1000);
   }

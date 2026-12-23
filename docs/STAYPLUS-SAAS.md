@@ -145,12 +145,13 @@ Edite `scripts/build-rules.py` (legível) e gere o `database.rules.json` com `py
 
 ## Temas
 
-- **Tema padrão: Praia tropical** (mar turquesa, areia, coral). É o aspecto do Stay+ e de qualquer entidade sem tema escolhido.
+- **Tema padrão: Praia tropical** (lagoa turquesa, coral hibisco, sol manga, oceano profundo, areia quente). A barra do topo é um degradê do oceano para a lagoa. É o aspecto do Stay+ e de qualquer entidade sem tema escolhido.
 - Tudo vem de `src/app/shared/saas/theme.ts`: `THEME_PRESETS` (14 temas prontos), `resolveTheme()` (preenche o que falta) e `themeVars()` (gera as variáveis CSS).
 - As páginas usam só variáveis: `--sp-accent` (cor principal), `--sp-secondary`, `--sp-highlight`, `--sp-toolbar`, `--sp-bg`, `--sp-card`, `--sp-text`, `--sp-muted`, `--sp-radius`, `--sp-font-body`/`--sp-font-head`. Não escreva cores fixas nas páginas.
 - `src/theme/variables.scss` tem o tema padrão (gerado por `themeVars()`), para o primeiro ecrã já sair com as cores certas.
 - **Grátis:** temas prontos, modo claro/escuro, letra (Moderna, Clássica, Arredondada, Simples) e cantos (Suaves, Redondos, Rectos).
 - **Premium:** cores próprias (principal, secundária, destaque, barra do topo, fundo).
+- Avisos e notificações: alertas com topo do tema e botões redondos; toasts com cores fixas para o significado não mudar: sucesso verde-palmeira, aviso manga, erro hibisco (`NOTICE` em `theme.ts`).
 - Entidades antigas com o tema `stayplus` passam automaticamente para Praia tropical.
 - As letras vêm do Google Fonts (em `src/index.html`). Sem internet a app usa as letras do sistema; o aspecto não se estraga.
 

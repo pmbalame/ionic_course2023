@@ -32,7 +32,7 @@ ion-content { --background: var(--sp-bg); }
 
 /* ── HEADER BAR (with the theme stripe under it) ── */
 ion-toolbar {
-  --background: var(--sp-toolbar);
+  --background: var(--sp-toolbar-bg, var(--sp-toolbar));
   --color: var(--sp-toolbar-text);
   --border-width: 0;
   --border-color: transparent;
@@ -128,13 +128,30 @@ ion-note { color: var(--sp-muted); }
 
 ion-spinner { color: var(--sp-accent); }
 
-ion-toast { --background: var(--sp-toolbar); --color: var(--sp-toolbar-text); }
+/* ── NOTIFICATIONS (toasts) ──
+   Plain toast: deep-ocean gradient. color="success|warning|danger" uses palm green, mango, hibiscus.
+   Rounded corners and a soft shadow; the button uses the sunny highlight colour. */
+ion-toast {
+  --background: var(--sp-toolbar-bg, var(--sp-toolbar));
+  --color: var(--sp-toolbar-text);
+  --border-radius: var(--sp-radius);
+  --box-shadow: 0 10px 30px rgba(2, 62, 88, 0.28);
+  --button-color: var(--sp-highlight);
+  --start: 12px;
+  --end: 12px;
+  font-weight: 500;
+}
+ion-toast::part(message) { line-height: 1.35; }
+ion-toast::part(button) { font-weight: 700; letter-spacing: 0.04em; }
 
+/* ── LOADING ── */
 ion-loading {
   --background: var(--sp-card);
   --spinner-color: var(--sp-accent);
   --message-color: var(--sp-text);
+  --backdrop-opacity: 0.35;
 }
+ion-loading .loading-wrapper { border-radius: var(--sp-radius) !important; box-shadow: 0 12px 34px rgba(0, 0, 0, 0.18) !important; }
 
 .custom-loading {
   --background: rgba(var(--ion-background-color-rgb), 0.95);
@@ -159,127 +176,81 @@ ion-loading {
   to { transform: rotate(360deg); }
 }
 
-.nationality-alert {
-  --max-height: 70vh;
-  
-  .alert-wrapper {
-    border-radius: 16px;
-    max-height: 70vh;
-    width: 90vw;
-  }
-
-  .alert-head {
-    background: var(--ion-color-primary);
-    border-radius: 16px 16px 0 0;
-    padding: 16px 20px;
-    
-    h2 {
-      color: white;
-      font-weight: 700;
-      font-size: 1.1rem;
-    }
-  }
-
-  .alert-radio-group {
-    max-height: 50vh;
-    overflow-y: auto;
-  }
-
-  .alert-radio-label {
-    font-size: 0.95rem;
-    padding: 12px 16px 12px 48px !important;
-    white-space: normal !important;
-  }
-
-  [aria-checked="true"] .alert-radio-label {
-    color: var(--ion-color-primary) !important;
-    font-weight: 600;
-  }
-
-  .alert-radio-icon {
-    left: 16px !important;
-  }
-
-  .alert-button-group {
-    border-top: 1px solid var(--sp-border);
-    padding: 8px;
-    
-    .alert-button {
-      font-weight: 600;
-      color: var(--ion-color-primary);
-      border-radius: 8px;
-    }
-  }
+/* ── ALERTS (confirmations, choices, "Premium only"...) ──
+   Ocean header, white card, rounded corners, pill buttons; the last button is the main action. */
+ion-alert {
+  --background: var(--sp-card);
+  --backdrop-opacity: 0.45;
+  --max-width: min(92vw, 380px);
 }
-
-// Global select alert styling
-.alert-wrapper {
-  border-radius: 16px !important;
-  width: 90vw !important;
-  max-height: 70vh !important;
+ion-alert .alert-wrapper {
+  border-radius: calc(var(--sp-radius) + 6px) !important;
+  max-height: 75vh !important;
+  overflow: hidden;
+  box-shadow: 0 18px 50px rgba(2, 62, 88, 0.35) !important;
 }
-
-.alert-head {
-  background: var(--ion-color-primary) !important;
-  border-radius: 16px 16px 0 0 !important;
-  padding: 16px 20px !important;
-
-  h2 {
-    color: white !important;
-    font-weight: 700 !important;
-    font-size: 1.1rem !important;
-  }
+ion-alert .alert-head {
+  position: relative;
+  background: var(--sp-toolbar-bg, var(--sp-toolbar)) !important;
+  padding: 18px 20px 16px !important;
+  text-align: start;
+  &::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--sp-stripe); }
+  h2, .alert-title { color: var(--sp-toolbar-text) !important; font-family: var(--sp-font-head); font-weight: 700 !important; font-size: 1.12rem !important; }
+  .alert-sub-title { color: var(--sp-toolbar-text) !important; opacity: 0.85; }
 }
-
-.alert-radio-group,
-.alert-checkbox-group {
-  max-height: 50vh !important;
-  overflow-y: auto !important;
+ion-alert .alert-message { color: var(--sp-text); padding-top: 16px !important; line-height: 1.45; font-size: 0.95rem; }
+ion-alert .alert-input {
+  border: 1px solid var(--sp-border) !important; border-radius: var(--sp-radius-sm) !important;
+  padding: 10px 12px !important; background: var(--sp-bg) !important; color: var(--sp-text) !important;
 }
-
-.alert-radio-label,
-.alert-checkbox-label {
-  font-size: 0.95rem !important;
-  padding: 12px 16px 12px 48px !important;
-  white-space: normal !important;
+ion-alert .alert-radio-group,
+ion-alert .alert-checkbox-group { max-height: 50vh !important; overflow-y: auto !important; border-color: var(--sp-border) !important; }
+ion-alert .alert-radio-label,
+ion-alert .alert-checkbox-label {
+  color: var(--sp-text) !important; font-size: 0.95rem !important;
+  padding: 12px 16px 12px 48px !important; white-space: normal !important;
 }
-
-[aria-checked="true"] .alert-radio-label,
-[aria-checked="true"] .alert-checkbox-label {
-  color: var(--ion-color-primary) !important;
-  font-weight: 600 !important;
+ion-alert [aria-checked="true"] .alert-radio-label,
+ion-alert [aria-checked="true"] .alert-checkbox-label { color: var(--sp-accent) !important; font-weight: 600 !important; }
+ion-alert .alert-radio-icon { left: 16px !important; border-color: var(--sp-accent) !important; }
+ion-alert .alert-radio-inner { background-color: var(--sp-accent) !important; }
+ion-alert [aria-checked="true"] .alert-checkbox-icon { background: var(--sp-accent) !important; border-color: var(--sp-accent) !important; }
+ion-alert .alert-button-group {
+  gap: 8px; padding: 10px 14px 14px !important; border-top: 1px solid var(--sp-border) !important;
+  justify-content: flex-end; flex-wrap: wrap;
 }
-
-.alert-radio-icon {
-  left: 16px !important;
+ion-alert .alert-button {
+  margin: 0 !important; border-radius: 999px !important; padding: 0 18px !important; min-height: 40px;
+  font-weight: 700 !important; letter-spacing: 0.03em; text-transform: none !important;
+  color: var(--sp-accent) !important; background: rgba(var(--ion-color-primary-rgb), 0.08) !important;
 }
+ion-alert .alert-button:last-child { color: var(--ion-color-primary-contrast) !important; background: var(--sp-accent) !important; }
+ion-alert .alert-button.alert-button-role-cancel { color: var(--sp-muted) !important; background: transparent !important; }
+ion-alert .alert-button.alert-button-role-destructive { color: #fff !important; background: var(--ion-color-danger) !important; }
 
-.alert-button-group {
-  border-top: 1px solid var(--sp-border) !important;
-  padding: 8px !important;
-
-  .alert-button {
-    font-weight: 600 !important;
-    color: var(--ion-color-primary) !important;
-    border-radius: 8px !important;
-  }
+/* ── ACTION SHEETS (pick an option) ── */
+ion-action-sheet {
+  --background: var(--sp-card);
+  --color: var(--sp-text);
+  --button-color: var(--sp-text);
+  --button-background-selected: rgba(var(--ion-color-primary-rgb), 0.1);
+  --backdrop-opacity: 0.45;
 }
-
-// Action sheets
-.action-sheet-wrapper {
-  .action-sheet-container {
-    border-radius: 16px 16px 0 0;
-  }
-
-  .action-sheet-title {
-    color: var(--ion-color-primary);
-    font-weight: 700;
-  }
-
-  .action-sheet-button {
-    font-size: 1rem;
-  }
+ion-action-sheet .action-sheet-container { padding: 0 8px !important; }
+ion-action-sheet .action-sheet-group {
+  border-radius: calc(var(--sp-radius) + 6px) calc(var(--sp-radius) + 6px) 0 0 !important; overflow: hidden;
+  &:not(.action-sheet-group-cancel)::before { content: ''; display: block; width: 40px; height: 4px; border-radius: 4px; margin: 8px auto 0; background: var(--sp-border); }
 }
+ion-action-sheet .action-sheet-title { color: var(--sp-accent) !important; font-weight: 700 !important; font-size: 0.95rem !important; }
+ion-action-sheet .action-sheet-button { font-size: 1rem; }
+ion-action-sheet .action-sheet-button .action-sheet-icon { color: var(--sp-accent); }
+ion-action-sheet .action-sheet-cancel { color: var(--sp-muted) !important; font-weight: 600; }
+ion-action-sheet .action-sheet-destructive { color: var(--ion-color-danger) !important; }
+
+/* ── SELECT POPOVERS ── */
+ion-popover { --background: var(--sp-card); --box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18); }
+ion-popover::part(content) { border-radius: var(--sp-radius); }
+
 /* ═══════════════════════════════════════════════════════════
    STAYDISCOVER — Global Loading & Submit Effects
    Append to bottom of src/global.scss
