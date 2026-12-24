@@ -249,3 +249,22 @@ Edite `scripts/build-rules.py` (legível) e gere o `database.rules.json` com `py
 
 - O logótipo Stay+ (`STAYPLUS_LOGO` em `entity.model.ts`) é a marca da plataforma: entrada, menu do Stay+ e "Powered by Stay+".
 - Onde aparece o logótipo de uma entidade, use `[src]="entity.logo | entityLogo"`: sem logótipo próprio, mostra o logótipo Stay+ no lugar.
+
+## Web (site) e iOS
+
+**Web** — é a mesma app, publicada no Firebase Hosting (`firebase deploy --only hosting`):
+- abre em qualquer navegador (telemóvel ou computador) em `https://stayplus.web.app`;
+- pode ser **instalada no ecrã inicial** (Android: menu → *Instalar app*; iPhone/Safari: Partilhar →
+  *Adicionar ao ecrã principal*) — `src/manifest.webmanifest`;
+- depois da primeira visita **abre sem internet** (`src/sw.js`, só na versão web; as apps Android/iOS
+  não precisam dele). Os dados feitos sem rede sincronizam como na app;
+- a fotografia usa a câmara/galeria do navegador; a localização pede permissão (só funciona em https);
+- login Google/Facebook no site: em Firebase → Authentication → *Authorized domains* acrescente
+  cada domínio próprio de entidade (o `stayplus.web.app` já está autorizado).
+
+**iOS** — o código é o mesmo (Capacitor). Para gerar a app de iPhone é preciso:
+1. um **Mac** com **Xcode** e uma conta **Apple Developer** (99 USD/ano);
+2. `npm install @capacitor/ios@6`, `npx cap add ios`, `npx cap sync ios`, `npx cap open ios`;
+3. no Firebase registar a app iOS (`com.stayplus.app`) e pôr o `GoogleService-Info.plist` em `ios/App/App/`;
+4. em `Info.plist`: textos de permissão da câmara, galeria e localização, e o URL scheme do Google Sign-In;
+5. no Xcode: assinatura (Team), ícones, *Product → Archive* → **TestFlight** para os testadores.

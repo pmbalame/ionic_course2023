@@ -3,9 +3,9 @@
   <div class="hero">
     <img src="assets/images/hero.jpg" alt="" />
     <div class="hero__shade"></div>
-    <ion-button class="hero__close" fill="clear" (click)="close()" data-pw="close" [attr.aria-label]="'common.close' | translate">
-      <ion-icon name="close" slot="icon-only"></ion-icon>
-    </ion-button>
+    <button type="button" class="hero__close" (click)="close()" data-pw="close" [attr.aria-label]="'common.close' | translate">
+      <ion-icon name="close"></ion-icon>
+    </button>
     <div class="hero__text">
       <span class="hero__brand"><ion-icon name="star"></ion-icon> Stay+ Premium</span>
       <h1>{{ (segment === 'client' ? 'paywall.titleClient' : 'paywall.titleEntity') | translate }}</h1>
