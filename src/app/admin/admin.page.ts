@@ -5,6 +5,7 @@ import { Observable, fromEvent, merge } from 'rxjs';
 import { filter, map, startWith } from 'rxjs/operators';
 import { AdminService, AdminSessionUser } from '../shared/admin/admin.service';
 import { ProfileModalComponent } from './profile-modal/profile-modal.component';
+import { COMPANY_NAME } from '../shared/brand';
 
 const SECTIONS = ['overview', 'dashboard', 'users', 'listings', 'entities', 'premium', 'ads'];
 
@@ -19,6 +20,8 @@ interface AuthState {
   styleUrls: ['./admin.page.scss'],
 })
 export class AdminPage {
+  /** Company in the footer. */
+  readonly company = COMPANY_NAME;
   /** Used by the footer copyright line. */
   year = new Date().getFullYear();
 

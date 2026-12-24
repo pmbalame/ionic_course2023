@@ -14,6 +14,7 @@ import { ServiceId, servicesMap } from './shared/saas/entity.model';
 import { PlanService } from './shared/saas/plan.service';
 import { ChatService } from './shared/saas/chat.service';
 import { PlanId } from './shared/saas/plans';
+import { COMPANY_NAME } from './shared/brand';
 
 
 interface LangOption {
@@ -28,6 +29,9 @@ interface LangOption {
   styleUrls: ['app.component.scss'],
 })
 export class AppComponent implements OnInit, OnDestroy {
+  /** Company line at the bottom of the menu. */
+  readonly company = COMPANY_NAME;
+  readonly year = new Date().getFullYear();
   private authSub: Subscription = new Subscription;
   private profileSub: Subscription = new Subscription;
   private previousAuthState = false;

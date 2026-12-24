@@ -1,5 +1,6 @@
 {
   "projects": {
-    "default": "ioniccourse2023"
+    "default": "ioniccourse2023",
+    "prod": "stayplus"
   }
 }

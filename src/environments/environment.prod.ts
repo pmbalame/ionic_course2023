@@ -3,8 +3,9 @@ export const environment = {
   googleMapsAPIKey:'AIzaSyDVoS7GjmajjuDZdEpjen3446_zxeRrsmE',
   // White-label build for ONE entity: put its short name (slug) here; '' = whole Stay+ marketplace.
   tenantSlug: '',
-  // Firebase project for this build. PRODUCTION: paste here the config of the Stay+ production project
-  // (Firebase console > Project settings > Your apps > Web app). Until then it uses the test project.
+  // Firebase project for this build. PRODUCTION project ID: "stayplus" (database: stayplus-default-rtdb).
+  // Paste here its config (Firebase console > Project settings > Your apps > Web app).
+  // Until then it uses the test project (ioniccourse2023).
   firebase: {
     apiKey: 'AIzaSyDkSCMjY14Tfku1haUwf_5ri9xYg9uCAZA',
     authDomain: 'ioniccourse2023.firebaseapp.com',

@@ -1,5 +1,7 @@
 # Stay+ SaaS — guia de implantação
 
+*Stay+ é um produto da **PM - Digital Solutions**.*
+
 A Stay+ é uma plataforma única onde várias **entidades** (hotéis, pensões, agências,
 prestadores de serviços) publicam as suas ofertas. Cada entidade tem a sua marca
 (nome, logótipo, tema, contactos). A marca **Stay+** aparece sempre ("Powered by Stay+").
@@ -193,12 +195,32 @@ Toda a configuração Firebase da app está num só sítio:
 - `src/environments/environment.ts` → **teste** (`ioniccourse2023`), usado por `ng serve` / build de desenvolvimento;
 - `src/environments/environment.prod.ts` → **produção**, usado por `ng build --configuration production`.
 
-Para passar a produção: crie o projecto (ex.: ID `stayplus-app`, nome "Stay+"), registe uma app Web,
-copie o bloco `firebaseConfig` para `environment.prod.ts` (campo `firebase`) e:
+### Nomes de produção
+
+| O quê | Nome |
+|---|---|
+| Empresa | **PM - Digital Solutions** (aparece em "Powered by Stay+", no menu, no admin e nos relatórios) |
+| Produto / marca | **Stay+** |
+| Projecto Firebase (ID) | **`stayplus`** |
+| Base de dados (Realtime Database) | **`stayplus-default-rtdb`** → `https://stayplus-default-rtdb.firebaseio.com` |
+| Site (Hosting) | `https://stayplus.web.app` |
+| Funções | `https://us-central1-stayplus.cloudfunctions.net` |
+
+O nome da empresa e do projecto estão em `src/app/shared/brand.ts`.
+
+Passos:
+1. Firebase console → *Adicionar projecto* → nome **Stay+**, e confirme que o ID fica **`stayplus`**
+   (o ID não se muda depois; se já estiver ocupado o Firebase propõe outro, ex. `stayplus-pm` —
+   use esse e troque-o em `.firebaserc` e `brand.ts`).
+2. *Realtime Database* → *Criar base de dados* (fica `stayplus-default-rtdb`).
+   Se quiser os dados em África/Europa escolha a região `europe-west1`; o endereço passa a
+   `https://stayplus-default-rtdb.europe-west1.firebasedatabase.app` (use-o em `environment.prod.ts`
+   e no `reset-data.js --db`).
+3. Registe uma app Web e copie o bloco `firebaseConfig` para `environment.prod.ts` (campo `firebase`).
+4. Deploy:
 
 ```
-firebase use --add            # escolha o projecto novo, alias "prod"
-firebase use prod
+firebase use prod             # alias já criado em .firebaserc -> stayplus
 python3 scripts/build-rules.py
 firebase deploy --only database,functions,hosting
 ```
