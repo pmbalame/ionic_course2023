@@ -199,7 +199,7 @@ Toda a configuração Firebase da app está num só sítio:
 
 | O quê | Nome |
 |---|---|
-| Empresa | **PM - Digital Solutions** (aparece em "Powered by Stay+", no menu, no admin e nos relatórios) |
+| Empresa | **PM - Digital Solutions** ("Stay+ · Powered by PM - Digital Solutions": páginas, menu, admin e relatórios) |
 | Produto / marca | **Stay+** |
 | Projecto Firebase (ID) | **`stayplus`** |
 | Base de dados (Realtime Database) | **`stayplus-default-rtdb`** → `https://stayplus-default-rtdb.firebaseio.com` |

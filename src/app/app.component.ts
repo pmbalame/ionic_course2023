@@ -31,7 +31,6 @@ interface LangOption {
 export class AppComponent implements OnInit, OnDestroy {
   /** Company line at the bottom of the menu. */
   readonly company = COMPANY_NAME;
-  readonly year = new Date().getFullYear();
   private authSub: Subscription = new Subscription;
   private profileSub: Subscription = new Subscription;
   private previousAuthState = false;
