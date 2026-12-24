@@ -9,13 +9,14 @@ import { Chat, ChatService, isUnread } from '../shared/saas/chat.service';
 @Component({
   selector: 'app-chats',
   template: `
-    <ion-header>
+    <ion-header class="sp-float">
       <ion-toolbar>
         <ion-buttons slot="start"><ion-menu-button></ion-menu-button></ion-buttons>
         <ion-title>{{ 'chat.title' | translate }}</ion-title>
       </ion-toolbar>
     </ion-header>
     <ion-content>
+      <app-page-hero [title]="'chat.title' | translate" [subtitle]="'hero.chat' | translate" icon="chatbubbles" size="sm"></app-page-hero>
       <ion-refresher slot="fixed" (ionRefresh)="load($event)"><ion-refresher-content></ion-refresher-content></ion-refresher>
       <div class="sp-empty" *ngIf="isLoading"><ion-spinner name="crescent"></ion-spinner></div>
       <div class="sp-empty" *ngIf="!isLoading && chats.length === 0">

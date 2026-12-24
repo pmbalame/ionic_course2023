@@ -1,11 +1,15 @@
-<ion-header>
-  <ion-toolbar color="primary">
+<ion-header class="sp-float">
+  <ion-toolbar>
     <ion-buttons slot="start">
       <ion-menu-button></ion-menu-button>
     </ion-buttons>
     <ion-title>{{ 'localServices.title' | translate }}</ion-title>
   </ion-toolbar>
-  <ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <app-page-hero [title]="'localServices.title' | translate" [subtitle]="'hero.localServices' | translate" icon="storefront">
+    <div class="sp-subbar">
     <ion-segment [(ngModel)]="selectedCategory" (ionChange)="onCategoryChange()" scrollable>
       <ion-segment-button value="all">
         <ion-icon name="grid-outline"></ion-icon>
@@ -32,10 +36,9 @@
         <ion-label>{{ 'localServices.filterSecurity' | translate }}</ion-label>
       </ion-segment-button>
     </ion-segment>
-  </ion-toolbar>
-</ion-header>
+  </div>
+  </app-page-hero>
 
-<ion-content>
   <app-ad-slot placement="content"></app-ad-slot>
   <div class="loading-container" *ngIf="isLoading">
     <ion-spinner color="primary"></ion-spinner>

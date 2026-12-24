@@ -1,5 +1,5 @@
 
-<ion-header  [translucent]="true">
+<ion-header  [translucent]="true" class="sp-float">
    
   <ion-toolbar>
     <ion-buttons slot="start"><ion-back-button defaultHref="/places/tabs/discover"></ion-back-button></ion-buttons>
@@ -8,11 +8,9 @@
 </ion-header>
 
 <ion-content class="edu-content">
+  <app-page-hero [title]="'education.title' | translate" [subtitle]="'education.heroSub' | translate" icon="school"></app-page-hero>
+
   <app-ad-slot placement="content"></app-ad-slot>
-  <div class="edu-hero">
-    <div class="hero-text">{{ 'education.heroTitle' | translate }}</div>
-    <div class="hero-sub">{{ 'education.heroSub' | translate }}</div>
-  </div>
 
   <div class="chip-scroll">
     <ion-chip *ngFor="let t of types" [color]="selectedType === t.value ? 'primary' : 'medium'"

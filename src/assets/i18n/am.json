@@ -195,7 +195,13 @@
     "heroTitle": "የትምህርት ተቋማት",
     "heroSub": "በሞዛምቢክ ያሉ ዩኒቨርሲቲዎች፣ ትምህርት ቤቶች እና የስልጠና ማዕከላት",
     "contact": "መገኛ",
-    "website": "ድህረ ገጽ"
+    "website": "ድህረ ገጽ",
+    "filterAll": "All",
+    "filterUniversity": "Universities",
+    "filterSecondary": "Secondary schools",
+    "filterVocational": "Vocational",
+    "filterLanguage": "Languages",
+    "filterLibrary": "Libraries"
   },
   "authorities": {
     "title": "ባለስልጣናት",
@@ -922,5 +928,33 @@
     "pushMessage": "The figures for {{period}} will be sent (replacing any already there).",
     "pushed": "Sent: {{imported}} new, {{updated}} updated, {{ignored}} ignored.",
     "lastPush": "Last send: {{period}} on {{date}} · {{imported}} new, {{updated}} updated, {{ignored}} ignored."
+  },
+  "hero": {
+    "eventsTitle": "Events",
+    "events": "Festivals, music and culture near you",
+    "jobs": "Job opportunities in your area",
+    "healthcare": "Hospitals, clinics and pharmacies, 24 hours",
+    "education": "Schools, universities and courses",
+    "faith": "Churches, mosques and communities",
+    "historic": "Museums, monuments and local stories",
+    "authorities": "Police, fire brigade, embassies and emergencies",
+    "localServices": "Taxi, car rental, delivery and more",
+    "bookings": "Your stays, payments and reviews",
+    "profile": "Your details, preferences and payments",
+    "healthProfile": "Allergies and care for a worry-free trip",
+    "raffles": "Prizes, discounts and promotions",
+    "contactTitle": "Contact us",
+    "contact": "We are here to help",
+    "support": "Talk to us any time",
+    "hostTools": "Everything to manage your place",
+    "offers": "The places and services you publish",
+    "mealPlanTitle": "Meal plan",
+    "mealPlan": "Meals adapted to you",
+    "relocation": "Everything for a smooth move",
+    "discoverTitle": "Discover your next stay",
+    "discover": "Trusted beaches, lodges and guest houses",
+    "entity": "Your brand, services, prices and integrations",
+    "chat": "Conversations with guests and providers",
+    "loginTitle": "Welcome to Stay+"
   }
 }

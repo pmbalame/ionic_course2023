@@ -1,4 +1,4 @@
-<ion-header>
+<ion-header class="sp-float">
   <ion-toolbar>
     <ion-buttons slot="start"><ion-back-button defaultHref="/places/tabs/discover"></ion-back-button></ion-buttons>
     <ion-title>{{ 'historic.title' | translate }}</ion-title>
@@ -6,6 +6,8 @@
 </ion-header>
 
 <ion-content class="historic-content">
+  <app-page-hero [title]="'historic.title' | translate" [subtitle]="'hero.historic' | translate" icon="library"></app-page-hero>
+
   <app-ad-slot placement="content"></app-ad-slot>
 
   <div class="historic-hero">

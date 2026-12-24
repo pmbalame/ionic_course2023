@@ -349,3 +349,30 @@ ion-modal.date-picker-modal {
 
 /* Stay+ logo shown in place of an entity logo that was not uploaded yet */
 img.logo-placeholder { object-fit: contain; padding: 2px; }
+
+/* ── PHOTO HEADER PAGES (app-page-hero) ──
+   <ion-header class="sp-float">: the top bar floats, transparent, over the photo;
+   its buttons become round and dark (like the paywall's ×) and the title is in the photo. */
+ion-header.sp-float {
+  position: absolute; top: 0; left: 0; right: 0; z-index: 20; box-shadow: none;
+  &::after { display: none; }
+  ion-toolbar:first-of-type {
+    --background: transparent; --border-width: 0; --color: #fff; --min-height: 56px;
+    &::after { display: none; }
+    ion-title { opacity: 0; pointer-events: none; }
+    ion-buttons ion-button, ion-menu-button, ion-back-button {
+      --padding-start: 0; --padding-end: 0; width: 42px; height: 42px; margin: 0 6px;
+    }
+    /* every button (any colour) becomes a round dark circle with a white icon */
+    ion-buttons ion-button::part(native), ion-menu-button::part(native), ion-back-button::part(native) {
+      background: rgba(0, 0, 0, .42); color: #fff; border-radius: 50%; padding: 0; justify-content: center;
+    }
+    ion-back-button { --icon-font-size: 24px; }
+    ion-buttons ion-button ion-icon[slot='icon-only'] { margin: 0; }
+    /* switched-on state (24 h, SOS): filled with its colour */
+    ion-buttons ion-button.ion-color-warning::part(native) { background: var(--ion-color-warning); color: var(--ion-color-warning-contrast); }
+    ion-buttons ion-button.ion-color-danger::part(native) { background: var(--ion-color-danger); color: #fff; }
+  }
+}
+/* chips under a photo header: pills in the theme colours */
+app-page-hero ion-chip, .sp-chips ion-chip { border-radius: 999px; font-weight: 600; }

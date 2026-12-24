@@ -1,17 +1,20 @@
-<ion-header>
+<ion-header class="sp-float">
   <ion-toolbar>
     <ion-buttons slot="start"><ion-menu-button></ion-menu-button></ion-buttons>
     <ion-title>{{ 'raffles.menu' | translate }}</ion-title>
   </ion-toolbar>
-  <ion-toolbar *ngIf="isHost">
+</ion-header>
+
+<ion-content class="ion-padding">
+  <app-page-hero [title]="'raffles.menu' | translate" [subtitle]="'hero.raffles' | translate" icon="gift">
+    <div class="sp-subbar" *ngIf="isHost">
     <ion-segment [value]="segment" (ionChange)="segment = $any($event.detail.value)">
       <ion-segment-button value="prizes"><ion-label>{{ 'raffles.myPrizes' | translate }}</ion-label></ion-segment-button>
       <ion-segment-button value="manage"><ion-label>{{ 'raffles.myRaffles' | translate }}</ion-label></ion-segment-button>
     </ion-segment>
-  </ion-toolbar>
-</ion-header>
+  </div>
+  </app-page-hero>
 
-<ion-content class="ion-padding">
   <div class="sp-empty" *ngIf="isLoading"><ion-spinner name="crescent"></ion-spinner></div>
 
   <!-- ===================== client: prizes ===================== -->

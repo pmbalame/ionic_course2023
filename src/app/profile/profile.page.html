@@ -1,4 +1,4 @@
-<ion-header [translucent]="true">
+<ion-header [translucent]="true" class="sp-float">
   <ion-toolbar>
     <ion-buttons slot="start">
       <ion-back-button defaultHref="/places/tabs/discover"></ion-back-button>
@@ -8,6 +8,8 @@
 </ion-header>
 
 <ion-content [fullscreen]="true" class="profile-content">
+  <app-page-hero [title]="'profile.title' | translate" [subtitle]="'hero.profile' | translate" icon="person" size="sm"></app-page-hero>
+
   <div class="loading" *ngIf="isLoading">
     <ion-spinner color="primary"></ion-spinner>
   </div>

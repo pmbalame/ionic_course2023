@@ -1,4 +1,5 @@
 import { NgModule } from '@angular/core';
+import { SaasModule } from '../shared/saas/saas.module';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
@@ -14,6 +15,7 @@ import { LanguagePickerModule } from '../shared/language-picker/language-picker.
 
 @NgModule({
   imports: [
+    SaasModule,
     CommonModule,
     FormsModule,
     IonicModule,

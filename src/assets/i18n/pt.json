@@ -208,7 +208,13 @@
     "heroTitle": "Instituições de Ensino",
     "heroSub": "Universidades, escolas e centros de formação em Moçambique",
     "contact": "Contacto",
-    "website": "Website"
+    "website": "Website",
+    "filterAll": "Todos",
+    "filterUniversity": "Universidades",
+    "filterSecondary": "Secundárias",
+    "filterVocational": "Profissionais",
+    "filterLanguage": "Línguas",
+    "filterLibrary": "Bibliotecas"
   },
   "authorities": {
     "title": "Autoridades",
@@ -1033,5 +1039,33 @@
     "pushMessage": "Os números de {{period}} vão ser enviados (substituem os que lá estiverem).",
     "pushed": "Enviado: {{imported}} novos, {{updated}} actualizados, {{ignored}} ignorados.",
     "lastPush": "Último envio: {{period}} em {{date}} · {{imported}} novos, {{updated}} actualizados, {{ignored}} ignorados."
+  },
+  "hero": {
+    "eventsTitle": "Eventos",
+    "events": "Festivais, música e cultura perto de si",
+    "jobs": "Oportunidades de trabalho na sua zona",
+    "healthcare": "Hospitais, clínicas e farmácias, 24 horas",
+    "education": "Escolas, universidades e cursos",
+    "faith": "Igrejas, mesquitas e comunidades",
+    "historic": "Museus, monumentos e histórias do lugar",
+    "authorities": "Polícia, bombeiros, embaixadas e emergência",
+    "localServices": "Táxi, aluguer de carros, entregas e mais",
+    "bookings": "As suas estadias, pagamentos e avaliações",
+    "profile": "Os seus dados, preferências e pagamentos",
+    "healthProfile": "Alergias e cuidados para viajar tranquilo",
+    "raffles": "Prémios, descontos e promoções",
+    "contactTitle": "Contacte-nos",
+    "contact": "Estamos aqui para ajudar",
+    "support": "Fale connosco a qualquer hora",
+    "hostTools": "Tudo para gerir o seu alojamento",
+    "offers": "Os alojamentos e serviços que publica",
+    "mealPlanTitle": "Plano de refeições",
+    "mealPlan": "Refeições adaptadas a si",
+    "relocation": "Tudo para se mudar com tranquilidade",
+    "discoverTitle": "Descubra a sua próxima estadia",
+    "discover": "Praias, lodges e casas de hóspedes de confiança",
+    "entity": "A sua marca, serviços, preços e integrações",
+    "chat": "Conversas com clientes e fornecedores",
+    "loginTitle": "Bem-vindo à Stay+"
   }
 }

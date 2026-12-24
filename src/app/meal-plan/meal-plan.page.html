@@ -1,5 +1,5 @@
-<ion-header>
-  <ion-toolbar color="primary">
+<ion-header class="sp-float">
+  <ion-toolbar>
     <ion-buttons slot="start">
       <ion-back-button defaultHref="/bookings" text=""></ion-back-button>
     </ion-buttons>
@@ -7,7 +7,11 @@
   </ion-toolbar>
 
   <!-- HEALTH PROFILE STRIP -->
-  <ion-toolbar class="health-strip" *ngIf="healthService.hasProfile()">
+</ion-header>
+
+<ion-content class="meal-content">
+  <app-page-hero [title]="'hero.mealPlanTitle' | translate" [subtitle]="'hero.mealPlan' | translate" icon="restaurant" size="sm">
+    <div class="sp-subbar health-strip" *ngIf="healthService.hasProfile()">
     <div class="health-badges">
       <span class="health-label">Filtrado por:</span>
       <ion-badge *ngFor="let c of healthService.profile()?.conditions" color="warning">
@@ -17,10 +21,9 @@
         {{ a }}
       </ion-badge>
     </div>
-  </ion-toolbar>
-</ion-header>
+  </div>
+  </app-page-hero>
 
-<ion-content class="meal-content">
 
   <!-- LOADING -->
   <div *ngIf="isLoading" class="loading-wrap">

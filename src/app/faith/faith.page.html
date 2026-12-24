@@ -1,4 +1,4 @@
-<ion-header>
+<ion-header class="sp-float">
   <ion-toolbar>
     <ion-buttons slot="start"><ion-back-button defaultHref="/places/tabs/discover"></ion-back-button></ion-buttons>
     <ion-title>{{ 'faith.title' | translate }}</ion-title>
@@ -6,6 +6,8 @@
 </ion-header>
 
 <ion-content class="faith-content">
+  <app-page-hero [title]="'faith.title' | translate" [subtitle]="'hero.faith' | translate" icon="heart"></app-page-hero>
+
   <app-ad-slot placement="content"></app-ad-slot>
   <div class="faith-hero">
     <div class="hero-emoji">🙏</div>

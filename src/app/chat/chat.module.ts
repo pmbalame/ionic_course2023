@@ -1,4 +1,5 @@
 import { NgModule } from '@angular/core';
+import { SaasModule } from '../shared/saas/saas.module';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { IonicModule } from '@ionic/angular';
@@ -14,7 +15,7 @@ const routes: Routes = [
 ];
 
 @NgModule({
-  imports: [CommonModule, FormsModule, IonicModule, TranslateModule, RouterModule.forChild(routes)],
+  imports: [SaasModule, CommonModule, FormsModule, IonicModule, TranslateModule, RouterModule.forChild(routes)],
   declarations: [ChatsPage, ChatRoomPage]
 })
 export class ChatPageModule {}

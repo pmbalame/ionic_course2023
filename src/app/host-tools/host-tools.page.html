@@ -1,4 +1,4 @@
-<ion-header>
+<ion-header class="sp-float">
   <ion-toolbar>
     <ion-buttons slot="start"><ion-menu-button></ion-menu-button></ion-buttons>
     <ion-title>{{ 'menu.hostTools' | translate }}</ion-title>
@@ -6,6 +6,8 @@
 </ion-header>
 
 <ion-content class="ion-padding">
+  <app-page-hero [title]="'menu.hostTools' | translate" [subtitle]="'hero.hostTools' | translate" icon="construct" size="sm"></app-page-hero>
+
   <div class="wrap">
     <div class="hero" *ngIf="entity; else noEntity">
       <img [src]="entity.logo | entityLogo" [class.logo-placeholder]="!entity.logo" alt="logo" />

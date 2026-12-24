@@ -1,4 +1,4 @@
-# Stay+ 1.4.3-beta — guia para testadores
+# Stay+ 1.4.4-beta — guia para testadores
 
 *Stay+ — um produto da PM - Digital Solutions.*
 
@@ -6,7 +6,7 @@ Obrigado por testar o Stay+! Esta é uma versão de teste: os dados podem ser ap
 
 ## Instalar (Android 5.1 ou mais recente)
 
-1. Abra o ficheiro **StayPlus-1.4.3-beta.apk** no telemóvel (WhatsApp, e-mail ou Google Drive).
+1. Abra o ficheiro **StayPlus-1.4.4-beta.apk** no telemóvel (WhatsApp, e-mail ou Google Drive).
 2. Se aparecer "Instalação bloqueada", toque em **Definições** e permita **instalar apps desta fonte**.
 3. Toque em **Instalar**. Se o Play Protect avisar, escolha **Instalar mesmo assim** (a app ainda não está na Play Store).
 4. Para uma versão nova: desinstale a anterior primeiro, se a instalação falhar.

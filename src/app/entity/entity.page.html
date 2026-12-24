@@ -1,4 +1,4 @@
-<ion-header>
+<ion-header class="sp-float">
   <ion-toolbar>
     <ion-buttons slot="start">
       <ion-back-button defaultHref="/places/tabs/offers"></ion-back-button>
@@ -8,6 +8,7 @@
 </ion-header>
 
 <ion-content class="ion-padding">
+  <app-page-hero [title]="(isSetup && !entity ? 'entity.setupTitle' : 'entity.title') | translate" [subtitle]="'hero.entity' | translate" icon="storefront" size="sm"></app-page-hero>
   <div class="loading" *ngIf="isLoading"><ion-spinner name="crescent"></ion-spinner></div>
 
   <ng-container *ngIf="!isLoading">

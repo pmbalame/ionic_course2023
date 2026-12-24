@@ -20,10 +20,14 @@ ion-toolbar {
 
 // ── HERO ─────────────────────────────────────────────────────────────────────
 .health-hero {
-  background: linear-gradient(135deg, var(--sd-forest) 0%, #1A5C44 100%);
-  padding: 32px 20px 24px;
+  /* card in the theme colours (under the photo header) */
+  background: var(--sp-card);
+  border: 1px solid var(--sp-border);
+  border-radius: var(--sp-radius, 16px);
+  margin: 12px;
+  padding: 20px 18px;
   text-align: center;
-  color: white;
+  color: var(--sp-text);
 
   .hero-icon {
     font-size: 48px;

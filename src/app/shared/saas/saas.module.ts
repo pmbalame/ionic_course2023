@@ -5,6 +5,7 @@ import { IonicModule } from '@ionic/angular';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { PoweredByComponent } from './powered-by/powered-by.component';
+import { PageHeroComponent } from './page-hero/page-hero.component';
 import { AdSlotComponent } from './ad-slot/ad-slot.component';
 import { RatingStarsComponent } from './rating/rating-stars.component';
 import { RateModalComponent } from './rating/rate-modal.component';
@@ -14,8 +15,8 @@ import { EntityLogoPipe } from './entity-logo.pipe';
 
 /** Small shared pieces of the Stay+ SaaS layer (brand mark, logo, ads, ratings, money...). */
 @NgModule({
-  declarations: [PoweredByComponent, AdSlotComponent, RatingStarsComponent, RateModalComponent, SignaturePadComponent, MoneyPipe, EntityLogoPipe],
+  declarations: [PoweredByComponent, PageHeroComponent, AdSlotComponent, RatingStarsComponent, RateModalComponent, SignaturePadComponent, MoneyPipe, EntityLogoPipe],
   imports: [CommonModule, FormsModule, IonicModule, TranslateModule],
-  exports: [PoweredByComponent, AdSlotComponent, RatingStarsComponent, RateModalComponent, SignaturePadComponent, MoneyPipe, EntityLogoPipe]
+  exports: [PoweredByComponent, PageHeroComponent, AdSlotComponent, RatingStarsComponent, RateModalComponent, SignaturePadComponent, MoneyPipe, EntityLogoPipe]
 })
 export class SaasModule {}
