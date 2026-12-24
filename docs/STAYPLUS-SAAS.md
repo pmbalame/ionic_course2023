@@ -262,9 +262,22 @@ Edite `scripts/build-rules.py` (legível) e gere o `database.rules.json` com `py
 - login Google/Facebook no site: em Firebase → Authentication → *Authorized domains* acrescente
   cada domínio próprio de entidade (o `stayplus.web.app` já está autorizado).
 
-**iOS** — o código é o mesmo (Capacitor). Para gerar a app de iPhone é preciso:
-1. um **Mac** com **Xcode** e uma conta **Apple Developer** (99 USD/ano);
-2. `npm install @capacitor/ios@6`, `npx cap add ios`, `npx cap sync ios`, `npx cap open ios`;
-3. no Firebase registar a app iOS (`com.stayplus.app`) e pôr o `GoogleService-Info.plist` em `ios/App/App/`;
-4. em `Info.plist`: textos de permissão da câmara, galeria e localização, e o URL scheme do Google Sign-In;
-5. no Xcode: assinatura (Team), ícones, *Product → Archive* → **TestFlight** para os testadores.
+**iOS** — o projecto Xcode já está na pasta `ios/` (Capacitor 6, `com.stayplus.app`, versão 1.4.4,
+ícones e ecrã inicial, textos de permissão da câmara, fotografias e localização, só vertical no iPhone).
+No Mac (com Xcode e uma conta Apple Developer, 99 USD/ano):
+
+```
+npm install
+npm run build -- --configuration production
+npx cap sync ios          # copia a app e corre o "pod install" (precisa do CocoaPods: sudo gem install cocoapods)
+npx cap open ios          # abre no Xcode
+```
+
+1. Firebase → *Adicionar app* → iOS, bundle `com.stayplus.app` → descarregue `GoogleService-Info.plist`
+   e arraste-o para `ios/App/App/` no Xcode (marque *Copy items* e o alvo *App*).
+2. Login Google: em `Info.plist` → *URL Types* acrescente um URL scheme com o valor `REVERSED_CLIENT_ID`
+   desse ficheiro (o pod do Google já está no `Podfile`).
+3. Login Facebook no iPhone: precisa do SDK do Facebook (`CapacitorFirebaseAuthentication/Facebook` no `Podfile`
+   e `FacebookAppID`/`FacebookClientToken` no `Info.plist`). Até lá, use e-mail ou Google.
+4. Xcode → *Signing & Capabilities* → escolha a sua *Team*.
+5. *Product → Archive* → *Distribute App* → **TestFlight**; convide os testadores no App Store Connect.
