@@ -22,7 +22,7 @@ const LOGO_SIZE = 256;
 type ColorField = 'primary' | 'secondary' | 'accent' | 'toolbar' | 'background';
 
 /** Tabs of the settings page. */
-export type EntityTab = 'brand' | 'services' | 'prices' | 'domain';
+export type EntityTab = 'brand' | 'services' | 'prices' | 'domain' | 'api';
 
 @Component({
   selector: 'app-entity',
@@ -93,7 +93,7 @@ export class EntityPage implements OnInit, OnDestroy {
   async ngOnInit() {
     this.isSetup = this.route.snapshot.queryParamMap.get('setup') === '1';
     const tab = this.route.snapshot.queryParamMap.get('tab') as EntityTab | null;
-    if (tab && ['brand', 'services', 'prices', 'domain'].includes(tab)) {
+    if (tab && ['brand', 'services', 'prices', 'domain', 'api'].includes(tab)) {
       this.tab = tab;
     }
     this.sub.add(this.planService.entityPlan$.subscribe(p => (this.isPremium = p === 'premium')));

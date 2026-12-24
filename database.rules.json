@@ -114,6 +114,39 @@
     "entityUsage": {
       ".read": true
     },
+    "planExtras": {
+      "$id": {
+        ".read": "(auth != null && (auth.uid === $id || root.child('entities').child($id).child('ownerUid').val() === auth.uid)) || (auth != null && root.child('roles').child(auth.uid).val() === 'admin')"
+      }
+    },
+    "planPayments": {
+      ".read": "(auth != null && root.child('roles').child(auth.uid).val() === 'admin')",
+      "$reference": {
+        ".read": "auth != null && data.child('uid').val() === auth.uid"
+      }
+    },
+    "adRewards": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid"
+      }
+    },
+    "entityIntegrations": {
+      "$entityId": {
+        ".read": "(auth != null && root.child('roles').child(auth.uid).val() === 'admin') || (auth != null && root.child('entities').child($entityId).child('ownerUid').val() === auth.uid)",
+        ".write": "auth != null && root.child('entities').child($entityId).child('ownerUid').val() === auth.uid",
+        "dhis2": {
+          "url": {
+            ".validate": "newData.isString() && newData.val().length <= 300 && newData.val().matches(/^https:\\/\\//)"
+          }
+        }
+      }
+    },
+    "entitySecrets": {
+      "$entityId": {
+        ".read": false,
+        ".write": "auth != null && root.child('entities').child($entityId).child('ownerUid').val() === auth.uid"
+      }
+    },
     "premiumRequests": {
       ".read": "(auth != null && root.child('roles').child(auth.uid).val() === 'admin')",
       "$requestId": {

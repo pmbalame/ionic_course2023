@@ -25,6 +25,7 @@ const { getDatabase, ServerValue } = require('firebase-admin/database');
 const { getAuth } = require('firebase-admin/auth');
 const { getStorage } = require('firebase-admin/storage');
 const Busboy = require('busboy');
+const pricing = require('./pricing');
 const functions = require('firebase-functions/v1');
 const { defineSecret } = require('firebase-functions/params');
 
@@ -715,14 +716,208 @@ exports.storeImage = functions
   });
 
 /* ------------------------------------------------------------------ */
-/* 4) Stay+ SaaS: yearly usage and free-plan limits                     */
+/* 3c) Buying Premium (weekly / monthly / yearly) or a top-up pack      */
 /* ------------------------------------------------------------------ */
 /*
- * Keep these numbers in step with src/app/shared/saas/plans.ts
- * (ENTITY_PLANS.free.maxBookingsPerYear and CLIENT_PLANS.free.maxBookingsPerYear).
+ * The app sends only WHAT to buy (kind + item); the price comes from pricing.js.
+ * Paid by M-Pesa / e-Mola push. On success:
+ *   Premium -> subscriptions/{id}.until moves forward (weekly 7, monthly 30, yearly 365 days)
+ *   pack    -> planExtras/{id}/{year}/{bookings|offers} grows
+ * id = the client's uid, or the entity the caller owns.
  */
-const FREE_ENTITY_BOOKINGS_PER_YEAR = 60;
-const FREE_CLIENT_BOOKINGS_PER_YEAR = 6;
+
+/** The entity owned by this user (id), or null. */
+async function ownedEntityId(uid) {
+  const snap = await db().ref('entities').orderByChild('ownerUid').equalTo(uid).limitToFirst(1).get();
+  const all = snap.val();
+  return all ? Object.keys(all)[0] : null;
+}
+
+/** M-Pesa / e-Mola push; waits for the PIN. Returns { status, json } (status 0 = no answer in time). */
+async function e2Push(method, msisdn, charge, reference) {
+  const wallet = (method === 'emola' ? E2PAYMENTS_EMOLA_WALLET : E2PAYMENTS_MPESA_WALLET).value().trim().replace(/^#/, '');
+  const token = await e2AccessToken();
+  try {
+    const response = await fetch(`${E2_API}/v1/c2b/${E2_PATHS[method]}/${encodeURIComponent(wallet)}`, {
+      method: 'POST',
+      headers: { Authorization: token, 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ client_id: E2PAYMENTS_CLIENT_ID.value().trim(), amount: String(charge), phone: msisdn, reference: reference.slice(0, 20) }),
+      signal: AbortSignal.timeout(E2_WAIT_MS)
+    });
+    return { status: response.status, json: await response.json().catch(() => null) };
+  } catch (e) {
+    return { status: 0, json: null };
+  }
+}
+
+/** Gives what was paid for (once). Returns what changed: { until } or { extra }. */
+async function grantPurchase(record) {
+  if (record.type === 'premium') {
+    let until = '';
+    await db().ref(`subscriptions/${record.subjectId}`).transaction(cur => {
+      const running = cur && cur.plan === 'premium' && cur.until && new Date(cur.until).getTime() > Date.now();
+      until = pricing.extendUntil(running ? cur.until : '', record.days);
+      return Object.assign({}, cur || {}, { plan: 'premium', kind: record.kind, until, updatedAt: new Date().toISOString(), lastPayment: record.reference });
+    });
+    return { until };
+  }
+  const year = new Date().getUTCFullYear();
+  const tx = await db().ref(`planExtras/${record.subjectId}/${year}/${record.adds}`).transaction(n => (Number(n) || 0) + record.count);
+  return { extra: tx.snapshot.val() };
+}
+
+/** Buy Premium for a period, or a pack, with M-Pesa / e-Mola. */
+exports.buyPlan = functions
+  .region(REGION)
+  .runWith({
+    secrets: [E2PAYMENTS_CLIENT_ID, E2PAYMENTS_CLIENT_SECRET, E2PAYMENTS_MPESA_WALLET, E2PAYMENTS_EMOLA_WALLET],
+    timeoutSeconds: 240
+  })
+  .https.onRequest(async (req, res) => {
+    if (cors(req, res)) {
+      return;
+    }
+    if (req.method !== 'POST') {
+      return fail(res, 405, 'Use POST.');
+    }
+    const { kind, item, method, phone } = req.body || {};
+    const what = pricing.itemFor(kind, item);
+    if (!what) {
+      return fail(res, 400, 'Plano ou pacote inválido.');
+    }
+    if (!E2_PATHS[method]) {
+      return fail(res, 400, 'Método de pagamento inválido.');
+    }
+    if (!e2Configured(method)) {
+      return fail(res, 503, 'Este método de pagamento ainda não está disponível.');
+    }
+    let lockRef = null;
+    try {
+      const uid = await callerUid(req);
+      const subjectId = kind === 'client' ? uid : await ownedEntityId(uid);
+      if (!subjectId) {
+        return fail(res, 404, 'Crie primeiro a sua entidade.');
+      }
+      const sub = (await db().ref(`subscriptions/${subjectId}`).get()).val();
+      if (sub && sub.plan === 'premium' && !sub.until) {
+        return fail(res, 409, 'Já tem o Premium sem data de fim.');
+      }
+      const msisdn = normalizePhone(phone, method);
+      if (!msisdn) {
+        return fail(res, 400, method === 'mpesa'
+          ? 'Número M-Pesa inválido (deve começar por 84 ou 85, 9 dígitos).'
+          : 'Número e-Mola inválido (deve começar por 86 ou 87, 9 dígitos).');
+      }
+      lockRef = db().ref(`planLocks/${subjectId}`);
+      const lock = await lockRef.transaction(cur => (cur && Date.now() - Number(cur) < E2_LOCK_MS ? undefined : Date.now()));
+      if (!lock.committed) {
+        lockRef = null;
+        return fail(res, 409, 'Já existe um pagamento em curso. Confirme no telemóvel ou aguarde alguns minutos.');
+      }
+      const reference = ('PL' + subjectId.replace(/[^A-Za-z0-9]/g, '') + Date.now().toString(36)).slice(0, 50);
+      const record = Object.assign({}, what, {
+        reference, uid, subjectId, method, phoneEnd: msisdn.slice(-3), amount: what.price, status: 'pending', createdAt: ServerValue.TIMESTAMP
+      });
+      const payRef = db().ref(`planPayments/${reference}`);
+      await payRef.set(record);
+
+      const { status, json } = await e2Push(method, msisdn, what.price, reference);
+      if (status === 0) {
+        await payRef.update({ flag: 'no_answer' });
+        return fail(res, 504, `Não recebemos a confirmação a tempo. Se o valor foi descontado, contacte o suporte com a referência ${reference}.`);
+      }
+      if (status === 200 || status === 201) {
+        const tx = await payRef.child('status').transaction(cur => (cur === 'paid' ? undefined : 'paid'));
+        if (!tx.committed) {
+          return res.json({ status: 'success', paid: true, reference, amount: what.price });
+        }
+        const granted = await grantPurchase(record);
+        await payRef.update(Object.assign({ paidAt: ServerValue.TIMESTAMP }, granted));
+        return res.json(Object.assign({ status: 'success', paid: true, reference, amount: what.price }, granted));
+      }
+      await payRef.update({ status: 'failed', failReason: e2Reason(json) || `http_${status}` });
+      if (status === 401 || status === 403) {
+        e2Token = null;
+        return fail(res, 502, 'O serviço de pagamentos não está bem configurado. Contacte o suporte.');
+      }
+      return fail(res, 402, 'O pagamento não foi concluído (saldo insuficiente, PIN errado, pedido recusado ou tempo esgotado). Tente novamente.');
+    } catch (err) {
+      return sendError(res, err, 'buyPlan');
+    } finally {
+      if (lockRef) {
+        await lockRef.remove().catch(() => undefined);
+      }
+    }
+  });
+
+/* ------------------------------------------------------------------ */
+/* 3d) Watch an ad, earn +1 booking (free clients)                      */
+/* ------------------------------------------------------------------ */
+/*
+ * action 'start': the app shows an ad; we note the time.
+ * action 'claim': after watchSeconds, +1 booking for this year (at most perDay a day).
+ */
+exports.adReward = functions
+  .region(REGION)
+  .https.onRequest(async (req, res) => {
+    if (cors(req, res)) {
+      return;
+    }
+    if (req.method !== 'POST') {
+      return fail(res, 405, 'Use POST.');
+    }
+    try {
+      const uid = await callerUid(req);
+      const rule = pricing.AD_REWARD;
+      const day = new Date().toISOString().slice(0, 10);
+      const dayRef = db().ref(`adRewards/${uid}/days/${day}`);
+      const pendingRef = db().ref(`adRewards/${uid}/pending`);
+      if (await isPremium(uid)) {
+        return fail(res, 409, 'O Premium já não tem limite de reservas.');
+      }
+      const usedToday = Number((await dayRef.get()).val()) || 0;
+      const action = (req.body || {}).action;
+      if (action === 'start') {
+        if (usedToday >= rule.perDay) {
+          return fail(res, 429, 'Já usou os anúncios de hoje. Volte amanhã.');
+        }
+        const nonce = crypto.randomBytes(8).toString('hex');
+        await pendingRef.set({ nonce, startedAt: Date.now() });
+        return res.json({ status: 'success', nonce, watchSeconds: rule.watchSeconds, leftToday: rule.perDay - usedToday });
+      }
+      if (action === 'claim') {
+        const pending = (await pendingRef.get()).val();
+        const elapsed = pending ? Date.now() - Number(pending.startedAt) : -1;
+        if (!pending || pending.nonce !== (req.body || {}).nonce || elapsed < rule.watchSeconds * 1000 - 500 || elapsed > 10 * 60 * 1000) {
+          return fail(res, 400, 'Veja o anúncio até ao fim para ganhar a reserva.');
+        }
+        await pendingRef.remove();
+        const tx = await dayRef.transaction(n => ((Number(n) || 0) >= rule.perDay ? undefined : (Number(n) || 0) + 1));
+        if (!tx.committed) {
+          return fail(res, 429, 'Já usou os anúncios de hoje. Volte amanhã.');
+        }
+        const year = new Date().getUTCFullYear();
+        const extra = await db().ref(`planExtras/${uid}/${year}/${rule.adds}`).transaction(n => (Number(n) || 0) + rule.amount);
+        return res.json({ status: 'success', granted: rule.amount, extra: extra.snapshot.val(), leftToday: rule.perDay - tx.snapshot.val() });
+      }
+      return fail(res, 400, 'Acção inválida.');
+    } catch (err) {
+      return sendError(res, err, 'adReward');
+    }
+  });
+
+/* ------------------------------------------------------------------ */
+/* 4) Stay+ SaaS: yearly usage and free-plan limits                     */
+/* ------------------------------------------------------------------ */
+// Free limits live in pricing.js (one place for the server).
+const FREE_ENTITY_BOOKINGS_PER_YEAR = pricing.FREE_LIMITS.entity.bookings;
+const FREE_CLIENT_BOOKINGS_PER_YEAR = pricing.FREE_LIMITS.client.bookings;
+
+/** Extras bought (packs) or earned (ads) this year: planExtras/{id}/{year}/{what}. */
+async function extrasOf(id, what, year) {
+  const n = (await db().ref(`planExtras/${id}/${year || new Date().getUTCFullYear()}/${what}`).get()).val();
+  return Number(n) || 0;
+}
 
 /** True when subscriptions/{id} is an active Premium. */
 async function isPremium(id) {
@@ -748,14 +943,14 @@ exports.onBookingCreated = functions
     if (booking.userId) {
       const res = await db().ref(`clientUsage/${booking.userId}/${year}/bookings`).transaction(n => (n || 0) + 1);
       const count = res.snapshot.val();
-      if (count > FREE_CLIENT_BOOKINGS_PER_YEAR && !(await isPremium(booking.userId))) {
+      if (count > FREE_CLIENT_BOOKINGS_PER_YEAR + (await extrasOf(booking.userId, 'bookings', year)) && !(await isPremium(booking.userId))) {
         blocked = 'limit-client';
       }
     }
     if (booking.entityId) {
       const res = await db().ref(`entityUsage/${booking.entityId}/${year}/bookings`).transaction(n => (n || 0) + 1);
       const count = res.snapshot.val();
-      if (!blocked && count > FREE_ENTITY_BOOKINGS_PER_YEAR && !(await isPremium(booking.entityId))) {
+      if (!blocked && count > FREE_ENTITY_BOOKINGS_PER_YEAR + (await extrasOf(booking.entityId, 'bookings', year)) && !(await isPremium(booking.entityId))) {
         blocked = 'limit-entity';
       }
     }
@@ -766,3 +961,11 @@ exports.onBookingCreated = functions
     await snap.ref.update({ serverCreatedAt: ServerValue.TIMESTAMP });
     return null;
   });
+
+/* ------------------------------------------------------------------ */
+/* 5) Integration API for Premium entities: Power BI, Primavera, DHIS2  */
+/* ------------------------------------------------------------------ */
+// The code is in integrations.js; it receives the helpers it needs from here.
+Object.assign(exports, require('./integrations').createIntegrationFunctions({
+  functions, REGION, db, HttpError, callerUid, fail, sendError, isPremium, ownedEntityId
+}));

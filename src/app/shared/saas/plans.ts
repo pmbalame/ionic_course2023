@@ -143,3 +143,44 @@ export function countThisYear<T>(items: T[], dateOf: (item: T) => string | Date 
     return !isNaN(t) && t >= from && t < to;
   }).length;
 }
+
+/* ---------------------------- prices ---------------------------- */
+/*
+ * Keep in step with functions/pricing.js (the server charges ONLY those values).
+ * A unit test compares both files.
+ */
+
+export type Period = 'weekly' | 'monthly' | 'yearly';
+export const PERIODS: Period[] = ['weekly', 'monthly', 'yearly'];
+
+/** Days each Premium period lasts. */
+export const PERIOD_DAYS: Record<Period, number> = { weekly: 7, monthly: 30, yearly: 365 };
+
+/** Premium price per period (MT). */
+export const PRICES: Record<SubscriberKind, Record<Period, number>> = {
+  client: { weekly: 79, monthly: 250, yearly: 2400 },
+  entity: { weekly: 450, monthly: 1500, yearly: 14400 }
+};
+
+export type TopUpId = 'client-bookings' | 'entity-bookings' | 'entity-offers';
+
+/** Packs bought when a free limit runs out; they count until 31 December. */
+export const TOP_UPS: Record<TopUpId, { kind: SubscriberKind; adds: 'bookings' | 'offers'; amount: number; price: number }> = {
+  'client-bookings': { kind: 'client', adds: 'bookings', amount: 3, price: 60 },
+  'entity-bookings': { kind: 'entity', adds: 'bookings', amount: 25, price: 300 },
+  'entity-offers': { kind: 'entity', adds: 'offers', amount: 3, price: 200 }
+};
+
+/** Watch an ad: +1 booking for a free client, at most perDay a day. */
+export const AD_REWARD = { kind: 'client' as SubscriberKind, adds: 'bookings' as const, amount: 1, perDay: 2, watchSeconds: 15 };
+
+/** Saving of the yearly price against paying monthly for 12 months (percent, rounded). */
+export function yearlySaving(kind: SubscriberKind): number {
+  const p = PRICES[kind];
+  return Math.round((1 - p.yearly / (p.monthly * 12)) * 100);
+}
+
+/** Price per week, to compare periods ("≈ 46 MT / semana"). */
+export function perWeek(kind: SubscriberKind, period: Period): number {
+  return Math.round((PRICES[kind][period] / PERIOD_DAYS[period]) * 7);
+}

@@ -62,6 +62,17 @@ rules = {
  "featuredEntities": {".read": True, ".write": ADMIN},
  "clientUsage": {"$uid": {".read": f"({AUTH} && auth.uid === $uid) || {ADMIN}"}},
  "entityUsage": {".read": True},
+ # Packs bought / ads watched (written only by the Cloud Functions): the client or the entity owner reads.
+ "planExtras": {"$id": {".read": f"({AUTH} && (auth.uid === $id || " + owner_of('$id') + f")) || {ADMIN}"}},
+ "planPayments": {".read": ADMIN, "$reference": {".read": f"{AUTH} && data.child('uid').val() === auth.uid"}},
+ "adRewards": {"$uid": {".read": f"{AUTH} && auth.uid === $uid"}},
+ # Integration API: settings (owner), DHIS2 password (owner writes, NOBODY reads: only the server).
+ # apiKeys, apiKeyIndex and planLocks have no rule: only the Cloud Functions touch them.
+ "entityIntegrations": {"$entityId": {
+   ".read": f"{ADMIN} || ({AUTH} && " + owner_of('$entityId') + ")",
+   ".write": f"{AUTH} && " + owner_of('$entityId'),
+   "dhis2": {"url": {".validate": "newData.isString() && newData.val().length <= 300 && newData.val().matches(/^https:\\/\\//)"}}}},
+ "entitySecrets": {"$entityId": {".read": False, ".write": f"{AUTH} && " + owner_of('$entityId')}},
  "premiumRequests": {".read": ADMIN, "$requestId": {
    ".write": f"{ADMIN} || ({AUTH} && !data.exists() && newData.child('requestedBy').val() === auth.uid && newData.child('status').val() === 'pending')"}},
  "chats": {

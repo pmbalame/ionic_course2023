@@ -6,11 +6,12 @@ import { TranslateModule } from '@ngx-translate/core';
 
 import { SaasModule } from '../shared/saas/saas.module';
 import { PlansPage } from './plans.page';
+import { RewardedAdComponent } from './rewarded-ad/rewarded-ad.component';
 
 const routes: Routes = [{ path: '', component: PlansPage }];
 
 @NgModule({
   imports: [CommonModule, IonicModule, TranslateModule, SaasModule, RouterModule.forChild(routes)],
-  declarations: [PlansPage]
+  declarations: [PlansPage, RewardedAdComponent]
 })
 export class PlansPageModule {}

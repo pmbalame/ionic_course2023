@@ -1,10 +1,10 @@
-# Stay+ 1.3.0-beta — guia para testadores
+# Stay+ 1.4.0-beta — guia para testadores
 
 Obrigado por testar o Stay+! Esta é uma versão de teste: os dados podem ser apagados.
 
 ## Instalar (Android 5.1 ou mais recente)
 
-1. Abra o ficheiro **StayPlus-1.3.0-beta.apk** no telemóvel (WhatsApp, e-mail ou Google Drive).
+1. Abra o ficheiro **StayPlus-1.4.0-beta.apk** no telemóvel (WhatsApp, e-mail ou Google Drive).
 2. Se aparecer "Instalação bloqueada", toque em **Definições** e permita **instalar apps desta fonte**.
 3. Toque em **Instalar**. Se o Play Protect avisar, escolha **Instalar mesmo assim** (a app ainda não está na Play Store).
 4. Para uma versão nova: desinstale a anterior primeiro, se a instalação falhar.
@@ -17,12 +17,16 @@ Obrigado por testar o Stay+! Esta é uma versão de teste: os dados podem ser ap
 - Avaliar o serviço depois da reserva.
 - Ver os seus prémios em "Sorteios".
 - Usar a app sem internet e voltar a ligar (as reservas devem sincronizar).
+- Abrir "Planos": escolher Semanal, Mensal ou Anual e pagar com M-Pesa/e-Mola (confirmar com o PIN).
+- Depois de 6 reservas no ano: comprar +3 reservas ou ver um anúncio de 15 s para ganhar +1.
 
 **Como fornecedor (anfitrião)**
 - Escolher o perfil Anfitrião e criar a sua entidade (nome, logotipo, tema).
 - Publicar uma oferta com fotografia tirada no momento e localização automática.
 - Em "A minha entidade": ligar/desligar serviços, mudar a moeda e os preços.
 - Responder às mensagens dos clientes e fazer um sorteio.
+- Com 3 ofertas publicadas, tentar a 4.ª: o aviso deve oferecer o pacote +3 ofertas.
+- Premium: em "A minha entidade → Integrações", criar a chave de API e descarregar o CSV para o Primavera.
 
 ## Como reportar um problema
 

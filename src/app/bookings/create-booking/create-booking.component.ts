@@ -376,16 +376,19 @@ export class CreateBookingComponent implements OnInit {
     const alert = await this.alertCtrl.create({
       header: t('plans.limitTitle'),
       message: t(key, { limit }),
-      buttons: [
-        { text: t('common.close'), role: 'cancel' },
-        {
-          text: t('plans.seePlans'),
-          handler: () => {
-            this.modalCtrl.dismiss(null, 'cancel');
-            this.router.navigateByUrl('/plans');
-          }
-        }
-      ]
+      // The client's own limit: buy +3, watch an ad or go Premium. The host's limit: only the host can fix it.
+      buttons: key === 'plans.limitClientBookings'
+        ? [
+            { text: t('common.close'), role: 'cancel' },
+            {
+              text: t('plans.seeOptions'),
+              handler: () => {
+                this.modalCtrl.dismiss(null, 'cancel');
+                this.router.navigate(['/plans'], { queryParams: { reason: 'client-bookings' } });
+              }
+            }
+          ]
+        : [{ text: t('common.close'), role: 'cancel' }]
     });
     await alert.present();
   }

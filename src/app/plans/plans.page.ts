@@ -1,15 +1,32 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
-import { AlertController, ToastController } from '@ionic/angular';
+import { ActivatedRoute, Router } from '@angular/router';
+import { AlertController, LoadingController, ModalController, NavController, ToastController } from '@ionic/angular';
 import { TranslateService } from '@ngx-translate/core';
 import { firstValueFrom, Subscription } from 'rxjs';
-import { take } from 'rxjs/operators';
+import { distinctUntilChanged, take } from 'rxjs/operators';
 
 import { AuthService } from '../auth/auth.service';
+import { PaysuiteService } from '../shared/payments/paysuite.service';
 import { HostService } from '../shared/host/host.service';
 import { EntityService } from '../shared/saas/entity.service';
 import { PlanService } from '../shared/saas/plan.service';
-import { CLIENT_PLANS, ENTITY_PLANS, LimitCheck, PlanId, SubscriberKind } from '../shared/saas/plans';
+import {
+  AD_REWARD,
+  CLIENT_PLANS,
+  ENTITY_PLANS,
+  LimitCheck,
+  Period,
+  PERIOD_DAYS,
+  PERIODS,
+  perWeek,
+  PlanId,
+  PRICES,
+  SubscriberKind,
+  TOP_UPS,
+  TopUpId,
+  yearlySaving
+} from '../shared/saas/plans';
+import { RewardedAdComponent } from './rewarded-ad/rewarded-ad.component';
 
 interface Row {
   key: string;
@@ -17,6 +34,14 @@ interface Row {
   premium: string;
 }
 
+/** Why the page was opened: a free limit that ran out (?reason=...). */
+type Reason = TopUpId | '';
+
+/**
+ * Paywall: Premium by the week, month or year (M-Pesa / e-Mola, no automatic renewal),
+ * packs when a free limit runs out, and "watch an ad" for free clients.
+ * Opened as /plans, /plans?kind=entity, /plans?reason=client-bookings ...
+ */
 @Component({
   selector: 'app-plans',
   templateUrl: './plans.page.html',
@@ -24,16 +49,23 @@ interface Row {
 })
 export class PlansPage implements OnInit, OnDestroy {
   segment: SubscriberKind = 'client';
+  reason: Reason = '';
   isAuthenticated = false;
   isHost = false;
   clientPlan: PlanId = 'free';
   entityPlan: PlanId = 'free';
-  clientBookings: LimitCheck | null = null;
-  sending = false;
+  /** End of the current Premium, per kind ('' = none / no end). */
+  until: Record<SubscriberKind, string> = { client: '', entity: '' };
+  usage: { clientBookings?: LimitCheck; entityOffers?: LimitCheck; entityBookings?: LimitCheck } = {};
+  /** Wallets that pay by push now. Empty = purchases go as a request to the Stay+ team. */
+  wallets: ('mpesa' | 'emola')[] = [];
+  period: Period = 'monthly';
+  showCompare = false;
+  busy = false;
+  adsLeftToday = AD_REWARD.perDay;
 
-  readonly clientPrices = { free: CLIENT_PLANS.free.priceMonthly, premium: CLIENT_PLANS.premium.priceMonthly };
-  readonly entityPrices = { free: ENTITY_PLANS.free.priceMonthly, premium: ENTITY_PLANS.premium.priceMonthly };
-
+  readonly periods = PERIODS;
+  readonly adReward = AD_REWARD;
   clientRows: Row[] = [];
   entityRows: Row[] = [];
 
@@ -44,26 +76,40 @@ export class PlansPage implements OnInit, OnDestroy {
     private host: HostService,
     private entities: EntityService,
     private plans: PlanService,
+    private paysuite: PaysuiteService,
     private translate: TranslateService,
     private alertCtrl: AlertController,
     private toastCtrl: ToastController,
+    private loadingCtrl: LoadingController,
+    private modalCtrl: ModalController,
+    private navCtrl: NavController,
+    private route: ActivatedRoute,
     private router: Router
   ) {}
 
-  /** Follows the plans and builds the table. */
+  /** Reads ?kind / ?reason, follows the plans, loads usage and payment methods. */
   ngOnInit() {
+    const q = this.route.snapshot.queryParamMap;
+    const reason = (q.get('reason') || '') as Reason;
+    this.reason = reason in TOP_UPS ? reason : '';
+    const kind = q.get('kind') || (this.reason ? TOP_UPS[this.reason as TopUpId].kind : '');
+    if (kind === 'client' || kind === 'entity') {
+      this.segment = kind;
+    }
     this.buildRows();
     this.sub.add(this.translate.onLangChange.subscribe(() => this.buildRows()));
     this.sub.add(this.auth.userIsAuthenticated.subscribe(a => (this.isAuthenticated = a)));
     this.sub.add(this.host.isHost$.subscribe(h => {
       this.isHost = h;
-      if (h) {
+      if (h && !kind) {
         this.segment = 'entity';
       }
     }));
     this.sub.add(this.plans.clientPlan$.subscribe(p => (this.clientPlan = p)));
     this.sub.add(this.plans.entityPlan$.subscribe(p => (this.entityPlan = p)));
-    this.loadUsage();
+    this.paysuite.pushWallets().then(w => (this.wallets = w));
+    // usage once the login is known (it may load after the page)
+    this.sub.add(this.auth.userId.pipe(distinctUntilChanged()).subscribe(uid => uid && this.loadUsage()));
   }
 
   /** Stops following the plans. */
@@ -71,25 +117,226 @@ export class PlansPage implements OnInit, OnDestroy {
     this.sub.unsubscribe();
   }
 
-  /** Usage of the current year. */
+  /** Usage of the current year and end of Premium. */
   private async loadUsage() {
     const uid = await firstValueFrom(this.auth.userId.pipe(take(1)));
     if (uid) {
-      this.clientBookings = await this.plans.checkClientBooking(uid);
+      this.usage.clientBookings = await this.plans.checkClientBooking(uid);
+      this.until.client = await this.plans.premiumUntil(uid);
+    }
+    const entity = this.entities.myEntity || (uid ? await this.entities.loadMyEntity().catch(() => null) : null);
+    if (entity) {
+      [this.usage.entityOffers, this.usage.entityBookings, this.until.entity] = await Promise.all([
+        this.plans.checkEntityOffers(entity.id),
+        this.plans.checkEntityBookings(entity.id),
+        this.plans.premiumUntil(entity.id)
+      ]);
     }
   }
 
-  /** Translate shortcut. */
+  /* ---------------------------- what the template shows ---------------------------- */
+
+  /** Plan of the current view. */
+  get currentPlan(): PlanId {
+    return this.segment === 'client' ? this.clientPlan : this.entityPlan;
+  }
+
+  /** Can this person buy for the current view? (entity: must be a host). */
+  get canBuy(): boolean {
+    return this.segment === 'client' || this.isHost || !this.isAuthenticated;
+  }
+
+  price(period: Period): number {
+    return PRICES[this.segment][period];
+  }
+
+  weekly(period: Period): number {
+    return perWeek(this.segment, period);
+  }
+
+  get saving(): number {
+    return yearlySaving(this.segment);
+  }
+
+  /** Benefits list at the top (translation keys). */
+  get benefits(): string[] {
+    return this.segment === 'client'
+      ? ['paywall.bClient1', 'paywall.bClient2', 'paywall.bClient3', 'paywall.bClient4']
+      : ['paywall.bEntity1', 'paywall.bEntity2', 'paywall.bEntity3', 'paywall.bEntity4', 'paywall.bEntity5'];
+  }
+
+  /** Packs for the current view; the one that matches ?reason first. */
+  get packs(): { id: TopUpId; amount: number; price: number; adds: string }[] {
+    return (Object.keys(TOP_UPS) as TopUpId[])
+      .filter(id => TOP_UPS[id].kind === this.segment)
+      .sort((a, b) => (a === this.reason ? -1 : b === this.reason ? 1 : 0))
+      .map(id => ({ id, ...TOP_UPS[id] }));
+  }
+
+  /** New end date if the selected period is bought today (or after the current Premium). */
+  get endsOn(): Date {
+    const current = this.until[this.segment] ? new Date(this.until[this.segment]).getTime() : 0;
+    return new Date(Math.max(Date.now(), current) + PERIOD_DAYS[this.period] * 86400000);
+  }
+
+  /** Premium without an end date (given by the admin): nothing to buy. */
+  get premiumForever(): boolean {
+    return this.currentPlan === 'premium' && !this.until[this.segment];
+  }
+
+  /** "M-Pesa / e-Mola" with what is on. */
+  get walletNames(): string {
+    return this.wallets.length ? this.wallets.map(w => this.paysuite.walletName(w)).join(' / ') : 'M-Pesa / e-Mola';
+  }
+
+  /** Shows the limit that ran out (banner at the top). */
+  get reasonText(): string {
+    // shown once the usage is loaded (so the number is right)
+    const check = { 'client-bookings': this.usage.clientBookings, 'entity-bookings': this.usage.entityBookings, 'entity-offers': this.usage.entityOffers }[this.reason as TopUpId];
+    if (!this.reason || !check || check.limit === null) {
+      return '';
+    }
+    const key = { 'client-bookings': 'paywall.reasonClientBookings', 'entity-bookings': 'paywall.reasonEntityBookings', 'entity-offers': 'paywall.reasonEntityOffers' }[this.reason];
+    return this.t(key, { limit: check.limit });
+  }
+
+  /* ---------------------------- actions ---------------------------- */
+
+  /** Close (×) and "continue free": back to where the person was. */
+  close() {
+    this.navCtrl.back();
+  }
+
+  /** Buys the selected period. */
+  buyPremium() {
+    return this.buy(this.period, this.price(this.period));
+  }
+
+  /** Buys a pack. */
+  buyPack(id: TopUpId) {
+    return this.buy(id, TOP_UPS[id].price);
+  }
+
+  /** Watch an ad: +1 booking. */
+  async watchAd() {
+    if (!(await this.ready())) {
+      return;
+    }
+    const modal = await this.modalCtrl.create({ component: RewardedAdComponent, backdropDismiss: false });
+    await modal.present();
+    const { data } = await modal.onDidDismiss();
+    if (data?.granted) {
+      this.adsLeftToday = data.leftToday;
+      this.toast(this.t('paywall.adGranted', { count: data.granted }), 'success');
+      this.loadUsage();
+    }
+  }
+
+  /** Common path: login, entity, wallet + number, server push, result. */
+  private async buy(item: Period | TopUpId, amount: number) {
+    if (!(await this.ready())) {
+      return;
+    }
+    if (!this.wallets.length) {
+      return this.requestPremium(item);
+    }
+    const choice = await this.paysuite.chooseWallet(this.wallets);
+    if (!choice) {
+      return;
+    }
+    const loading = await this.loadingCtrl.create({
+      message: this.t('checkout.confirmOnPhone', { wallet: this.paysuite.walletName(choice.method) }) + ` (${amount} MT)`,
+      backdropDismiss: false
+    });
+    await loading.present();
+    this.busy = true;
+    try {
+      const res = await this.plans.buy(this.segment, item, choice.method, choice.phone);
+      await loading.dismiss();
+      const message = res.until
+        ? this.t('paywall.paidPremium', { date: new Date(res.until).toLocaleDateString(), reference: res.reference })
+        : this.t('paywall.paidPack', { reference: res.reference });
+      const alert = await this.alertCtrl.create({ header: this.t('checkout.paidTitle'), message, buttons: [this.t('auth.okay')] });
+      await alert.present();
+      this.loadUsage();
+    } catch (err) {
+      await loading.dismiss();
+      const alert = await this.alertCtrl.create({
+        header: this.t('checkout.errorTitle'),
+        message: this.paysuite.errorMessage(err),
+        buttons: [this.t('auth.okay')]
+      });
+      await alert.present();
+    } finally {
+      this.busy = false;
+    }
+  }
+
+  /** Logged in, online and (for entities) with an entity. Otherwise sends the person there. */
+  private async ready(): Promise<boolean> {
+    if (!this.isAuthenticated) {
+      this.router.navigateByUrl('/auth');
+      return false;
+    }
+    if (!navigator.onLine) {
+      this.toast(this.t('offline.payNeedsConnection'), 'warning');
+      return false;
+    }
+    if (this.segment === 'entity' && !(await this.entities.loadMyEntity())) {
+      this.router.navigate(['/entity'], { queryParams: { setup: 1 } });
+      return false;
+    }
+    return true;
+  }
+
+  /** Phone payments off: asks the Stay+ team (premiumRequests/), as before. */
+  private async requestPremium(item: Period | TopUpId) {
+    const subjectId = this.segment === 'entity'
+      ? (await this.entities.loadMyEntity())?.id
+      : await firstValueFrom(this.auth.userId.pipe(take(1)));
+    if (!subjectId) {
+      return;
+    }
+    const alert = await this.alertCtrl.create({
+      header: this.t('plans.requestTitle'),
+      message: this.t('plans.requestMessage'),
+      inputs: [{ name: 'note', type: 'textarea', placeholder: this.t('plans.requestNote') }],
+      buttons: [
+        { text: this.t('common.cancel'), role: 'cancel' },
+        { text: this.t('plans.requestSend'), role: 'confirm' }
+      ]
+    });
+    await alert.present();
+    const { role, data } = await alert.onDidDismiss();
+    if (role !== 'confirm') {
+      return;
+    }
+    this.busy = true;
+    try {
+      await this.plans.requestPremium(this.segment, subjectId, `[${item}] ${(data?.values?.note || '').trim()}`.trim());
+      this.toast(this.t('plans.requestSent'), 'success');
+    } catch {
+      this.toast(this.t('plans.requestError'), 'danger');
+    } finally {
+      this.busy = false;
+    }
+  }
+
+  /* ---------------------------- helpers ---------------------------- */
+
   private t(key: string, params?: object): string {
     return this.translate.instant(key, params) as string;
   }
 
-  /** Number or "unlimited". */
+  private async toast(message: string, color: string) {
+    const t = await this.toastCtrl.create({ message, duration: 3000, color });
+    await t.present();
+  }
+
   private limit(n: number | null): string {
     return n === null ? this.t('plans.unlimited') : String(n);
   }
 
-  /** "Yes" / "No". */
   private yesNo(v: boolean): string {
     return v ? '✓' : '—';
   }
@@ -115,63 +362,8 @@ export class PlansPage implements OnInit, OnDestroy {
       { key: 'plans.rowCustomDomain', free: this.yesNo(e.free.customDomain), premium: this.yesNo(e.premium.customDomain) },
       { key: 'plans.rowFeatured', free: this.yesNo(e.free.featured), premium: this.yesNo(e.premium.featured) },
       { key: 'plans.rowNoAds', free: this.yesNo(!e.free.showsAds), premium: this.yesNo(!e.premium.showsAds) },
-      { key: 'plans.rowFullReports', free: this.yesNo(e.free.fullReports), premium: this.yesNo(e.premium.fullReports) }
+      { key: 'plans.rowFullReports', free: this.yesNo(e.free.fullReports), premium: this.yesNo(e.premium.fullReports) },
+      { key: 'paywall.rowApi', free: '—', premium: '✓' }
     ];
-  }
-
-  /** Plan of the current view (client or entity). */
-  get currentPlan(): PlanId {
-    return this.segment === 'client' ? this.clientPlan : this.entityPlan;
-  }
-
-  /** Sends a Premium request to the admins. */
-  async requestPremium() {
-    if (!this.isAuthenticated) {
-      this.router.navigateByUrl('/auth');
-      return;
-    }
-    let subjectId: string | null;
-    if (this.segment === 'entity') {
-      const entity = await this.entities.loadMyEntity();
-      if (!entity) {
-        this.router.navigate(['/entity'], { queryParams: { setup: 1 } });
-        return;
-      }
-      subjectId = entity.id;
-    } else {
-      subjectId = await firstValueFrom(this.auth.userId.pipe(take(1)));
-    }
-    if (!subjectId) {
-      return;
-    }
-    const alert = await this.alertCtrl.create({
-      header: this.t('plans.requestTitle'),
-      message: this.t('plans.requestMessage'),
-      inputs: [{ name: 'note', type: 'textarea', placeholder: this.t('plans.requestNote') }],
-      buttons: [
-        { text: this.t('common.cancel'), role: 'cancel' },
-        { text: this.t('plans.requestSend'), role: 'confirm' }
-      ]
-    });
-    await alert.present();
-    const { role, data } = await alert.onDidDismiss();
-    if (role !== 'confirm') {
-      return;
-    }
-    this.sending = true;
-    try {
-      await this.plans.requestPremium(this.segment, subjectId, (data?.values?.note || '').trim());
-      this.toast('plans.requestSent', 'success');
-    } catch {
-      this.toast('plans.requestError', 'danger');
-    } finally {
-      this.sending = false;
-    }
-  }
-
-  /** Short message at the bottom. */
-  private async toast(key: string, color: string) {
-    const t = await this.toastCtrl.create({ message: this.t(key), duration: 3000, color });
-    await t.present();
   }
 }

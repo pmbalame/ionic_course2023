@@ -20,7 +20,7 @@ Antes de apagar, o script guarda uma cópia completa em `backups/`.
 
 ```bash
 firebase deploy --only database     # database.rules.json
-firebase deploy --only functions    # pagamentos + contadores/limites (onBookingCreated)
+firebase deploy --only functions    # pagamentos, planos (buyPlan, adReward), limites, API (api, createApiKey)
 ```
 
 Atenção: `database.rules.json` **substitui** as regras que estão na consola do Firebase.
@@ -40,12 +40,80 @@ Compare-as antes de implantar. Os administradores são os utilizadores com `role
 | Participações nos sorteios | — | — | 1 | 2 |
 | Publicidade | sim | não | sim | não |
 
-Os valores estão num só ficheiro: `src/app/shared/saas/plans.ts`
-(e os limites de reservas também em `functions/index.js`, que os impõe no servidor).
+| API Power BI / Primavera / DHIS2 | não | sim | — | — |
 
-O plano fica em `subscriptions/{uid ou entityId}`, que só os administradores e o servidor podem escrever.
-A pessoa pede o Premium em **Planos**; o administrador aprova em **Admin → Premium**,
-depois de combinar o pagamento.
+### Preços (MT) — pagamento único, sem renovação automática
+
+| | Semanal (7 dias) | Mensal (30 dias) | Anual (365 dias, poupa 20%) |
+|---|---|---|---|
+| Cliente Premium | 79 | 250 | 2 400 |
+| Entidade Premium | 450 | 1 500 | 14 400 |
+
+Comprar de novo antes do fim **soma** os dias ao Premium que já tem.
+
+### Pacotes quando um limite esgota (valem até 31 de Dezembro)
+
+| Pacote | Preço |
+|---|---|
+| Cliente: +3 reservas | 60 MT |
+| Entidade: +25 reservas recebidas | 300 MT |
+| Entidade: +3 ofertas | 200 MT |
+| Cliente grátis: ver um anúncio de 15 s = +1 reserva (até 2 por dia) | grátis |
+
+Quando o limite esgota, o aviso leva directamente a **Planos** com o pacote certo em destaque.
+
+### Onde mudar os valores
+- App: `src/app/shared/saas/plans.ts` (`PRICES`, `TOP_UPS`, `AD_REWARD`, limites grátis).
+- Servidor: `functions/pricing.js` (é este que cobra: a app nunca envia o preço).
+- Os dois têm de ser iguais (há um teste que compara).
+
+### Como o pagamento funciona
+1. A pessoa escolhe Semanal/Mensal/Anual ou um pacote e toca em **Pagar**.
+2. Escolhe M-Pesa ou e-Mola e o número; confirma com o PIN no telemóvel.
+3. A função `buyPlan` calcula o preço, faz o pedido ao e2Payments e, se pago:
+   - Premium → `subscriptions/{id}.until` avança 7, 30 ou 365 dias;
+   - pacote → `planExtras/{id}/{ano}/bookings|offers` aumenta.
+4. Fica um registo em `planPayments/{referência}` (o número de telefone não é guardado, só os 3 últimos dígitos).
+
+Se os pagamentos por telemóvel não estiverem configurados, o botão envia um pedido à equipa
+(`premiumRequests/`) e o administrador aprova em **Admin → Premium**, como antes.
+
+O anúncio recompensado usa a função `adReward`: o servidor regista o início, só dá a reserva
+depois de 15 segundos e no máximo 2 vezes por dia.
+
+## API de integração (Power BI, Primavera, DHIS2) — Premium
+
+Na app: **A minha entidade → Integrações**.
+
+1. **Chave de API**: toque em *Criar chave de API*. A chave (`sp_...`) só aparece uma vez — guarde-a.
+   Criar uma nova desactiva a anterior. Na base de dados só fica o hash (`apiKeys/`).
+2. Endereço: `https://us-central1-<projecto>.cloudfunctions.net/api/v1/...`
+   A chave vai no cabeçalho `X-Api-Key` ou no endereço `?key=`.
+
+| Endereço | O que devolve |
+|---|---|
+| `GET /v1/summary?from=AAAA-MM-DD&to=AAAA-MM-DD` | totais: reservas, hóspedes, noites, dormidas, receita |
+| `GET /v1/bookings?from&to&format=csv` | uma linha por reserva (JSON ou CSV) |
+| `GET /v1/offers?format=csv` | as ofertas da entidade |
+| `GET /v1/payments?from&to&format=csv` | só as reservas pagas |
+| `GET /v1/primavera/sales?from&to` | linhas de venda CSV `;` para importar no Primavera (IVA incluído, 16% por omissão) |
+| `GET /v1/dhis2/dataValueSets?period=AAAAMM` | números do mês no formato DHIS2 |
+| `POST /v1/dhis2/push?period=AAAAMM` | envia esses números para o DHIS2 da entidade |
+
+**Power BI Desktop**: Obter dados → Web → cole
+`.../api/v1/bookings?format=csv&key=SUA_CHAVE` → Carregar. Actualize quando quiser.
+
+**Primavera**: configure tipo de documento, série, cliente, artigo e IVA; *Descarregar vendas*
+dá o CSV do período. Importe no Primavera (ex.: assistente de importação de documentos de venda,
+ou Excel → importação), mapeando as colunas
+`TipoDoc;Serie;NumLinha;Data;Cliente;Nome;Artigo;Descricao;Quantidade;PrecoUnitario;TaxaIVA;ValorIVA;Total;Moeda;Referencia`.
+
+**DHIS2**: indique o endereço (https), a unidade organizacional, o conjunto de dados e o UID
+do elemento de dados de cada número (reservas, hóspedes, noites, dormidas, receita paga).
+O utilizador e a palavra-passe ficam em `entitySecrets/` — ninguém os consegue ler, só o servidor
+os usa para enviar. *Pré-visualizar* mostra o que vai ser enviado; *Enviar ao DHIS2* envia o mês.
+
+Depois de alterar: `firebase deploy --only functions,database`.
 
 ## 4. Uma entidade, uma "app" própria (white-label)
 

@@ -207,7 +207,7 @@ export class NewOfferPage implements OnInit {
       message: t('plans.limitOffers', { limit }),
       buttons: [
         { text: t('common.close'), role: 'cancel' },
-        { text: t('plans.seePlans'), handler: () => this.router.navigateByUrl('/plans') }
+        { text: t('plans.seeOptions'), handler: () => this.router.navigate(['/plans'], { queryParams: { reason: 'entity-offers' } }) }
       ]
     });
     await alert.present();

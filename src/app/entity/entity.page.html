@@ -32,7 +32,11 @@
       <ion-segment-button value="services"><ion-label>{{ 'entity.tabServices' | translate }}</ion-label></ion-segment-button>
       <ion-segment-button value="prices"><ion-label>{{ 'entity.tabPrices' | translate }}</ion-label></ion-segment-button>
       <ion-segment-button value="domain"><ion-label>{{ 'entity.tabDomain' | translate }}</ion-label></ion-segment-button>
+      <ion-segment-button value="api" data-tab="api"><ion-label>{{ 'entity.tabApi' | translate }}</ion-label></ion-segment-button>
     </ion-segment>
+
+    <!-- Integrations: Power BI, Primavera, DHIS2 (Premium) -->
+    <app-entity-integrations *ngIf="entity && tab === 'api'" [entityId]="entity.id" [isPremium]="isPremium"></app-entity-integrations>
 
     <ng-container *ngIf="tab === 'brand' || !entity">
 
@@ -249,6 +253,11 @@
         <span>{{ 'plans.usageBookingsReceived' | translate }}</span>
         <strong>{{ bookings.used }} / {{ bookings.limit ?? '∞' }}</strong>
       </div>
+      <!-- a limit ran out: buy a pack (or go Premium) -->
+      <ion-button size="small" expand="block" class="topup" *ngIf="!isPremium && ((offers && !offers.allowed) || (bookings && !bookings.allowed))"
+        routerLink="/plans" [queryParams]="{ reason: offers && !offers.allowed ? 'entity-offers' : 'entity-bookings' }" data-pw="entity-topup">
+        <ion-icon name="add-circle" slot="start"></ion-icon>{{ 'plans.buyMore' | translate }}
+      </ion-button>
       <div class="usage" *ngIf="raffles">
         <span>{{ 'plans.usageRaffles' | translate }}</span>
         <strong>{{ raffles.used }} / {{ raffles.limit ?? '∞' }}</strong>

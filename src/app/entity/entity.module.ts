@@ -7,11 +7,12 @@ import { TranslateModule } from '@ngx-translate/core';
 
 import { SaasModule } from '../shared/saas/saas.module';
 import { EntityPage } from './entity.page';
+import { IntegrationsComponent } from './integrations/integrations.component';
 
 const routes: Routes = [{ path: '', component: EntityPage }];
 
 @NgModule({
   imports: [CommonModule, FormsModule, IonicModule, TranslateModule, SaasModule, RouterModule.forChild(routes)],
-  declarations: [EntityPage]
+  declarations: [EntityPage, IntegrationsComponent]
 })
 export class EntityPageModule {}

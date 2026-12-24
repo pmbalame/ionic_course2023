@@ -1,7 +1,8 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { BehaviorSubject, combineLatest, firstValueFrom, Observable } from 'rxjs';
-import { distinctUntilChanged, map, take } from 'rxjs/operators';
+import { distinctUntilChanged, filter, map, take } from 'rxjs/operators';
+import { FUNCTIONS_BASE } from '../config';
 
 import { AuthService } from '../../auth/auth.service';
 import { RTDB_BASE } from '../offline/rtdb-utils';
@@ -15,10 +16,23 @@ import {
   ENTITY_PLANS,
   EntityPlan,
   LimitCheck,
+  Period,
   PlanId,
   SubscriberKind,
-  Subscription
+  Subscription,
+  TopUpId
 } from './plans';
+
+/** Answer of the buyPlan function. */
+export interface PurchaseResult {
+  paid: boolean;
+  reference: string;
+  amount: number;
+  /** New end of Premium (periods). */
+  until?: string;
+  /** Extras now available this year (packs). */
+  extra?: number;
+}
 
 interface Dated {
   createdAt?: string;
@@ -150,6 +164,21 @@ export class PlanService {
     return typeof n === 'number' ? n : null;
   }
 
+  /** Extras bought (packs) or earned (ads) this year: planExtras/{id}/{year}/{what}. */
+  async extras(id: string, what: 'bookings' | 'offers'): Promise<number> {
+    const year = new Date().getUTCFullYear();
+    const token = await this.token();
+    const n = await firstValueFrom(
+      this.http.get<number | null>(`${RTDB_BASE}/planExtras/${id}/${year}/${what}.json${authQuery(token)}`)
+    ).catch(() => null);
+    return typeof n === 'number' ? n : 0;
+  }
+
+  /** Plan limit + extras (null stays unlimited). */
+  private async limitWithExtras(base: number | null, id: string, what: 'bookings' | 'offers'): Promise<number | null> {
+    return base === null ? null : base + (await this.extras(id, what));
+  }
+
   /* ---------------------------- clients ---------------------------- */
 
   /** How many bookings this client made this year, against his plan's limit. */
@@ -160,7 +189,7 @@ export class PlanService {
       const bookings = await this.query<Dated>('bookings', 'userId', uid);
       used = countThisYear(bookings, b => b.createdAt || b.bookedFrom);
     }
-    return checkLimit(used, plan.maxBookingsPerYear);
+    return checkLimit(used, await this.limitWithExtras(plan.maxBookingsPerYear, uid, 'bookings'));
   }
 
   /* ---------------------------- entities ---------------------------- */
@@ -169,7 +198,7 @@ export class PlanService {
   async checkEntityOffers(entityId: string): Promise<LimitCheck> {
     const plan = ENTITY_PLANS[await this.planOf(entityId)];
     const offers = await this.query<Dated>('offered-places', 'entityId', entityId);
-    return checkLimit(offers.length, plan.maxOffers);
+    return checkLimit(offers.length, await this.limitWithExtras(plan.maxOffers, entityId, 'offers'));
   }
 
   /** Bookings this year used / allowed for the entity. */
@@ -181,7 +210,7 @@ export class PlanService {
       const bookings = await this.query<Dated>('bookings', 'entityId', entityId);
       used = countThisYear(bookings, b => b.createdAt || b.bookedFrom);
     }
-    return checkLimit(used, plan.maxBookingsPerYear);
+    return checkLimit(used, await this.limitWithExtras(plan.maxBookingsPerYear, entityId, 'bookings'));
   }
 
   /** Raffles this year used / allowed for the entity. */
@@ -193,6 +222,42 @@ export class PlanService {
   }
 
   /* ---------------------------- upgrade ---------------------------- */
+
+  /** POST to a Cloud Function with the login token. */
+  private async callFunction<T>(name: string, body: object): Promise<T> {
+    const token = await firstValueFrom(this.auth.token.pipe(filter(t => !!t), take(1)));
+    return firstValueFrom(
+      this.http.post<T>(`${FUNCTIONS_BASE}/${name}`, body, { headers: new HttpHeaders({ Authorization: `Bearer ${token}` }) })
+    );
+  }
+
+  /**
+   * Buys Premium for a period, or a pack, with M-Pesa / e-Mola (the customer confirms with the PIN).
+   * The server decides the price. Refreshes the plan when it is paid.
+   */
+  async buy(kind: SubscriberKind, item: Period | TopUpId, method: 'mpesa' | 'emola', phone: string): Promise<PurchaseResult> {
+    const res = await this.callFunction<PurchaseResult>('buyPlan', { kind, item, method, phone });
+    if (res.paid) {
+      await this.refresh();
+    }
+    return res;
+  }
+
+  /** Rewarded ad, step 1: the server notes the start. */
+  adStart(): Promise<{ nonce: string; watchSeconds: number; leftToday: number }> {
+    return this.callFunction('adReward', { action: 'start' });
+  }
+
+  /** Rewarded ad, step 2: after watching, +1 booking. */
+  adClaim(nonce: string): Promise<{ granted: number; extra: number; leftToday: number }> {
+    return this.callFunction('adReward', { action: 'claim', nonce });
+  }
+
+  /** End of the current Premium ('' = none or no end). */
+  async premiumUntil(id: string): Promise<string> {
+    const sub = await this.getSubscription(id);
+    return activePlan(sub) === 'premium' ? sub?.until || '' : '';
+  }
 
   /**
    * Asks the administrators to move a client or an entity to premium.

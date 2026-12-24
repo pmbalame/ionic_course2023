@@ -113,6 +113,40 @@ export class PaysuiteService {
     }
   }
 
+  /** Wallets that can pay by push now (M-Pesa / e-Mola). Empty = phone payments are off. */
+  async pushWallets(): Promise<('mpesa' | 'emola')[]> {
+    if (!this.network.deviceSaysOnline) {
+      return [];
+    }
+    const m = await this.availableMethods();
+    return (['mpesa', 'emola'] as const).filter(w => m[w] === 'push');
+  }
+
+  /**
+   * Plan purchases: asks the wallet (only when there are two) and the number.
+   * null = cancelled. The caller sends both to the server.
+   */
+  async chooseWallet(wallets: ('mpesa' | 'emola')[]): Promise<{ method: 'mpesa' | 'emola'; phone: string } | null> {
+    let method: 'mpesa' | 'emola' | null = wallets.length === 1 ? wallets[0] : null;
+    if (!method && wallets.length > 1) {
+      const t = (key: string) => this.translate.instant(key) as string;
+      const sheet = await this.sheetCtrl.create({
+        header: t('checkout.title'),
+        buttons: [
+          ...wallets.map(w => ({ text: t('profile.pay.' + w), handler: () => { method = w; } })),
+          { text: t('checkout.cancel'), role: 'cancel' }
+        ]
+      });
+      await sheet.present();
+      await sheet.onDidDismiss();
+    }
+    if (!method) {
+      return null;
+    }
+    const phone = await this.askPhone(method);
+    return phone ? { method, phone } : null;
+  }
+
   /** M-Pesa / e-Mola: the customer gets a prompt on the phone and confirms with the PIN. */
   private async payByPush(bookingId: string, method: 'mpesa' | 'emola'): Promise<boolean> {
     const phone = await this.askPhone(method);
@@ -149,7 +183,7 @@ export class PaysuiteService {
   }
 
   /** "M-Pesa" or "e-Mola". */
-  private walletName(method: 'mpesa' | 'emola'): string {
+  walletName(method: 'mpesa' | 'emola'): string {
     return method === 'mpesa' ? 'M-Pesa' : 'e-Mola';
   }
 
