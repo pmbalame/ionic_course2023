@@ -14,3 +14,6 @@
   }
 }
 .menu-company { text-align: center; font-size: 11px; color: var(--sp-muted, var(--ion-color-medium)); margin: 12px 0 calc(16px + env(safe-area-inset-bottom)); }
+
+/* lock next to Premium-only services (free plan) */
+.menu-lock { font-size: 15px; color: var(--sp-highlight-text, #7a5a00); background: var(--sp-highlight, #ffd166); border-radius: 50%; padding: 4px; }

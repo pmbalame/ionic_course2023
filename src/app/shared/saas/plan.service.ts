@@ -17,7 +17,9 @@ import {
   EntityPlan,
   LimitCheck,
   Period,
+  featureUnlocked,
   PlanId,
+  PremiumFeature,
   SubscriberKind,
   Subscription,
   TopUpId
@@ -52,14 +54,21 @@ interface Dated {
 export class PlanService {
   private _clientPlan = new BehaviorSubject<PlanId>('free');
   private _entityPlan = new BehaviorSubject<PlanId>('free');
+  /** False until the person's own plan has been read (so Premium users never see a lock flash). */
+  private _loaded = new BehaviorSubject<boolean>(false);
 
   constructor(private http: HttpClient, private auth: AuthService, private entities: EntityService) {
     this.auth.userId.pipe(distinctUntilChanged()).subscribe(uid => {
       if (!uid) {
         this._clientPlan.next('free');
+        this._loaded.next(true);
         return;
       }
-      this.getSubscription(uid).then(sub => this._clientPlan.next(activePlan(sub)));
+      this._loaded.next(false);
+      this.getSubscription(uid).then(sub => {
+        this._clientPlan.next(activePlan(sub));
+        this._loaded.next(true);
+      });
     });
     this.entities.myEntity$.pipe(map(e => e?.id || null), distinctUntilChanged()).subscribe(id => {
       if (!id) {
@@ -98,6 +107,17 @@ export class PlanService {
   /** True when the host's entity is Premium. */
   get isEntityPremium(): boolean {
     return this._entityPlan.value === 'premium';
+  }
+
+  /**
+   * Is a Premium-only service open? null while the plan is still loading.
+   * See PREMIUM_FEATURES in plans.ts.
+   */
+  unlocked$(feature: PremiumFeature): Observable<boolean | null> {
+    return combineLatest([this._loaded, this._clientPlan, this._entityPlan]).pipe(
+      map(([loaded, c, e]) => (loaded ? featureUnlocked(feature, c === 'premium', e === 'premium') : null)),
+      distinctUntilChanged()
+    );
   }
 
   /** Ads are hidden when the person is premium, or when he is a host of a premium entity. */

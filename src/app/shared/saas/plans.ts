@@ -50,7 +50,7 @@ export const ENTITY_PLANS: Record<PlanId, EntityPlan> = {
   free: {
     maxOffers: 3,
     maxBookingsPerYear: 60,
-    maxRafflesPerYear: 1,
+    maxRafflesPerYear: 0,
     customColors: false,
     customDomain: false,
     featured: false,
@@ -142,6 +142,34 @@ export function countThisYear<T>(items: T[], dateOf: (item: T) => string | Date 
     const t = d ? new Date(d).getTime() : NaN;
     return !isNaN(t) && t >= from && t < to;
   }).length;
+}
+
+/* ------------------------- free forever, with ads ------------------------- */
+/*
+ * The free plan never ends: the core (search, places, bookings within the limits, health,
+ * authorities, local services, meals) stays open, with ads. These services are Premium only.
+ * 'any'    = unlocked when the person is Premium as a client OR his entity is Premium;
+ * 'entity' = only for hosts whose entity is Premium.
+ * A chat is also open when the other side (the client or the entity) is Premium.
+ */
+export type PremiumFeature = 'chat' | 'raffles' | 'reports' | 'events' | 'jobs' | 'education' | 'faith' | 'historic' | 'relocation';
+
+export const PREMIUM_FEATURES: Record<PremiumFeature, { icon: string; kind: SubscriberKind | 'any' }> = {
+  chat: { icon: 'chatbubbles', kind: 'any' },
+  raffles: { icon: 'gift', kind: 'entity' },
+  reports: { icon: 'document-text', kind: 'entity' },
+  events: { icon: 'calendar', kind: 'any' },
+  jobs: { icon: 'briefcase', kind: 'any' },
+  education: { icon: 'school', kind: 'any' },
+  faith: { icon: 'heart', kind: 'any' },
+  historic: { icon: 'library', kind: 'any' },
+  relocation: { icon: 'airplane', kind: 'any' }
+};
+
+/** Is a Premium-only service open for this person? */
+export function featureUnlocked(feature: PremiumFeature, clientPremium: boolean, entityPremium: boolean): boolean {
+  const kind = PREMIUM_FEATURES[feature].kind;
+  return kind === 'entity' ? entityPremium : clientPremium || entityPremium;
 }
 
 /* ---------------------------- prices ---------------------------- */

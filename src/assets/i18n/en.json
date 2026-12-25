@@ -977,7 +977,12 @@
     "adGranted": "You earned +{{count}} booking!",
     "houseAdTitle": "Discover Mozambique with Stay+",
     "houseAdText": "Trusted beaches, lodges and guest houses, paid with M-Pesa or e-Mola.",
-    "rowApi": "API Power BI · Primavera · DHIS2"
+    "rowApi": "API Power BI · Primavera · DHIS2",
+    "featureLocked": "{{name}} is part of Premium.",
+    "freeForever": "No time limit: the free plan never expires. It includes search, bookings within the limit, Health, Authorities and Local Services.",
+    "rowGuides": "Guides: events, jobs, education, faith, heritage, relocation",
+    "rowEssentials": "Health, Authorities and Local Services",
+    "rowReports": "Full reports"
   },
   "integrations": {
     "title": "Integrations",
@@ -1060,5 +1065,30 @@
     "entity": "Your brand, services, prices and integrations",
     "chat": "Conversations with guests and providers",
     "loginTitle": "Welcome to Stay+"
+  },
+  "gate": {
+    "title": "Available with Premium",
+    "unlock": "Unlock with Premium",
+    "freeNote": "The free plan stays free forever, with ads.",
+    "chat": "Chats are open when the client or the place has Premium. You can use the place's WhatsApp at no cost.",
+    "raffles": "Run raffles with discounts to keep your customers coming back.",
+    "reports": "Signed reports with bookings, revenue and occupancy, ready to print or export.",
+    "events": "Festivals, concerts and cultural events near you, always up to date.",
+    "jobs": "Jobs, internships and business opportunities in your area.",
+    "education": "Universities, schools, courses and libraries, with contacts.",
+    "faith": "Churches, mosques and communities, with times and contacts.",
+    "historic": "Museums, monuments and the story of the place.",
+    "relocation": "Everything to move: housing, schools, health and documents.",
+    "name": {
+      "chat": "Chat",
+      "raffles": "Raffles",
+      "reports": "Reports",
+      "events": "Events",
+      "jobs": "Jobs",
+      "education": "Education",
+      "faith": "Faith & Community",
+      "historic": "Historic heritage",
+      "relocation": "The Relocation Package"
+    }
   }
 }

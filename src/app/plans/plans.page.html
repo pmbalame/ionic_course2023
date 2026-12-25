@@ -19,6 +19,9 @@
     </ion-segment>
 
     <!-- limit that ran out -->
+    <div class="reason" *ngIf="featureText" data-pw="feature">
+      <ion-icon name="lock-closed"></ion-icon><span>{{ featureText }}</span>
+    </div>
     <div class="reason" *ngIf="reason && reasonText" data-pw="reason">
       <ion-icon name="alert-circle"></ion-icon><span>{{ reasonText }}</span>
     </div>
@@ -83,6 +86,7 @@
     </section>
 
     <button type="button" class="link" (click)="close()" *ngIf="currentPlan === 'free'" data-pw="free">{{ 'paywall.continueFree' | translate }}</button>
+    <p class="free-forever" *ngIf="currentPlan === 'free'">{{ 'paywall.freeForever' | translate }}</p>
 
     <!-- comparison -->
     <button type="button" class="compare-toggle" (click)="showCompare = !showCompare" data-pw="compare">

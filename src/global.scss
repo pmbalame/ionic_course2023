@@ -376,3 +376,11 @@ ion-header.sp-float {
 }
 /* chips under a photo header: pills in the theme colours */
 app-page-hero ion-chip, .sp-chips ion-chip { border-radius: 999px; font-weight: 600; }
+
+/* ── PREMIUM-ONLY SERVICES (app-premium-gate) ──
+   When locked, what follows on the page is a short blurred preview that can't be touched. */
+app-premium-gate.locked ~ *:not(app-ad-slot):not(ion-refresher) {
+  filter: blur(5px); opacity: .55; pointer-events: none; user-select: none;
+  max-height: 360px; overflow: hidden;
+}
+app-premium-gate.locked ~ * ~ * ~ * ~ *:not(app-ad-slot) { display: none; }

@@ -30,17 +30,28 @@ Compare-as antes de implantar. Os administradores são os utilizadores com `role
 
 ## 3. Planos
 
+**Grátis para sempre, com anúncios.** O plano grátis não tem prazo: a pesquisa, as reservas
+dentro do limite, a Saúde, as Autoridades e os Serviços Locais ficam sempre abertos. Os serviços
+marcados com 🔒 no menu são Premium. Ao abri-los, o utilizador vê o cartão "Disponível no Premium"
+com uma pré-visualização desfocada e o botão "Desbloquear com Premium", que abre a página de planos.
+A lista está em `PREMIUM_FEATURES` (`src/app/shared/saas/plans.ts`). Um chat fica aberto quando o
+cliente **ou** a entidade é Premium, por isso uma entidade Premium dá chat a todos os seus clientes.
+O WhatsApp do alojamento continua grátis. Nota: os guias usam dados públicos e o bloqueio é feito na app.
+
 | | Entidade grátis | Entidade Premium | Cliente grátis | Cliente Premium |
 |---|---|---|---|---|
 | Ofertas publicadas | 3 | ilimitadas | — | — |
 | Reservas por ano | 60 recebidas | ilimitadas | 6 | ilimitadas |
-| Sorteios por ano | 1 | ilimitados | — | — |
+| Sorteios por ano | 0 (Premium) | ilimitados | — | — |
 | Cores à medida | não (temas prontos) | sim | — | — |
 | Destaque no Descobrir | não | sim | — | — |
-| Relatório completo | 20 reservas mais recentes | completo | — | — |
+| Relatórios | não (Premium) | completo | — | — |
 | Desconto em cada reserva | — | — | 0% | 5% |
 | Participações nos sorteios | — | — | 1 | 2 |
 | Publicidade | sim | não | sim | não |
+| Chat interno | se o cliente for Premium | sim | se a entidade for Premium | sim |
+| Guias: Eventos, Empregos, Educação, Fé, Património, Realojamento | não | sim | não | sim |
+| Saúde, Autoridades, Serviços Locais, Refeições, pesquisa e reservas | sim | sim | sim | sim |
 
 | API Power BI / Primavera / DHIS2 | não | sim | — | — |
 

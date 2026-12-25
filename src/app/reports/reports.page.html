@@ -2,7 +2,7 @@
   <ion-toolbar>
     <ion-buttons slot="start"><ion-menu-button></ion-menu-button></ion-buttons>
     <ion-title>{{ 'reports.title' | translate }}</ion-title>
-    <ion-buttons slot="end" *ngIf="report">
+    <ion-buttons slot="end" *ngIf="report && fullDetail">
       <ion-button (click)="downloadCsv()"><ion-icon name="download-outline" slot="start"></ion-icon>CSV</ion-button>
       <ion-button (click)="print()"><ion-icon name="print-outline" slot="start"></ion-icon>{{ 'reports.print' | translate }}</ion-button>
     </ion-buttons>
@@ -10,6 +10,7 @@
 </ion-header>
 
 <ion-content class="ion-padding">
+  <app-premium-gate class="no-print" feature="reports" [unlocked]="isAdmin ? true : null"></app-premium-gate>
   <!-- Controls -->
   <div class="controls no-print">
     <ion-select *ngIf="isAdmin && entities.length" [label]="'reports.entity' | translate" labelPlacement="stacked"

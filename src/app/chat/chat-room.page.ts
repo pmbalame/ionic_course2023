@@ -8,6 +8,7 @@ import { take } from 'rxjs/operators';
 import { AuthService } from '../auth/auth.service';
 import { Chat, ChatMessage, ChatService, MAX_MESSAGE_LENGTH } from '../shared/saas/chat.service';
 import { EntityService } from '../shared/saas/entity.service';
+import { PlanService } from '../shared/saas/plan.service';
 import { whatsappLink } from '../shared/saas/entity.model';
 
 @Component({
@@ -33,6 +34,7 @@ import { whatsappLink } from '../shared/saas/entity.model';
         <ion-icon name="alert-circle-outline"></ion-icon><p>{{ 'chat.notFound' | translate }}</p>
       </div>
       <ng-container *ngIf="chat">
+        <app-premium-gate feature="chat" [unlocked]="open"></app-premium-gate>
         <p class="hint" *ngIf="messages.length === 0">{{ 'chat.startHint' | translate }}</p>
         <div class="msg" *ngFor="let m of messages" [class.mine]="m.sender === uid">
           <div class="bubble">{{ m.text }}</div>
@@ -40,7 +42,7 @@ import { whatsappLink } from '../shared/saas/entity.model';
         </div>
       </ng-container>
     </ion-content>
-    <ion-footer *ngIf="chat">
+    <ion-footer *ngIf="chat && open">
       <ion-toolbar>
         <div class="composer">
           <ion-textarea [(ngModel)]="text" [autoGrow]="true" rows="1" [maxlength]="max"
@@ -76,6 +78,8 @@ export class ChatRoomPage implements OnDestroy {
   sending = false;
   isLoading = true;
   whatsapp = '';
+  /** Chat is Premium: open when the client or the entity is Premium (null = still checking). */
+  open: boolean | null = null;
   readonly max = MAX_MESSAGE_LENGTH;
   private stop: (() => void) | null = null;
 
@@ -84,6 +88,7 @@ export class ChatRoomPage implements OnDestroy {
     private chatService: ChatService,
     private auth: AuthService,
     private entities: EntityService,
+    private plans: PlanService,
     private toastCtrl: ToastController,
     private translate: TranslateService
   ) {}
@@ -107,6 +112,8 @@ export class ChatRoomPage implements OnDestroy {
       this.chat = null;
     }
     if (this.chat) {
+      const [client, entity] = await Promise.all([this.plans.planOf(this.chat.clientUid), this.plans.planOf(this.chat.entityId)]);
+      this.open = client === 'premium' || entity === 'premium';
       await this.reload();
       this.chatService.markRead(this.chat);
       this.stop = await this.chatService.listen(this.chat.id, () => this.reload());

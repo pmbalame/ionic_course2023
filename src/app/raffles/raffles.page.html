@@ -39,6 +39,7 @@
 
   <!-- ===================== host: raffles ===================== -->
   <ng-container *ngIf="!isLoading && segment === 'manage'">
+    <app-premium-gate feature="raffles"></app-premium-gate>
     <p class="intro">{{ 'raffles.introHost' | translate }}</p>
     <p class="usage" *ngIf="limit">
       {{ 'plans.usageRaffles' | translate }}: <strong>{{ limit.used }} / {{ limit.limit ?? '∞' }}</strong>

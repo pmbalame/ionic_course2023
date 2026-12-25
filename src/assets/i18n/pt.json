@@ -984,7 +984,12 @@
     "adGranted": "Ganhou +{{count}} reserva!",
     "houseAdTitle": "Descubra Moçambique com a Stay+",
     "houseAdText": "Praias, lodges e casas de hóspedes de confiança, pagos com M-Pesa ou e-Mola.",
-    "rowApi": "API Power BI · Primavera · DHIS2"
+    "rowApi": "API Power BI · Primavera · DHIS2",
+    "featureLocked": "{{name}} faz parte do Premium.",
+    "freeForever": "Sem prazo: o plano grátis nunca expira. Inclui pesquisa, reservas dentro do limite, Saúde, Autoridades e Serviços Locais.",
+    "rowGuides": "Guias: eventos, emprego, educação, fé, património, realojamento",
+    "rowEssentials": "Saúde, Autoridades e Serviços Locais",
+    "rowReports": "Relatórios completos"
   },
   "integrations": {
     "title": "Integrações",
@@ -1067,5 +1072,30 @@
     "entity": "A sua marca, serviços, preços e integrações",
     "chat": "Conversas com clientes e fornecedores",
     "loginTitle": "Bem-vindo à Stay+"
+  },
+  "gate": {
+    "title": "Disponível no Premium",
+    "unlock": "Desbloquear com Premium",
+    "freeNote": "O plano grátis continua para sempre, com anúncios.",
+    "chat": "As conversas ficam abertas quando o cliente ou o alojamento tem Premium. Pode usar o WhatsApp do alojamento sem custo.",
+    "raffles": "Crie sorteios com descontos para fidelizar os seus clientes.",
+    "reports": "Relatórios assinados com reservas, receitas e ocupação, prontos a imprimir ou exportar.",
+    "events": "Festivais, concertos e eventos culturais perto de si, sempre actualizados.",
+    "jobs": "Ofertas de emprego, estágios e negócios na sua zona.",
+    "education": "Universidades, escolas, cursos e bibliotecas, com contactos.",
+    "faith": "Igrejas, mesquitas e comunidades, com horários e contactos.",
+    "historic": "Museus, monumentos e a história do lugar.",
+    "relocation": "Tudo para se mudar: casa, escolas, saúde e documentos.",
+    "name": {
+      "chat": "O chat",
+      "raffles": "Os sorteios",
+      "reports": "Os relatórios",
+      "events": "Eventos",
+      "jobs": "Empregos",
+      "education": "Educação",
+      "faith": "Fé e Comunidade",
+      "historic": "Património Histórico",
+      "relocation": "O Pacote de Realojamento"
+    }
   }
 }

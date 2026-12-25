@@ -91,3 +91,6 @@
   td:first-child, th:first-child { text-align: left; }
   .prem { font-weight: 700; color: var(--sp-accent); }
 }
+
+/* "the free plan never ends" line under "continue free" */
+.free-forever { margin: 2px 16px 10px; text-align: center; font-size: 12px; color: var(--sp-muted); }

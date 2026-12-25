@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { SplashScreen } from '@capacitor/splash-screen';
 import { ActionSheetController, AlertController, Platform } from '@ionic/angular';
 import { firstValueFrom, Observable, Subscription, take } from 'rxjs';
+import { map } from 'rxjs/operators';
 import { TranslateService } from '@ngx-translate/core';
 import { AdminService } from './shared/admin/admin.service';
 import { SyncService } from './shared/offline/sync.service';
@@ -45,6 +46,9 @@ export class AppComponent implements OnInit, OnDestroy {
   on: Record<ServiceId, boolean> = servicesMap(null);
   clientPlan$!: Observable<PlanId>;
   unreadChats$!: Observable<number>;
+  /** True for free users: the guides / reports are Premium only. */
+  guidesLocked$!: Observable<boolean>;
+  reportsLocked$!: Observable<boolean>;
   private unreadTimer: ReturnType<typeof setInterval> | null = null;
 
   readonly languages: LangOption[] = [
@@ -200,6 +204,9 @@ initializeLanguage(): void {
     this.branding.services$.subscribe(on => (this.on = on));
     this.clientPlan$ = this.planService.clientPlan$;
     this.unreadChats$ = this.chatService.unread$;
+    // small lock in the menu next to the Premium-only services
+    this.guidesLocked$ = this.planService.unlocked$('jobs').pipe(map(v => v === false));
+    this.reportsLocked$ = this.planService.unlocked$('reports').pipe(map(v => v === false));
     // Unread messages badge: checked at login and then every minute.
     this.authService.userIsAuthenticated.subscribe(isAuth => {
       if (this.unreadTimer) {

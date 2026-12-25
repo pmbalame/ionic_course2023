@@ -24,7 +24,9 @@ import {
   SubscriberKind,
   TOP_UPS,
   TopUpId,
-  yearlySaving
+  yearlySaving,
+  PREMIUM_FEATURES,
+  PremiumFeature
 } from '../shared/saas/plans';
 import { RewardedAdComponent } from './rewarded-ad/rewarded-ad.component';
 
@@ -92,6 +94,8 @@ export class PlansPage implements OnInit, OnDestroy {
     const q = this.route.snapshot.queryParamMap;
     const reason = (q.get('reason') || '') as Reason;
     this.reason = reason in TOP_UPS ? reason : '';
+    const feature = q.get('feature') || '';
+    this.feature = feature in PREMIUM_FEATURES ? (feature as PremiumFeature) : '';
     const kind = q.get('kind') || (this.reason ? TOP_UPS[this.reason as TopUpId].kind : '');
     if (kind === 'client' || kind === 'entity') {
       this.segment = kind;
@@ -187,6 +191,14 @@ export class PlansPage implements OnInit, OnDestroy {
   /** "M-Pesa / e-Mola" with what is on. */
   get walletNames(): string {
     return this.wallets.length ? this.wallets.map(w => this.paysuite.walletName(w)).join(' / ') : 'M-Pesa / e-Mola';
+  }
+
+  /** Premium-only service that sent the person here (?feature=events ...). */
+  feature: PremiumFeature | '' = '';
+
+  /** "Eventos is part of Premium" (banner at the top). */
+  get featureText(): string {
+    return this.feature ? this.t('paywall.featureLocked', { name: this.t('gate.name.' + this.feature) }) : '';
   }
 
   /** Shows the limit that ran out (banner at the top). */
@@ -351,7 +363,9 @@ export class PlansPage implements OnInit, OnDestroy {
       { key: 'plans.rowRaffleEntries', free: 'x' + c.free.raffleEntries, premium: 'x' + c.premium.raffleEntries },
       { key: 'plans.rowNoAds', free: this.yesNo(!c.free.showsAds), premium: this.yesNo(!c.premium.showsAds) },
       { key: 'plans.rowBadge', free: this.yesNo(c.free.badge), premium: this.yesNo(c.premium.badge) },
-      { key: 'plans.rowChat', free: '✓', premium: '✓' }
+      { key: 'plans.rowChat', free: '—', premium: '✓' },
+      { key: 'paywall.rowGuides', free: '—', premium: '✓' },
+      { key: 'paywall.rowEssentials', free: '✓', premium: '✓' }
     ];
     this.entityRows = [
       { key: 'plans.rowOffers', free: this.limit(e.free.maxOffers), premium: this.limit(e.premium.maxOffers) },
@@ -362,7 +376,9 @@ export class PlansPage implements OnInit, OnDestroy {
       { key: 'plans.rowCustomDomain', free: this.yesNo(e.free.customDomain), premium: this.yesNo(e.premium.customDomain) },
       { key: 'plans.rowFeatured', free: this.yesNo(e.free.featured), premium: this.yesNo(e.premium.featured) },
       { key: 'plans.rowNoAds', free: this.yesNo(!e.free.showsAds), premium: this.yesNo(!e.premium.showsAds) },
-      { key: 'plans.rowFullReports', free: this.yesNo(e.free.fullReports), premium: this.yesNo(e.premium.fullReports) },
+      { key: 'paywall.rowReports', free: this.yesNo(e.free.fullReports), premium: this.yesNo(e.premium.fullReports) },
+      { key: 'plans.rowChat', free: '—', premium: '✓' },
+      { key: 'paywall.rowGuides', free: '—', premium: '✓' },
       { key: 'paywall.rowApi', free: '—', premium: '✓' }
     ];
   }
