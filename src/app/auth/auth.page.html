@@ -127,10 +127,13 @@
               </ion-item>
               <ion-item>
                 <ion-label>{{ 'auth.profileType' | translate }} *</ion-label>
-                <ion-select [(ngModel)]="signupData.profileType" name="profileType" [placeholder]="'auth.selectType' | translate">
-                  <ion-select-option value="guest">{{ 'auth.guest' | translate }}</ion-select-option>
-                  <ion-select-option value="host">{{ 'auth.host' | translate }}</ion-select-option>
+                <ion-select [(ngModel)]="signupData.profileType" name="profileType" [placeholder]="'auth.selectType' | translate"
+                  interface="action-sheet" [cancelText]="'common.cancel' | translate" data-pw="signup-type">
+                  <ion-select-option *ngFor="let p of profileTypes" [value]="p.id">{{ ('profileType.' + p.id) | translate }}</ion-select-option>
                 </ion-select>
+              </ion-item>
+              <ion-item lines="none" *ngIf="signupData.profileType" class="type-hint">
+                <ion-note>{{ ('profileType.hint_' + signupData.profileType) | translate }}</ion-note>
               </ion-item>
             </ion-list>
           </div>

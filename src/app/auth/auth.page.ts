@@ -6,12 +6,14 @@ import { TranslateService } from '@ngx-translate/core';
 import { AuthResponseData, AuthService, AuthErrorResponse } from './auth.service';
 import { LanguagePickerComponent, LanguageOption } from '../shared/language-picker/language-picker.component';
 
+import { PROFILE_TYPES } from '../shared/profile/profile-types';
 @Component({
   selector: 'app-auth',
   templateUrl: './auth.page.html',
   styleUrls: ['./auth.page.scss']
 })
 export class AuthPage implements OnInit {
+  readonly profileTypes = PROFILE_TYPES;
   isLoading = false;
   isLogin = true;
   currentStep = 1;

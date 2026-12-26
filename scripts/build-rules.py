@@ -23,11 +23,13 @@ PAY_OPTIONS = {
   "other": {".validate": "newData.isString() && newData.val().length <= 300"},
   "$other": {".validate": False}
 }
+PROFILE_TYPES = ['guest', 'host', 'organizer', 'employer', 'provider', 'health', 'school', 'faith', 'institution']
 CONTENT = ['events','jobListings','healthcare','education','faith','historic','authorities','localServices']
 rules = {
  ".read": False, ".write": False,
  "roles": {".read": ADMIN, ".write": ADMIN, "$uid": {".read": f"{AUTH} && auth.uid === $uid"}},
- "users": {".read": ADMIN, "$uid": {".read": f"({AUTH} && auth.uid === $uid) || {ADMIN}", ".write": f"({AUTH} && auth.uid === $uid) || {ADMIN}"}},
+ "users": {".read": ADMIN, "$uid": {".read": f"({AUTH} && auth.uid === $uid) || {ADMIN}", ".write": f"({AUTH} && auth.uid === $uid) || {ADMIN}",
+   "profileType": {".validate": "newData.isString() && newData.val().matches(/^(" + "|".join(PROFILE_TYPES) + ")?$/)"}}},
  "offered-places": {
    ".read": True, ".indexOn": ["userId", "entityId"],
    "$placeId": {
@@ -132,8 +134,23 @@ rules = {
    ".read": f"{ADMIN} || ({AUTH} && {O_E})",
    "$reportId": {".write": f"!data.exists() && ({ADMIN} || ({AUTH} && {O_E}))"}}}
 }
+# who may publish in each section (same table as src/app/shared/profile/profile-types.ts)
+PROFILE_NODES = {'events': ['organizer'], 'jobListings': ['employer'], 'localServices': ['provider'],
+                 'healthcare': ['health'], 'education': ['school'], 'faith': ['faith'],
+                 'authorities': ['institution'], 'historic': ['institution']}
+NAME_KEY = {'events': 'title', 'jobListings': 'title'}
+def item_rule(node):
+    kinds = ' || '.join(f"root.child('users').child(auth.uid).child('profileType').val() === '{k}'" for k in PROFILE_NODES[node])
+    name = NAME_KEY.get(node, 'name')
+    return {
+      ".write": f"{ADMIN} || ({AUTH} && ({kinds}) && (!data.exists() || data.child('ownerUid').val() === auth.uid) && (!newData.exists() || newData.child('ownerUid').val() === auth.uid))",
+      ".validate": f"!newData.exists() || (newData.child('{name}').isString() && newData.child('{name}').val().length >= 2 && newData.child('{name}').val().length <= 200 && (!newData.child('ownerUid').exists() || newData.child('ownerUid').isString()))"
+    }
 for c in CONTENT:
     rules[c] = {".read": True, ".write": ADMIN}
+    if c in PROFILE_NODES:
+        rules[c]["$category" if c == 'localServices' else "$id"] = (
+            {"$id": item_rule(c), ".validate": "$category.matches(/^[a-z_]{1,30}$/)"} if c == 'localServices' else item_rule(c))
 open('database.rules.json','w').write(json.dumps({"rules": rules}, indent=2, ensure_ascii=False) + '\n')
 fj = json.load(open('firebase.json'))
 fj['database'] = {"rules": "database.rules.json"}

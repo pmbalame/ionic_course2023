@@ -95,6 +95,12 @@ const routes: Routes = [
     canActivate: [webOnlyGuard, adminGuard]
   },
   {
+    // what organizers, employers, providers, health units, schools... publish
+    path: 'my-listings',
+    loadChildren: () => import('./my-listings/my-listings.module').then(m => m.MyListingsPageModule),
+    canLoad: [AuthGuard]
+  },
+  {
     path: 'host-tools',
     loadChildren: () => import('./host-tools/host-tools.module').then( m => m.HostToolsPageModule),
     canActivate: [webOnlyGuard, hostGuard],

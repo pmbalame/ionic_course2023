@@ -24,6 +24,7 @@ interface LangOption {
   flag: string;
 }
 
+import { ContentNode, profileInfo, ProfileType } from './shared/profile/profile-types';
 @Component({
   selector: 'app-root',
   templateUrl: 'app.component.html',
@@ -41,6 +42,9 @@ export class AppComponent implements OnInit, OnDestroy {
 
   isAdmin$!: Observable<boolean>;
   isHost$!: Observable<boolean>;
+  profileType$!: Observable<ProfileType>;
+  publishes$!: Observable<ContentNode[]>;
+  readonly profileIcon = (t: string) => profileInfo(t).icon;
   brand$!: Observable<Brand>;
   /** Services on/off for the current entity (menu items). */
   on: Record<ServiceId, boolean> = servicesMap(null);
@@ -200,6 +204,8 @@ initializeLanguage(): void {
 
     this.isAdmin$ = this.adminService.isCurrentUserAdmin$;
     this.isHost$ = this.hostService.isHost$;
+    this.profileType$ = this.hostService.profileType$;
+    this.publishes$ = this.hostService.publishes$;
     this.brand$ = this.branding.brand$;
     this.branding.services$.subscribe(on => (this.on = on));
     this.clientPlan$ = this.planService.clientPlan$;

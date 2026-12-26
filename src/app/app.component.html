@@ -78,6 +78,14 @@
           </ion-item>
         </ion-menu-toggle>
 
+        <!-- Organizers, employers, providers, health, schools, faith, institutions: their own section -->
+        <ion-menu-toggle *ngIf="isAuthenticated && ((publishes$ | async)?.length)">
+          <ion-item lines="none" routerLink="/my-listings" data-pw="menu-listings">
+            <ion-icon [name]="profileIcon((profileType$ | async) || 'guest')" slot="start"></ion-icon>
+            <ion-label>{{ ('profileType.menu_' + (profileType$ | async)) | translate }}</ion-label>
+          </ion-item>
+        </ion-menu-toggle>
+
         <ion-menu-toggle *ngIf="isAuthenticated && on.chat">
           <ion-item lines="none" routerLink="/chats">
             <ion-icon name="chatbubbles-outline" slot="start"></ion-icon>
@@ -108,7 +116,7 @@
           </ion-item>
         </ion-menu-toggle>
 
-        <ion-menu-toggle *ngIf="isAuthenticated && !(isHost$ | async)">
+        <ion-menu-toggle *ngIf="isAuthenticated && (profileType$ | async) === 'guest'">
           <ion-item lines="none" (click)="onBecomeHost()" button>
             <ion-icon name="storefront-outline" slot="start"></ion-icon>
             <ion-label>{{ 'host.becomeHost' | translate }}</ion-label>

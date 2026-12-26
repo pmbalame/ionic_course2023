@@ -22,13 +22,18 @@ Antes de apagar, o script guarda uma cópia completa em `backups/`.
 
 ```bash
 firebase deploy --only database     # database.rules.json
-firebase deploy --only functions    # pagamentos, planos (buyPlan, adReward), limites, API (api, createApiKey)
+firebase deploy --only functions    # pagamentos, planos (buyPlan, adReward), limites, API, SMS/USSD, chaves de licença
 ```
 
 Atenção: `database.rules.json` **substitui** as regras que estão na consola do Firebase.
 Compare-as antes de implantar. Os administradores são os utilizadores com `roles/{uid} = "admin"`.
 
 ## 3. Planos
+
+**90 dias de Premium grátis.** Cada conta nova (cliente) e cada entidade nova começa com 90 dias
+de Premium completo, sem anúncios (`subscriptions/{id}.trial = true`; funções `onUserCreated` e
+`onEntityCreated`; uma só entidade de teste por dono). Depois passa sozinha ao plano grátis.
+O valor está em `TRIAL_DAYS` (`functions/pricing.js` e `src/app/shared/saas/plans.ts`).
 
 **Grátis para sempre, com anúncios.** O plano grátis não tem prazo: a pesquisa, as reservas
 dentro do limite, a Saúde, as Autoridades e os Serviços Locais ficam sempre abertos. Os serviços
@@ -136,6 +141,96 @@ Depois de alterar: `firebase deploy --only functions,database`.
   e faça o build. Essa versão fica sempre dedicada a essa entidade.
 
 Só mudam as cores primária/secundária e o logótipo; o resto do aspecto da Stay+ mantém-se.
+
+## Tipos de conta
+
+Cada conta escolhe o seu tipo no registo e pode mudá-lo em **O meu perfil → Tipo de conta**.
+Todas podem reservar. O tipo decide o que a conta publica:
+
+| Tipo | Publica em | Onde aparece |
+|---|---|---|
+| Cliente / viajante | — | — |
+| Alojamento | `offered-places/` (ofertas, quartos e camas, ocupação), `entities/` | Descobrir |
+| Organizador de eventos | `events/` | Eventos |
+| Empregador / recrutador | `jobListings/` | Empregos |
+| Prestador de serviços | `localServices/{categoria}/` | Serviços locais |
+| Unidade de saúde / farmácia | `healthcare/` | Saúde |
+| Escola / formação | `education/` | Educação |
+| Instituição religiosa | `faith/` | Fé |
+| Instituição pública / património | `authorities/`, `historic/` | Autoridades, Património |
+
+Os tipos que publicam têm no menu a entrada própria («Os meus eventos», «A minha escola»…), que abre
+**As minhas publicações** (`/my-listings`): lista, criar, editar e apagar. Os campos de cada área
+estão em `CONTENT_SCHEMAS` (`src/app/shared/profile/profile-types.ts`); as regras (`PROFILE_NODES`
+em `scripts/build-rules.py`) só deixam escrever o **dono** do item (`ownerUid`) com o tipo certo, ou um
+administrador. O administrador continua a poder apagar qualquer publicação.
+
+## Quartos, camas e ocupação
+
+Cada oferta é **um tipo de quarto** (ex.: 10 quartos duplos com cama queen). O anfitrião indica o número
+de quartos e de camas, o tipo de quarto e de cama. Deixar vazio = sem controlo.
+- O servidor conta cada noite em `occupancy/{ofertaId}/{AAAA-MM-DD} = {rooms, guests}` numa só
+  transacção por reserva (`onBookingCreated`); quando já não há lugar, a reserva fica `blocked: "full"`.
+  Ao cancelar (`onBookingDeleted`) os quartos voltam a ficar livres.
+- O cliente vê na reserva os quartos e camas livres nessas datas e escolhe quantos quartos quer;
+  o preço é por quarto × noites.
+- O anfitrião vê a página **Ocupação** (toque na oferta): 14 noites, livres e cheias.
+
+## Telemóveis sem internet (SMS e USSD)
+
+Quem não tem smartphone pode ver preços, reservar, ver as reservas, pagar com M-Pesa/e-Mola e cancelar.
+Cada oferta recebe um código curto (ex.: 1001), mostrado na página da oferta.
+
+| SMS | Faz |
+|---|---|
+| `PRECOS` (ou `PRECOS Tofo`) | lista de ofertas com código e preço |
+| `VER 1001` | detalhe: preço, tipo de quarto, quartos livres |
+| `RESERVAR 1001 05/01 2 3` | reserva: código, dia de entrada, noites, pessoas [, quartos] |
+| `RESERVAS` | as minhas reservas, com a referência (ex.: K7Q2M) |
+| `PAGAR K7Q2M` (ou `PAGAR K7Q2M EMOLA`) | pedido de pagamento M-Pesa (ou e-Mola) no telemóvel; confirma com o PIN |
+| `CANCELAR K7Q2M` | cancela |
+| `AJUDA` | lista dos comandos |
+
+O menu USSD faz o mesmo (1 Preços, 2 Reservar, 3 As minhas reservas, 4 Pagar, 5 Ajuda; 0 volta).
+Uma entidade pode desligar o SMS em **A minha entidade → Serviços**.
+
+Configuração (ex.: Africa's Talking):
+```
+firebase functions:secrets:set BASICPHONE_TOKEN    # palavra secreta longa, à sua escolha
+firebase functions:secrets:set SMS_SEND_URL         # africastalking:<username>  ou  https://... (outro serviço)
+firebase functions:secrets:set SMS_SEND_KEY         # chave da API do serviço de SMS
+firebase deploy --only functions
+```
+No painel do serviço:
+- SMS recebidos → `https://us-central1-<projecto>.cloudfunctions.net/smsIncoming?token=<BASICPHONE_TOKEN>&send=1`
+- USSD → `https://us-central1-<projecto>.cloudfunctions.net/ussd?token=<BASICPHONE_TOKEN>`
+
+Limite: 30 mensagens por hora por número. O número de telefone nunca é guardado por inteiro
+(a conta usa um código `tel_…` calculado a partir dele).
+
+## Premium por chave de licença
+
+Para quem paga ao vendedor fora da app (M-Pesa, transferência, dinheiro):
+1. O cliente paga ao vendedor.
+2. O administrador, em **Admin → Premium → Chaves de licença**, escolhe cliente/entidade, 30/90/180/365 dias
+   e quantas chaves; as chaves (ex.: `SPLS-7K4Q-X9TD-2MRB-H6WF`) aparecem **uma só vez** para copiar.
+3. O cliente escreve a chave em **Planos → Tem uma chave de licença?** e o Premium fica activo.
+4. Renovar = nova chave (soma-se ao tempo que falta).
+
+Só o resumo (SHA-256) e os últimos 4 caracteres ficam em `licenseKeys/`; cada chave serve uma vez;
+10 tentativas por hora por conta (funções `licenseAdmin` e `redeemLicense`).
+
+## Outras formas de pagamento
+
+Além do M-Pesa/e-Mola automáticos:
+- **O anfitrião** escolhe em **A minha entidade → Preços → Outras formas de pagamento**: dinheiro à chegada,
+  o seu número M-Pesa / e-Mola / mKesh, transferência bancária (banco, NIB, titular) e outra (POS, PayPal…).
+  O cliente vê-as ao pagar (em qualquer moeda), paga e toca **Já paguei**; a reserva fica «à espera».
+  O anfitrião confirma em **As minhas ofertas → oferta → Pagamentos por confirmar** (Recebido / Não recebi).
+  Só o servidor marca a reserva como paga (função `confirmManualPayment`, que guarda o registo em `payments/`).
+- **A Stay+** (Premium): o administrador indica os dados em **Admin → Premium → Formas de pagamento da Stay+**
+  (`platformPay`). O cliente paga, envia a referência e o pedido aparece em Admin → Premium para aprovar
+  (ou responder com uma chave de licença).
 
 ## 5. Funcionalidades
 

@@ -1,4 +1,4 @@
-# Stay+ 1.4.5-beta — guia para testadores
+# Stay+ 1.4.6-beta — guia para testadores
 
 *Stay+ — um produto da PM - Digital Solutions.*
 
@@ -6,7 +6,7 @@ Obrigado por testar o Stay+! Esta é uma versão de teste: os dados podem ser ap
 
 ## Instalar (Android 5.1 ou mais recente)
 
-1. Abra o ficheiro **StayPlus-1.4.5-beta.apk** no telemóvel (WhatsApp, e-mail ou Google Drive).
+1. Abra o ficheiro **StayPlus-1.4.6-beta.apk** no telemóvel (WhatsApp, e-mail ou Google Drive).
 2. Se aparecer "Instalação bloqueada", toque em **Definições** e permita **instalar apps desta fonte**.
 3. Toque em **Instalar**. Se o Play Protect avisar, escolha **Instalar mesmo assim** (a app ainda não está na Play Store).
 4. Para uma versão nova: desinstale a anterior primeiro, se a instalação falhar.
@@ -14,7 +14,12 @@ Obrigado por testar o Stay+! Esta é uma versão de teste: os dados podem ser ap
 ## O que testar
 
 **Como cliente**
-- Criar conta, ver alojamentos, reservar (datas, hóspedes).
+- Criar conta e escolher o tipo de conta (há 9: cliente, alojamento, eventos, empregador, serviços, saúde, escola, fé, instituição pública).
+- As contas novas têm 90 dias de Premium grátis: em "Planos" deve aparecer "Premium grátis (teste de 90 dias) até …".
+- Ver alojamentos, reservar (datas, hóspedes, número de quartos). Escolher datas cheias: a app deve dizer que já não há lugar.
+- Pagar de outra forma (transferência, dinheiro à chegada, M-Pesa do anfitrião) e tocar "Já paguei".
+- Escrever uma chave de licença em "Planos → Tem uma chave de licença?".
+- Num telemóvel simples: enviar SMS "PRECOS" ou "RESERVAR 1001 05/01 2 2" para o número da Stay+ (quando estiver ligado).
 - Plano grátis: Empregos, Eventos, Educação, Fé, Património e Realojamento mostram 🔒 e o botão "Desbloquear com Premium"; Saúde, Autoridades e Serviços Locais abrem sempre.
 - Conversar com o fornecedor pelo WhatsApp (grátis) e no chat (abre se o cliente ou o alojamento for Premium).
 - Avaliar o serviço depois da reserva.
@@ -25,12 +30,19 @@ Obrigado por testar o Stay+! Esta é uma versão de teste: os dados podem ser ap
 
 **Como fornecedor (anfitrião)**
 - Escolher o perfil Anfitrião e criar a sua entidade (nome, logotipo, tema).
-- Publicar uma oferta com fotografia tirada no momento e localização automática.
+- Publicar uma oferta com fotografia tirada no momento e localização automática, com número de quartos e camas e o tipo de quarto/cama.
+- Tocar na oferta: ver a Ocupação das próximas 14 noites e confirmar pagamentos recebidos fora da app.
+- Em "A minha entidade → Preços": indicar dinheiro à chegada, o seu número M-Pesa e a conta bancária.
 - Em "A minha entidade": ligar/desligar serviços, mudar a moeda e os preços.
 - Entidade grátis: Sorteios (os meus sorteios) e Relatórios mostram "Disponível no Premium".
 - Com Premium: responder às mensagens dos clientes, fazer um sorteio e assinar um relatório.
 - Com 3 ofertas publicadas, tentar a 4.ª: o aviso deve oferecer o pacote +3 ofertas.
 - Premium: em "A minha entidade → Integrações", criar a chave de API e descarregar o CSV para o Primavera.
+
+**Outros tipos de conta**
+- Em "O meu perfil → Tipo de conta", mudar para (por exemplo) Unidade de saúde, Escola ou Organizador de eventos.
+- No menu, abrir a entrada nova ("A minha unidade de saúde", "Os meus eventos"…), publicar, editar e apagar.
+- Confirmar que a publicação aparece na página pública (Saúde, Eventos…).
 
 ## Como reportar um problema
 
@@ -40,4 +52,4 @@ Envie ao responsável do teste:
 3. Uma captura de ecrã;
 4. Modelo do telemóvel e versão do Android.
 
-Pagamentos online ainda estão desligados nesta versão: use "pagar depois / no local".
+Os pagamentos automáticos só funcionam quando o servidor estiver configurado; até lá use "pagar depois" ou as outras formas de pagamento.

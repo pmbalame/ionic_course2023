@@ -7,6 +7,9 @@ import { AuthService, UserProfile } from '../auth/auth.service';
 import { GeonamesService, GeoPlace } from '../shared/geonames/geonames.service';
 import { CountryPickerModalComponent, PickerItem } from '../shared/country-picker/country-picker.component';
 import { PaymentProofService, ProofUpload } from '../shared/payments/payment-proof.service';
+import { HostService } from '../shared/host/host.service';
+import { profileInfo, PROFILE_TYPES, ProfileType } from '../shared/profile/profile-types';
+import { Router } from '@angular/router';
 
 type PayKind = 'wallet' | 'card' | 'bank' | 'cash';
 
@@ -66,6 +69,7 @@ const ALL_METHODS: PayMethod[] = PAY_GROUPS.reduce(
 })
 export class ProfilePage implements OnInit, OnDestroy {
   profile: UserProfile = {};
+  readonly profileTypes = PROFILE_TYPES;
   isLoading = true;
   isSaving = false;
 
@@ -92,8 +96,34 @@ export class ProfilePage implements OnInit, OnDestroy {
     private modalCtrl: ModalController,
     private alertCtrl: AlertController,
     private translate: TranslateService,
-    private proofService: PaymentProofService
+    private proofService: PaymentProofService,
+    private hostService: HostService,
+    private router: Router
   ) {}
+
+  /** New kind of account: saved at once, then straight to where that kind works. */
+  async changeType(type: ProfileType) {
+    if (!type || type === (this.profile.profileType || 'guest')) {
+      return;
+    }
+    const t = (k: string, p?: object) => this.translate.instant(k, p) as string;
+    const a = await this.alertCtrl.create({
+      header: t('profileType.changeTitle'),
+      message: t('profileType.changeMessage', { type: t('profileType.' + type) }),
+      buttons: [{ text: t('common.cancel'), role: 'cancel' }, { text: t('profileType.change'), role: 'confirm' }]
+    });
+    await a.present();
+    if ((await a.onDidDismiss()).role !== 'confirm' || !(await this.hostService.setProfileType(type))) {
+      this.profile = { ...this.profile }; // puts the select back
+      return;
+    }
+    this.profile = { ...this.profile, profileType: type };
+    if (type === 'host') {
+      this.router.navigate(['/entity'], { queryParams: { setup: 1 } });
+    } else if (profileInfo(type).publishes.length) {
+      this.router.navigateByUrl('/my-listings');
+    }
+  }
 
   /** Profile picture (saved from the profile modal), '' when there is none. */
   get photoUrl(): string {

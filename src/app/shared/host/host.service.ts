@@ -6,17 +6,17 @@ import { combineLatest, firstValueFrom, Observable } from 'rxjs';
 import { distinctUntilChanged, map } from 'rxjs/operators';
 
 import { AuthService } from '../../auth/auth.service';
+import { ContentNode, profileInfo, ProfileType } from '../profile/profile-types';
 
-/** The two kinds of account chosen at sign-up. */
-export type ProfileType = 'guest' | 'host';
+export type { ProfileType } from '../profile/profile-types';
 
 /**
- * Business rule of Stay+:
- *  - a GUEST ("Convidado") looks for places/services and books them;
- *  - a HOST ("Anfitrião") also publishes his own places/services and their prices,
- *    and sees the bookings made on them.
- * Only hosts see the "My offers" tab and can create or edit offers.
- * A guest can become a host from the menu.
+ * Business rule of Stay+ (all kinds in shared/profile/profile-types.ts):
+ *  - a GUEST looks for places/services and books them (every account can book);
+ *  - a HOST also publishes lodging (offers, rooms, prices) and sees the bookings made on them;
+ *  - organizers, employers, providers, health units, schools, faith places and institutions
+ *    publish in their own section ("My listings").
+ * Only hosts see the "My offers" tab. The type can be changed in the profile.
  */
 @Injectable({ providedIn: 'root' })
 export class HostService {
@@ -33,6 +33,31 @@ export class HostService {
       map(([isAuth, profile]) => isAuth && profile?.['profileType'] === 'host'),
       distinctUntilChanged()
     );
+  }
+
+  /** Kind of the logged-in account ('guest' when logged out or unknown). */
+  get profileType$(): Observable<ProfileType> {
+    return combineLatest([this.auth.userIsAuthenticated, this.auth.userProfile]).pipe(
+      map(([isAuth, profile]) => (isAuth ? profileInfo(profile?.['profileType']).id : 'guest')),
+      distinctUntilChanged()
+    );
+  }
+
+  /** Sections the account publishes in (events, jobListings...); empty for guests and hosts. */
+  get publishes$(): Observable<ContentNode[]> {
+    return this.profileType$.pipe(map(t => profileInfo(t).publishes));
+  }
+
+  /** Changes the kind of account (keeps the rest of the profile). */
+  async setProfileType(type: ProfileType): Promise<boolean> {
+    const userId = await firstValueFrom(this.auth.userId);
+    const token = await firstValueFrom(this.auth.token);
+    if (!userId || !token) {
+      return false;
+    }
+    const profile = (await firstValueFrom(this.auth.userProfile)) || {};
+    const saved = await firstValueFrom(this.auth.saveUserProfile(userId, token, { ...profile, profileType: type }));
+    return saved !== null;
   }
 
   /** Turns the current account into a host account (keeps the rest of the profile). */

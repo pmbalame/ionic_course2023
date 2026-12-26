@@ -13,7 +13,10 @@
       ".read": "(auth != null && root.child('roles').child(auth.uid).val() === 'admin')",
       "$uid": {
         ".read": "(auth != null && auth.uid === $uid) || (auth != null && root.child('roles').child(auth.uid).val() === 'admin')",
-        ".write": "(auth != null && auth.uid === $uid) || (auth != null && root.child('roles').child(auth.uid).val() === 'admin')"
+        ".write": "(auth != null && auth.uid === $uid) || (auth != null && root.child('roles').child(auth.uid).val() === 'admin')",
+        "profileType": {
+          ".validate": "newData.isString() && newData.val().matches(/^(guest|host|organizer|employer|provider|health|school|faith|institution)?$/)"
+        }
       }
     },
     "offered-places": {
@@ -278,35 +281,70 @@
     },
     "events": {
       ".read": true,
-      ".write": "(auth != null && root.child('roles').child(auth.uid).val() === 'admin')"
+      ".write": "(auth != null && root.child('roles').child(auth.uid).val() === 'admin')",
+      "$id": {
+        ".write": "(auth != null && root.child('roles').child(auth.uid).val() === 'admin') || (auth != null && (root.child('users').child(auth.uid).child('profileType').val() === 'organizer') && (!data.exists() || data.child('ownerUid').val() === auth.uid) && (!newData.exists() || newData.child('ownerUid').val() === auth.uid))",
+        ".validate": "!newData.exists() || (newData.child('title').isString() && newData.child('title').val().length >= 2 && newData.child('title').val().length <= 200 && (!newData.child('ownerUid').exists() || newData.child('ownerUid').isString()))"
+      }
     },
     "jobListings": {
       ".read": true,
-      ".write": "(auth != null && root.child('roles').child(auth.uid).val() === 'admin')"
+      ".write": "(auth != null && root.child('roles').child(auth.uid).val() === 'admin')",
+      "$id": {
+        ".write": "(auth != null && root.child('roles').child(auth.uid).val() === 'admin') || (auth != null && (root.child('users').child(auth.uid).child('profileType').val() === 'employer') && (!data.exists() || data.child('ownerUid').val() === auth.uid) && (!newData.exists() || newData.child('ownerUid').val() === auth.uid))",
+        ".validate": "!newData.exists() || (newData.child('title').isString() && newData.child('title').val().length >= 2 && newData.child('title').val().length <= 200 && (!newData.child('ownerUid').exists() || newData.child('ownerUid').isString()))"
+      }
     },
     "healthcare": {
       ".read": true,
-      ".write": "(auth != null && root.child('roles').child(auth.uid).val() === 'admin')"
+      ".write": "(auth != null && root.child('roles').child(auth.uid).val() === 'admin')",
+      "$id": {
+        ".write": "(auth != null && root.child('roles').child(auth.uid).val() === 'admin') || (auth != null && (root.child('users').child(auth.uid).child('profileType').val() === 'health') && (!data.exists() || data.child('ownerUid').val() === auth.uid) && (!newData.exists() || newData.child('ownerUid').val() === auth.uid))",
+        ".validate": "!newData.exists() || (newData.child('name').isString() && newData.child('name').val().length >= 2 && newData.child('name').val().length <= 200 && (!newData.child('ownerUid').exists() || newData.child('ownerUid').isString()))"
+      }
     },
     "education": {
       ".read": true,
-      ".write": "(auth != null && root.child('roles').child(auth.uid).val() === 'admin')"
+      ".write": "(auth != null && root.child('roles').child(auth.uid).val() === 'admin')",
+      "$id": {
+        ".write": "(auth != null && root.child('roles').child(auth.uid).val() === 'admin') || (auth != null && (root.child('users').child(auth.uid).child('profileType').val() === 'school') && (!data.exists() || data.child('ownerUid').val() === auth.uid) && (!newData.exists() || newData.child('ownerUid').val() === auth.uid))",
+        ".validate": "!newData.exists() || (newData.child('name').isString() && newData.child('name').val().length >= 2 && newData.child('name').val().length <= 200 && (!newData.child('ownerUid').exists() || newData.child('ownerUid').isString()))"
+      }
     },
     "faith": {
       ".read": true,
-      ".write": "(auth != null && root.child('roles').child(auth.uid).val() === 'admin')"
+      ".write": "(auth != null && root.child('roles').child(auth.uid).val() === 'admin')",
+      "$id": {
+        ".write": "(auth != null && root.child('roles').child(auth.uid).val() === 'admin') || (auth != null && (root.child('users').child(auth.uid).child('profileType').val() === 'faith') && (!data.exists() || data.child('ownerUid').val() === auth.uid) && (!newData.exists() || newData.child('ownerUid').val() === auth.uid))",
+        ".validate": "!newData.exists() || (newData.child('name').isString() && newData.child('name').val().length >= 2 && newData.child('name').val().length <= 200 && (!newData.child('ownerUid').exists() || newData.child('ownerUid').isString()))"
+      }
     },
     "historic": {
       ".read": true,
-      ".write": "(auth != null && root.child('roles').child(auth.uid).val() === 'admin')"
+      ".write": "(auth != null && root.child('roles').child(auth.uid).val() === 'admin')",
+      "$id": {
+        ".write": "(auth != null && root.child('roles').child(auth.uid).val() === 'admin') || (auth != null && (root.child('users').child(auth.uid).child('profileType').val() === 'institution') && (!data.exists() || data.child('ownerUid').val() === auth.uid) && (!newData.exists() || newData.child('ownerUid').val() === auth.uid))",
+        ".validate": "!newData.exists() || (newData.child('name').isString() && newData.child('name').val().length >= 2 && newData.child('name').val().length <= 200 && (!newData.child('ownerUid').exists() || newData.child('ownerUid').isString()))"
+      }
     },
     "authorities": {
       ".read": true,
-      ".write": "(auth != null && root.child('roles').child(auth.uid).val() === 'admin')"
+      ".write": "(auth != null && root.child('roles').child(auth.uid).val() === 'admin')",
+      "$id": {
+        ".write": "(auth != null && root.child('roles').child(auth.uid).val() === 'admin') || (auth != null && (root.child('users').child(auth.uid).child('profileType').val() === 'institution') && (!data.exists() || data.child('ownerUid').val() === auth.uid) && (!newData.exists() || newData.child('ownerUid').val() === auth.uid))",
+        ".validate": "!newData.exists() || (newData.child('name').isString() && newData.child('name').val().length >= 2 && newData.child('name').val().length <= 200 && (!newData.child('ownerUid').exists() || newData.child('ownerUid').isString()))"
+      }
     },
     "localServices": {
       ".read": true,
-      ".write": "(auth != null && root.child('roles').child(auth.uid).val() === 'admin')"
+      ".write": "(auth != null && root.child('roles').child(auth.uid).val() === 'admin')",
+      "$category": {
+        "$id": {
+          ".write": "(auth != null && root.child('roles').child(auth.uid).val() === 'admin') || (auth != null && (root.child('users').child(auth.uid).child('profileType').val() === 'provider') && (!data.exists() || data.child('ownerUid').val() === auth.uid) && (!newData.exists() || newData.child('ownerUid').val() === auth.uid))",
+          ".validate": "!newData.exists() || (newData.child('name').isString() && newData.child('name').val().length >= 2 && newData.child('name').val().length <= 200 && (!newData.child('ownerUid').exists() || newData.child('ownerUid').isString()))"
+        },
+        ".validate": "$category.matches(/^[a-z_]{1,30}$/)"
+      }
     }
   }
 }
