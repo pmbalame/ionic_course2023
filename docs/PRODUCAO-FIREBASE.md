@@ -1,0 +1,173 @@
+# Stay+ — montar o ambiente de produção no Firebase
+
+Há dois projectos Firebase:
+
+| | Teste | Produção |
+|---|---|---|
+| ID do projecto | `ioniccourse2023` | `stayplus` |
+| Alias (`.firebaserc`) | `default` | `prod` |
+| Configuração da app | `src/environments/environment.ts` | `src/environments/environment.prod.ts` |
+| Usado por | `ng serve`, `ionic serve` | `ng build --configuration production`, APK/AAB e iPhone |
+
+Os dados de teste ficam no projecto de teste. A produção começa vazia.
+Faça os passos por ordem, no seu computador, na pasta do projecto (terminal do VS Code).
+Os passos 1 a 3 são na consola: https://console.firebase.google.com
+
+---
+
+## 1. Criar o projecto (consola)
+
+1. **Adicionar projecto** → nome "Stay+", ID **`stayplus`**.
+   Se o ID estiver ocupado (ex.: fica `stayplus-pm`), use esse ID em todos os comandos abaixo
+   e mude `"prod"` em `.firebaserc`.
+2. Google Analytics: opcional.
+3. **Mudar para o plano Blaze** (ícone ⚙ → Utilização e faturação). As Cloud Functions só funcionam no Blaze.
+   Defina um alerta de orçamento (ex.: 10 USD por mês). No início o custo é normalmente zero.
+
+## 2. Criar a base de dados (consola)
+
+**Build → Realtime Database → Criar base de dados**
+- Localização: **Estados Unidos (us-central1)**: o endereço fica `https://stayplus-default-rtdb.firebaseio.com`.
+  Bélgica (europe-west1) também serve, mas tem outro endereço: guarde-o para o passo 4 (`--db`).
+- Modo: **bloqueado**. As regras certas são publicadas no passo 6.
+
+## 3. Ligar a entrada (consola)
+
+**Build → Authentication → Começar → Método de início de sessão**
+- **E-mail/palavra-passe**: activar.
+- **Google**: activar e escolher o e-mail de suporte.
+- **Facebook** e **X** (opcional): precisam do ID e da chave da app em developers.facebook.com / developer.x.com.
+  Copie o "URI de redireccionamento OAuth" que a consola mostra para a app do Facebook/X.
+
+Em **Authentication → Definições → Domínios autorizados** ficam `stayplus.web.app` e `stayplus.firebaseapp.com`.
+Junte depois os domínios próprios das entidades (ex.: `reservas.thamolelodge.co.mz`).
+
+## 4. Ligar a app ao projecto (um comando)
+
+```bash
+npm install -g firebase-tools
+firebase login
+```
+
+Primeiro veja o que vai acontecer (não muda nada):
+
+```bash
+node scripts/setup-prod.js
+```
+
+Depois faça:
+
+```bash
+node scripts/setup-prod.js --apply
+```
+
+O script:
+- cria (se ainda não existirem) a **app web** e a **app Android** `com.stayplus.app` no projecto;
+- escreve `src/environments/environment.prod.ts` e `android/app/google-services.json` com as chaves de produção;
+- guarda os ficheiros antigos (de teste) como `.bak`.
+
+Não apaga nada no Firebase nem toca nos dados.
+Base de dados na Europa? Junte `--db https://stayplus-default-rtdb.europe-west1.firebasedatabase.app`.
+
+**Entrar com Google no Android:** a consola precisa da impressão digital SHA-1 da chave que assina o APK.
+
+```bash
+cd android && ./gradlew signingReport
+```
+
+No Windows: `gradlew.bat signingReport`.
+Copie o SHA-1 (da variante `release` para a Play Store; `debug` para os APK de teste) para
+**⚙ Definições do projecto → As suas apps → Stay+ Android → Adicionar impressão digital**.
+Depois corra de novo `node scripts/setup-prod.js --apply` para trazer o `google-services.json` actualizado.
+
+## 5. Segredos das funções
+
+Cada comando pede o valor. Responda `none` aos que ainda não tem: essa função fica desligada.
+
+```bash
+firebase functions:secrets:set E2PAYMENTS_CLIENT_ID --project stayplus
+```
+
+Faça o mesmo para cada segredo:
+
+| Segredo | Para quê |
+|---|---|
+| `E2PAYMENTS_CLIENT_ID`, `E2PAYMENTS_CLIENT_SECRET` | e2Payments (M-Pesa / e-Mola), em e2payments.explicador.co.mz → admin/credentials |
+| `E2PAYMENTS_MPESA_WALLET`, `E2PAYMENTS_EMOLA_WALLET` | ID de cada carteira, sem `#` |
+| `PAYSUITE_TOKEN`, `PAYSUITE_WEBHOOK_SECRET` | PaySuite (opcional, cartões) |
+| `BASICPHONE_TOKEN` | SMS/USSD: uma palavra longa e secreta, a mesma nos endereços do fornecedor de SMS |
+| `SMS_SEND_URL`, `SMS_SEND_KEY` | envio de SMS de resposta (opcional) |
+
+Use **valores de produção**, não os de teste.
+
+## 6. Publicar regras, funções e site
+
+```bash
+python3 scripts/build-rules.py
+```
+
+```bash
+npx ng build --configuration production
+```
+
+```bash
+firebase deploy --project stayplus --only database,functions,hosting
+```
+
+A primeira publicação das funções demora alguns minutos e pode pedir para activar APIs: responda **sim**.
+No fim, o site fica em **https://stayplus.web.app**.
+
+## 7. Ficar administrador
+
+1. Abra https://stayplus.web.app e crie a sua conta.
+2. Consola → **Authentication → Utilizadores**: copie o seu **UID**.
+3. **Realtime Database → Dados**: no topo, **+**, chave `roles`, dentro dela a chave = o seu UID, valor `"admin"`.
+4. Saia e entre de novo: o menu mostra a área de administração em https://stayplus.web.app/admin.
+
+## 8. Apps para as lojas
+
+Com o `environment.prod.ts` e o `google-services.json` de produção:
+
+```bash
+npx ng build --configuration production
+```
+
+```bash
+npx cap sync android
+```
+
+Depois, no Android Studio: **Build → Generate Signed Bundle** (AAB para a Play Store).
+iPhone: no Mac, junte `GoogleService-Info.plist` (consola → app iOS) em `ios/App/App/` e siga o guia iOS.
+
+## 9. Verificar antes de abrir ao público
+
+- [ ] Criar conta, entrar e sair (e-mail e Google).
+- [ ] Criar uma entidade (ex.: Thamole Lodge) e uma oferta com quartos e camas.
+- [ ] Reservar como convidado → entrar → voltar à oferta → reservar.
+- [ ] Um pagamento real pequeno de M-Pesa (ex.: 10 MT) chega ao fim como "pago".
+- [ ] Dentro do limite do plano grátis, os anúncios aparecem; com Premium, não.
+- [ ] https://stayplus.web.app/admin abre para si e não abre para uma conta normal.
+
+## Voltar ao projecto de teste
+
+`ng serve` usa sempre o projecto de teste (`environment.ts`).
+Para fazer um APK de teste com a produção desligada, recupere os ficheiros `.bak`:
+
+```bash
+cp src/environments/environment.prod.ts.bak src/environments/environment.prod.ts
+```
+
+```bash
+cp android/app/google-services.json.bak android/app/google-services.json
+```
+
+Os comandos `firebase` sem `--project` usam o projecto de teste (`default`).
+**Use sempre `--project stayplus` para mexer na produção.**
+
+## Segurança
+
+- Nunca envie `service-account-key.json` para o Git nem por e-mail ou chat.
+- As chaves em `environment.prod.ts` e `google-services.json` são públicas por natureza (vão dentro da app).
+  Quem protege os dados são as regras da base de dados (`database.rules.json`).
+- Limite a chave do Google Maps aos domínios do site e ao pacote `com.stayplus.app` em
+  Google Cloud → APIs e serviços → Credenciais.

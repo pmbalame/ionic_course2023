@@ -88,3 +88,6 @@ backups/
 
 # Test APKs (shared outside git)
 release/
+
+# Backups written by scripts/setup-prod.js
+*.bak
