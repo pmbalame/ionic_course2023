@@ -82,8 +82,9 @@ export class AdminService {
    */
   get isCurrentUserAdmin$(): Observable<boolean> {
     return combineLatest([this.authService.userId, this.authService.token]).pipe(
-      filter(([userId, token]) => !!userId && !!token),
-      switchMap(([userId, token]) =>
+      // Signed out (or session expired): not an admin. Without this the
+      // stream never emitted and the admin pages stayed blank.
+      switchMap(([userId, token]) => !userId || !token ? of(false) :
         this.http.get<string | null>(
           `${RTDB_BASE}/roles/${userId}.json?auth=${token}`
         ).pipe(

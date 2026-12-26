@@ -137,6 +137,8 @@ export class AuthService implements OnDestroy {
         if (restored) return of(true);
         return this.tryRestoreStoredSession();
       }),
+      // A failed restore means "signed out", not "wait forever".
+      catchError(() => of(false)),
       tap(() => this._authReady.next(true))
     );
   }
