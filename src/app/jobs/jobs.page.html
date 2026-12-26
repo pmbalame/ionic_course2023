@@ -1,4 +1,4 @@
-<ion-header>
+<ion-header class="sp-float">
   <ion-toolbar>
     <ion-buttons slot="start"><ion-back-button defaultHref="/places/tabs/discover"></ion-back-button></ion-buttons>
     <ion-title>{{ 'jobs.title' | translate }}</ion-title>
@@ -6,11 +6,11 @@
 </ion-header>
 
 <ion-content class="jobs-content">
+  <app-page-hero [title]="'jobs.title' | translate" [subtitle]="'jobs.description' | translate" icon="briefcase"></app-page-hero>
+  <app-premium-gate feature="jobs"></app-premium-gate>
 
-  <div class="jobs-hero">
-    <div class="hero-text">{{ 'jobs.subtitle' | translate }}</div>
-    <div class="hero-sub">{{ 'jobs.description' | translate }}</div>
-  </div>
+  <app-ad-slot placement="content"></app-ad-slot>
+
 
   <div class="chip-scroll">
     <ion-chip *ngFor="let t of types"
@@ -26,6 +26,10 @@
   </div>
 
   <div class="jobs-list" *ngIf="!isLoading">
+    <div class="sp-empty" *ngIf="filtered.length === 0">
+      <ion-icon name="file-tray-outline"></ion-icon>
+      <p>{{ 'common.emptyList' | translate }}</p>
+    </div>
     <div *ngFor="let job of filtered" class="job-card">
 
       <div class="job-header">

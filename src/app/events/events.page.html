@@ -1,10 +1,15 @@
-<ion-header>
+<ion-header class="sp-float">
   <ion-toolbar>
+    <ion-buttons slot="start"><ion-back-button defaultHref="/places/tabs/discover"></ion-back-button></ion-buttons>
     <ion-title>Eventos</ion-title>
   </ion-toolbar>
 </ion-header>
 
 <ion-content>
+  <app-page-hero [title]="'hero.eventsTitle' | translate" [subtitle]="'hero.events' | translate" icon="calendar"></app-page-hero>
+  <app-premium-gate feature="events"></app-premium-gate>
+
+  <app-ad-slot placement="content"></app-ad-slot>
 
   <div style="padding: 12px 12px 0; display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px;">
     <ion-chip
@@ -24,7 +29,7 @@
   <div *ngIf="!isLoading && filteredEvents.length === 0"
        style="text-align:center; padding: 60px 20px;">
     <ion-icon name="calendar-outline" style="font-size: 48px; color: #ccc;"></ion-icon>
-    <p style="color: #7A7570; margin-top: 12px;">Nenhum evento encontrado</p>
+    <p style="color: #7A7570; margin-top: 12px;">{{ 'common.emptyList' | translate }}</p>
   </div>
 
   <div style="padding: 8px 12px 80px;" *ngIf="!isLoading && filteredEvents.length > 0">

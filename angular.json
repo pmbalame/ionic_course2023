@@ -21,12 +21,13 @@
             "inlineStyleLanguage": "scss",
             "assets": [
               "src/favicon.ico",
+              "src/sw.js",
+              "src/manifest.webmanifest",
               "src/assets",
               {
                 "glob": "**/*",
                 "input": "src/assets",
                 "output": "assets"
-
               },
               {
                 "glob": "**/*.svg",
@@ -39,7 +40,10 @@
                 "output": "/svg/"
               }
             ],
-            "styles": ["src/theme/variables.scss", "src/global.scss"],
+            "styles": [
+              "src/theme/variables.scss",
+              "src/global.scss"
+            ],
             "scripts": []
           },
           "configurations": {
@@ -52,8 +56,8 @@
                 },
                 {
                   "type": "anyComponentStyle",
-                  "maximumWarning": "2kb",
-                  "maximumError": "4kb"
+                  "maximumWarning": "4kb",
+                  "maximumError": "10kb"
                 }
               ],
               "fileReplacements": [
@@ -109,6 +113,8 @@
             "inlineStyleLanguage": "scss",
             "assets": [
               "src/favicon.ico",
+              "src/sw.js",
+              "src/manifest.webmanifest",
               "src/assets",
               "src/assets/svg",
               {
@@ -120,9 +126,13 @@
                 "glob": "**/*.svg",
                 "input": "node_modules/ionicons/dist/ionicons/svg",
                 "output": "./svg"
-              },"src/svg/calendar.svg"
+              },
+              "src/svg/calendar.svg"
             ],
-            "styles": ["src/theme/variables.scss", "src/global.scss"],
+            "styles": [
+              "src/theme/variables.scss",
+              "src/global.scss"
+            ],
             "scripts": []
           },
           "configurations": {

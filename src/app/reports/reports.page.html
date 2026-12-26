@@ -1,13 +1,186 @@
-<ion-header [translucent]="true">
+<ion-header class="no-print">
   <ion-toolbar>
-    <ion-title>reports</ion-title>
+    <ion-buttons slot="start"><ion-menu-button></ion-menu-button></ion-buttons>
+    <ion-title>{{ 'reports.title' | translate }}</ion-title>
+    <ion-buttons slot="end" *ngIf="report && fullDetail">
+      <ion-button (click)="downloadCsv()"><ion-icon name="download-outline" slot="start"></ion-icon>CSV</ion-button>
+      <ion-button (click)="print()"><ion-icon name="print-outline" slot="start"></ion-icon>{{ 'reports.print' | translate }}</ion-button>
+    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">reports</ion-title>
-    </ion-toolbar>
-  </ion-header>
+<ion-content class="ion-padding">
+  <app-premium-gate class="no-print" feature="reports" [unlocked]="isAdmin ? true : null"></app-premium-gate>
+  <!-- Controls -->
+  <div class="controls no-print">
+    <ion-select *ngIf="isAdmin && entities.length" [label]="'reports.entity' | translate" labelPlacement="stacked"
+      interface="popover" [value]="entity?.id" (ionChange)="selectEntity($any($event.detail.value))">
+      <ion-select-option *ngFor="let e of entities" [value]="e.id">{{ e.name }}</ion-select-option>
+    </ion-select>
+    <ion-segment [value]="preset" (ionChange)="onPreset($any($event.detail.value))">
+      <ion-segment-button value="month">{{ 'reports.thisMonth' | translate }}</ion-segment-button>
+      <ion-segment-button value="year">{{ 'reports.thisYear' | translate }}</ion-segment-button>
+      <ion-segment-button value="12m">{{ 'reports.last12' | translate }}</ion-segment-button>
+      <ion-segment-button value="custom">{{ 'reports.custom' | translate }}</ion-segment-button>
+    </ion-segment>
+    <div class="custom" *ngIf="preset === 'custom'">
+      <label>{{ 'reports.from' | translate }} <input type="date" [(ngModel)]="from" [max]="to" /></label>
+      <label>{{ 'reports.to' | translate }} <input type="date" [(ngModel)]="to" [min]="from" /></label>
+      <ion-button size="small" (click)="generate()">{{ 'reports.generate' | translate }}</ion-button>
+    </div>
+  </div>
+
+  <div class="sp-empty" *ngIf="!entity && !isLoading">
+    <ion-icon name="stats-chart-outline"></ion-icon>
+    <p>{{ 'reports.noEntity' | translate }}</p>
+  </div>
+  <div class="sp-empty" *ngIf="isLoading"><ion-spinner name="crescent"></ion-spinner></div>
+
+  <!-- ======================== The report ======================== -->
+  <article class="report" *ngIf="entity && report && !isLoading">
+    <header class="report__head">
+      <img [src]="entity.logo | entityLogo" alt="logo" />
+      <div class="report__id">
+        <h1>{{ entity.name }}</h1>
+        <p>{{ 'reports.subtitle' | translate: { from: (from | date:'dd/MM/yyyy'), to: (to | date:'dd/MM/yyyy') } }}</p>
+        <p class="small">
+          <span *ngIf="entity.city">{{ entity.city }}</span>
+          <span *ngIf="entity.phone"> · {{ entity.phone }}</span>
+          <span *ngIf="entity.email"> · {{ entity.email }}</span>
+        </p>
+      </div>
+      <div class="report__meta">
+        <ion-badge [color]="entityPlan === 'premium' ? 'warning' : 'medium'">{{ (entityPlan === 'premium' ? 'plans.premium' : 'plans.free') | translate }}</ion-badge>
+        <small>{{ 'reports.generatedAt' | translate }} {{ generatedAt | date:'dd/MM/yyyy HH:mm' }}</small>
+      </div>
+    </header>
+
+    <!-- KPIs -->
+    <section class="kpis">
+      <div class="kpi"><span>{{ 'reports.kBookings' | translate }}</span><strong>{{ report.kpis.bookings }}</strong>
+        <small>{{ report.kpis.paidBookings }} {{ 'reports.paid' | translate }} · {{ report.kpis.unpaidBookings }} {{ 'reports.unpaid' | translate }}</small></div>
+      <div class="kpi"><span>{{ 'reports.kRevenue' | translate }}</span><strong>{{ report.kpis.revenuePaid | money: currency }}</strong>
+        <small>{{ 'reports.pending' | translate }}: {{ report.kpis.revenuePending | money: currency }}</small></div>
+      <div class="kpi"><span>{{ 'reports.kNights' | translate }}</span><strong>{{ report.kpis.nights }}</strong>
+        <small>{{ 'reports.occupancy' | translate }}: {{ report.kpis.occupancy }}%</small></div>
+      <div class="kpi"><span>{{ 'reports.kGuests' | translate }}</span><strong>{{ report.kpis.guests }}</strong>
+        <small>{{ report.kpis.uniqueClients }} {{ 'reports.clients' | translate }} · {{ report.kpis.returningClients }} {{ 'reports.returning' | translate }}</small></div>
+      <div class="kpi"><span>{{ 'reports.kRating' | translate }}</span>
+        <strong>{{ report.kpis.ratingCount ? (report.kpis.ratingAvg | number:'1.1-1') : '—' }} <small>/ 5</small></strong>
+        <small>{{ report.kpis.ratingCount }} {{ 'reports.ratings' | translate }}</small></div>
+      <div class="kpi"><span>{{ 'reports.kOffers' | translate }}</span><strong>{{ report.kpis.offers }}</strong>
+        <small>{{ report.kpis.raffles }} {{ 'reports.raffles' | translate }} · {{ report.kpis.prizesGiven }} {{ 'reports.prizes' | translate }}</small></div>
+    </section>
+
+    <!-- Places -->
+    <section>
+      <h2>{{ 'reports.byPlace' | translate }}</h2>
+      <table>
+        <thead><tr>
+          <th>{{ 'reports.place' | translate }}</th><th>{{ 'reports.kBookings' | translate }}</th><th>{{ 'reports.kNights' | translate }}</th>
+          <th>{{ 'reports.kRevenue' | translate }}</th><th>{{ 'reports.kRating' | translate }}</th>
+        </tr></thead>
+        <tbody>
+          <tr *ngFor="let p of report.places">
+            <td>{{ p.title }}</td><td>{{ p.bookings }}</td><td>{{ p.nights }}</td>
+            <td>{{ p.revenue | money: currency }}</td>
+            <td>{{ p.ratingCount ? (p.ratingAvg | number:'1.1-1') + ' (' + p.ratingCount + ')' : '—' }}</td>
+          </tr>
+          <tr *ngIf="report.places.length === 0"><td colspan="5" class="empty">{{ 'common.emptyList' | translate }}</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Bookings -->
+    <section>
+      <h2>{{ 'reports.bookings' | translate }}</h2>
+      <table>
+        <thead><tr>
+          <th>{{ 'reports.date' | translate }}</th><th>{{ 'reports.place' | translate }}</th><th>{{ 'reports.client' | translate }}</th>
+          <th>{{ 'reports.stay' | translate }}</th><th>{{ 'reports.kGuests' | translate }}</th><th>{{ 'reports.status' | translate }}</th><th>{{ 'reports.amount' | translate }}</th>
+        </tr></thead>
+        <tbody>
+          <tr *ngFor="let b of visibleBookings">
+            <td>{{ b.date | date:'dd/MM/yy' }}</td><td>{{ b.place }}</td><td>{{ b.client || '—' }}</td>
+            <td>{{ b.from | date:'dd/MM' }}–{{ b.to | date:'dd/MM/yy' }} ({{ b.nights }})</td><td>{{ b.guests }}</td>
+            <td><span class="st st--{{ b.status }}">{{ ('reports.st_' + b.status) | translate }}</span></td>
+            <td>{{ b.amount | money: currency }}</td>
+          </tr>
+          <tr *ngIf="report.bookings.length === 0"><td colspan="7" class="empty">{{ 'common.emptyList' | translate }}</td></tr>
+        </tbody>
+      </table>
+      <p class="note no-print" *ngIf="hiddenRows > 0">{{ 'reports.freeLimited' | translate: { rows: visibleBookings.length, hidden: hiddenRows } }}</p>
+    </section>
+
+    <!-- Ratings -->
+    <section>
+      <h2>{{ 'reports.ratingsTitle' | translate }}</h2>
+      <div class="dist">
+        <div class="dist__row" *ngFor="let n of [5,4,3,2,1]">
+          <span>{{ n }}★</span>
+          <div class="dist__bar"><div [style.width.%]="(report.ratingDistribution[n-1] / maxDistribution()) * 100"></div></div>
+          <span>{{ report.ratingDistribution[n-1] }}</span>
+        </div>
+      </div>
+      <div class="comment" *ngFor="let r of (fullDetail ? report.ratings : report.ratings.slice(0, 5))">
+        <app-rating-stars [value]="r.stars" [size]="11"></app-rating-stars>
+        <span *ngIf="r.comment">“{{ r.comment }}”</span>
+        <small>— {{ r.userName || ('ratings.anonymous' | translate) }}, {{ r.createdAt | date:'dd/MM/yy' }}</small>
+      </div>
+    </section>
+
+    <!-- Raffles -->
+    <section *ngIf="report.raffles.length">
+      <h2>{{ 'reports.rafflesTitle' | translate }}</h2>
+      <table>
+        <thead><tr><th>{{ 'reports.date' | translate }}</th><th>{{ 'raffles.fTitle' | translate }}</th><th>%</th><th>{{ 'raffles.winners' | translate }}</th></tr></thead>
+        <tbody>
+          <tr *ngFor="let r of report.raffles">
+            <td>{{ r.createdAt | date:'dd/MM/yy' }}</td><td>{{ r.title }}</td><td>-{{ r.discountPercent }}%</td>
+            <td>{{ r.status === 'drawn' ? (r.winners?.length || 0) : ('raffles.status_open' | translate) }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Signature -->
+    <section class="sign">
+      <h2>{{ 'reports.signature' | translate }}</h2>
+      <ng-container *ngIf="!savedReport">
+        <div class="sign__fields no-print">
+          <ion-input [label]="'reports.signerName' | translate" labelPlacement="stacked" fill="outline" [(ngModel)]="signerName" maxlength="80"></ion-input>
+          <ion-input [label]="'reports.signerRole' | translate" labelPlacement="stacked" fill="outline" [(ngModel)]="signerRole" maxlength="60"></ion-input>
+        </div>
+        <div class="no-print"><app-signature-pad (signed)="signature = $event"></app-signature-pad></div>
+        <ion-button class="no-print" (click)="signAndSave()" [disabled]="!canSign">
+          <ion-icon name="create-outline" slot="start"></ion-icon>{{ 'reports.signAndSave' | translate }}
+        </ion-button>
+        <p class="note no-print">{{ 'reports.signHint' | translate }}</p>
+      </ng-container>
+      <div class="signed" *ngIf="savedReport">
+        <img [src]="savedReport.signature" alt="signature" />
+        <div>
+          <strong>{{ savedReport.signerName }}</strong><span *ngIf="savedReport.signerRole"> — {{ savedReport.signerRole }}</span><br />
+          <small>{{ 'reports.signedAt' | translate }} {{ savedReport.signedAt | date:'dd/MM/yyyy HH:mm' }}</small><br />
+          <small class="code">{{ 'reports.verification' | translate }}: {{ savedReport.hash.slice(0, 16) | uppercase }}</small>
+        </div>
+      </div>
+    </section>
+
+    <footer class="report__foot"><app-powered-by></app-powered-by></footer>
+  </article>
+
+  <!-- Previous signed reports -->
+  <section class="history no-print" *ngIf="history.length">
+    <h2>{{ 'reports.history' | translate }}</h2>
+    <ion-list>
+      <ion-item *ngFor="let h of history" button (click)="openSigned(h)">
+        <ion-icon name="document-text-outline" slot="start"></ion-icon>
+        <ion-label>
+          <h3>{{ h.from | date:'dd/MM/yyyy' }} – {{ h.to | date:'dd/MM/yyyy' }}</h3>
+          <p>{{ h.signerName }} · {{ h.signedAt | date:'dd/MM/yyyy HH:mm' }} · {{ h.hash.slice(0, 8) | uppercase }}</p>
+        </ion-label>
+      </ion-item>
+    </ion-list>
+  </section>
 </ion-content>

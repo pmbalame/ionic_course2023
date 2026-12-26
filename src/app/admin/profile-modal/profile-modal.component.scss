@@ -24,7 +24,7 @@ ion-content {
   padding: 0;
   border: none;
   border-radius: 50%;
-  background: #c4531e;
+  background: var(--sp-accent);
   cursor: pointer;
   box-shadow: 0 6px 20px rgba(196, 83, 30, 0.35);
   transition: transform 0.15s;
@@ -64,7 +64,7 @@ ion-content {
   justify-content: center;
   border-radius: 50%;
   background: #fff;
-  color: #c4531e;
+  color: var(--sp-accent);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
 
   ion-icon {
@@ -85,7 +85,7 @@ ion-content {
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #c4531e;
+  color: var(--sp-accent);
 }
 
 .pm-link {
@@ -96,7 +96,7 @@ ion-content {
   font-family: inherit;
   font-size: 0.85rem;
   font-weight: 600;
-  color: #c4531e;
+  color: var(--sp-accent);
   cursor: pointer;
 
   &:hover {
@@ -148,14 +148,14 @@ ion-content {
 }
 
 .pm-btn--primary {
-  --background: #c4531e;
+  --background: var(--sp-accent);
   --background-hover: #b04b1b;
   --background-activated: #9c4217;
   --color: #fff;
   --box-shadow: 0 4px 14px rgba(196, 83, 30, 0.4);
 
   &::part(native) {
-    background: #c4531e !important;
+    background: var(--sp-accent) !important;
     color: #fff !important;
   }
 

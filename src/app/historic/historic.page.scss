@@ -1,5 +1,5 @@
-ion-toolbar { --background: #1A1814; --color: white; }
-.historic-content { --background: #F5F0E8; }
+ion-toolbar { --background: var(--sp-toolbar); --color: var(--sp-toolbar-text); }
+.historic-content { --background: var(--sp-bg); }
 
 .historic-hero {
   background: linear-gradient(135deg, #5C3D1E, #8B5A2B);
@@ -12,14 +12,14 @@ ion-toolbar { --background: #1A1814; --color: white; }
 .places-list { padding: 8px 12px 80px; display: flex; flex-direction: column; gap: 12px; }
 
 .place-card {
-  background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  background: var(--sp-card); border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.08);
 
   .card-image-wrap {
     position: relative;
     .card-image { width: 100%; height: 180px; object-fit: cover; display: block; }
     .unesco-badge {
       position: absolute; top: 10px; left: 10px;
-      background: #E8A020; color: #412402; font-size: 11px; font-weight: 700;
+      background: var(--sp-highlight); color: var(--sp-highlight-text); font-size: 11px; font-weight: 700;
       padding: 4px 10px; border-radius: 20px; display: flex; align-items: center; gap: 4px;
       ion-icon { font-size: 12px; }
     }
@@ -30,12 +30,12 @@ ion-toolbar { --background: #1A1814; --color: white; }
   }
 
   .card-body { padding: 14px; }
-  .place-name { font-size: 16px; font-weight: 700; color: #1A1814; margin-bottom: 4px; }
-  .place-location { font-size: 12px; color: #C4531E; font-weight: 500; display: flex; align-items: center; gap: 4px; margin-bottom: 8px;
+  .place-name { font-size: 16px; font-weight: 700; color: var(--sp-text); margin-bottom: 4px; }
+  .place-location { font-size: 12px; color: var(--sp-accent); font-weight: 500; display: flex; align-items: center; gap: 4px; margin-bottom: 8px;
     ion-icon { font-size: 13px; }
-    .period { color: #7A7570; font-weight: 400; }
+    .period { color: var(--sp-muted); font-weight: 400; }
   }
   .place-desc { font-size: 13px; color: #5F5E5A; line-height: 1.6; margin-bottom: 10px; }
   .details { display: flex; flex-direction: column; gap: 4px; }
-  .detail-row { font-size: 12px; color: #7A7570; display: flex; align-items: center; gap: 4px; ion-icon { font-size: 13px; color: #0D3D30; } }
+  .detail-row { font-size: 12px; color: var(--sp-muted); display: flex; align-items: center; gap: 4px; ion-icon { font-size: 13px; color: var(--sp-secondary); } }
 }

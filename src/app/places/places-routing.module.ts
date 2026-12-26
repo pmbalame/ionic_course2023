@@ -3,6 +3,7 @@ import { RouterModule, Routes } from '@angular/router';
 
 import { PlacesPage } from './places.page';
 import { AuthGuard } from '../auth/auth.guard';
+import { hostGuard } from '../shared/host/host.guard';
 
 const routes: Routes = [
   {
@@ -23,7 +24,9 @@ const routes: Routes = [
         ]
       },
       {
+        // Publishing places/services is for hosts only (see HostService).
         path: 'offers',
+        canActivate: [hostGuard],
         children: [
           {
             path: '',
@@ -33,6 +36,12 @@ const routes: Routes = [
           {
             path: 'new',
             loadChildren: () => import('./offers/new-offer/new-offer.module').then(m => m.NewOfferPageModule),
+            canLoad: [AuthGuard]
+          },
+          {
+            // Rooms and beds taken / free, night by night
+            path: 'occupancy/:placeId',
+            loadChildren: () => import('./offers/offer-bookings/offer-bookings.module').then(m => m.OfferBookingsPageModule),
             canLoad: [AuthGuard]
           },
           {

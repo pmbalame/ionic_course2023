@@ -143,8 +143,9 @@
 
 .language-selector-row {
   display: flex;
-  justify-content: flex-end;
-  padding: 4px 8px 0;
+  justify-content: flex-start;
+  padding: 0;
+  ion-button { --padding-start: 0; margin: 0; }
 
   .flag-icon {
     width: 1.3em;

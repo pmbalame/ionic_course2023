@@ -1,42 +1,69 @@
-import { Component, OnInit, EventEmitter, Output, ViewChild, ElementRef, Input } from "@angular/core";
-import { Camera, CameraResultType, CameraSource } from "@capacitor/camera";
-import { Platform } from "@ionic/angular";
+import { Component, ElementRef, EventEmitter, Input, Output, ViewChild } from '@angular/core';
+import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
+import { Capacitor } from '@capacitor/core';
+import { TranslateService } from '@ngx-translate/core';
 
+/**
+ * Lets the user take a photo or choose one from the gallery and shows it.
+ * Emits a data URL ("data:image/jpeg;base64,...") on the phone, or the chosen File in the browser.
+ *
+ * (Before, the phone returned plain base64 without the "data:image/jpeg;base64," prefix,
+ * so the preview could never be shown.)
+ */
 @Component({
-  selector: "app-image-picker",
-  templateUrl: "./image-picker.component.html",
-  styleUrls: ["./image-picker.component.scss"],
+  selector: 'app-image-picker',
+  templateUrl: './image-picker.component.html',
+  styleUrls: ['./image-picker.component.scss'],
 })
-export class ImagePickerComponent implements OnInit {
-  @ViewChild("filePicker") filePickerRef: ElementRef<HTMLInputElement> | any;
+export class ImagePickerComponent {
+  @ViewChild('filePicker') filePickerRef?: ElementRef<HTMLInputElement>;
   @Output() imagePick = new EventEmitter<string | File>();
   @Input() showPreview = false;
-  selectedImage: string | any;
-  usePicker = false;
+  selectedImage: string | null = null;
+  readonly native = Capacitor.isNativePlatform();
 
-  constructor(private platform: Platform) {}
+  constructor(private translate: TranslateService) {}
 
-  ngOnInit() {
-    if ((this.platform.is("mobile") && !this.platform.is("hybrid")) || this.platform.is("desktop")) {
-      this.usePicker = true;
+  async onPickImage() {
+    if (!this.native) {
+      this.filePickerRef?.nativeElement.click();
+      return;
     }
-  }
-
-  onPickImage() {
-    if (this.usePicker) { this.filePickerRef.nativeElement.click(); return; }
-    Camera.getPhoto({ quality: 50, source: CameraSource.Prompt, correctOrientation: true, height: 320, width: 200, resultType: CameraResultType.Base64 })
-    .then((image: any) => { this.selectedImage = image.base64String; this.imagePick.emit(image.base64String); })
-    .catch((error: any) => { console.log(error); if (this.usePicker) { this.filePickerRef.nativeElement.click(); } });
+    const t = (k: string) => this.translate.instant(k) as string;
+    try {
+      const photo = await Camera.getPhoto({
+        source: CameraSource.Prompt,
+        resultType: CameraResultType.DataUrl,
+        quality: 70,
+        width: 1280,
+        correctOrientation: true,
+        promptLabelHeader: t('picker.photoHeader'),
+        promptLabelPhoto: t('picker.fromGallery'),
+        promptLabelPicture: t('picker.takePhoto'),
+        promptLabelCancel: t('common.cancel')
+      });
+      if (photo.dataUrl) {
+        this.selectedImage = photo.dataUrl;
+        this.imagePick.emit(photo.dataUrl);
+      }
+    } catch (error) {
+      // the user cancelled, or refused the camera permission
+      console.log('[ImagePicker]', error);
+    }
   }
 
   onFileChosen(event: Event) {
-    const fileInput = event.target as HTMLInputElement;
-    if (fileInput && fileInput.files && fileInput.files.length > 0) {
-      const pickedFile = fileInput.files[0];
-      if (!pickedFile) { return; }
-      const fr = new FileReader();
-      fr.onload = () => { this.selectedImage = fr.result?.toString(); this.imagePick.emit(pickedFile); };
-      fr.readAsDataURL(pickedFile);
+    const input = event.target as HTMLInputElement;
+    const file = input.files && input.files[0];
+    if (!file) {
+      return;
     }
+    const reader = new FileReader();
+    reader.onload = () => {
+      this.selectedImage = String(reader.result);
+      this.imagePick.emit(file);
+    };
+    reader.readAsDataURL(file);
+    input.value = ''; // allows choosing the same file again
   }
 }

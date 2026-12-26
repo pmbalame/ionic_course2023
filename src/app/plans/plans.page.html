@@ -1,0 +1,131 @@
+<ion-content [fullscreen]="true" class="paywall">
+  <!-- hero -->
+  <div class="hero">
+    <img src="assets/images/hero.jpg" alt="" />
+    <div class="hero__shade"></div>
+    <button type="button" class="hero__close" (click)="close()" data-pw="close" [attr.aria-label]="'common.close' | translate">
+      <ion-icon name="close"></ion-icon>
+    </button>
+    <div class="hero__text">
+      <span class="hero__brand"><ion-icon name="star"></ion-icon> Stay+ Premium</span>
+      <h1>{{ (segment === 'client' ? 'paywall.titleClient' : 'paywall.titleEntity') | translate }}</h1>
+    </div>
+  </div>
+
+  <div class="body">
+    <ion-segment class="kind" [value]="segment" (ionChange)="segment = $any($event.detail.value)" mode="ios">
+      <ion-segment-button value="client" data-pw="kind-client"><ion-label>{{ 'plans.forClients' | translate }}</ion-label></ion-segment-button>
+      <ion-segment-button value="entity" data-pw="kind-entity"><ion-label>{{ 'plans.forEntities' | translate }}</ion-label></ion-segment-button>
+    </ion-segment>
+
+    <!-- limit that ran out -->
+    <div class="reason" *ngIf="featureText" data-pw="feature">
+      <ion-icon name="lock-closed"></ion-icon><span>{{ featureText }}</span>
+    </div>
+    <div class="reason" *ngIf="reason && reasonText" data-pw="reason">
+      <ion-icon name="alert-circle"></ion-icon><span>{{ reasonText }}</span>
+    </div>
+
+    <!-- current plan -->
+    <div class="status" *ngIf="isAuthenticated && (segment === 'client' || isHost)">
+      <span class="pill" [class.pill--premium]="currentPlan === 'premium'">
+        {{ (currentPlan === 'premium' ? 'plans.premium' : 'plans.free') | translate }}
+      </span>
+      <span *ngIf="currentPlan === 'premium' && until[segment] && !trial[segment]">{{ 'paywall.until' | translate: { date: (until[segment] | date: 'mediumDate') } }}</span>
+      <span *ngIf="currentPlan === 'premium' && until[segment] && trial[segment]" data-pw="trial">{{ 'paywall.trialUntil' | translate: { date: (until[segment] | date: 'mediumDate') } }}</span>
+      <ng-container *ngIf="currentPlan === 'free'">
+        <span *ngIf="segment === 'client' && usage.clientBookings">{{ 'plans.usageBookingsYear' | translate: { used: usage.clientBookings.used, limit: usage.clientBookings.limit ?? '∞' } }}</span>
+        <span *ngIf="segment === 'entity' && usage.entityOffers">{{ 'paywall.usageOffers' | translate: { used: usage.entityOffers.used, limit: usage.entityOffers.limit ?? '∞' } }}</span>
+        <span *ngIf="segment === 'entity' && usage.entityBookings">{{ 'plans.usageBookingsYear' | translate: { used: usage.entityBookings.used, limit: usage.entityBookings.limit ?? '∞' } }}</span>
+      </ng-container>
+    </div>
+
+    <ul class="benefits">
+      <li *ngFor="let b of benefits"><ion-icon name="checkmark-circle"></ion-icon><span>{{ b | translate }}</span></li>
+    </ul>
+
+    <ng-container *ngIf="canBuy && !premiumForever">
+      <!-- periods -->
+      <div class="periods" role="radiogroup">
+        <button *ngFor="let p of periods" type="button" class="period" role="radio" [attr.aria-checked]="period === p"
+          [class.period--on]="period === p" (click)="period = p" [attr.data-period]="p">
+          <span class="badge" *ngIf="p === 'yearly'">{{ 'paywall.save' | translate: { percent: saving } }}</span>
+          <span class="period__name">{{ 'paywall.' + p | translate }}</span>
+          <span class="period__price">{{ price(p) | number }} <small>MT</small></span>
+          <span class="period__week" *ngIf="p !== 'weekly'">≈ {{ weekly(p) | number }} MT / {{ 'paywall.week' | translate }}</span>
+          <span class="period__week" *ngIf="p === 'weekly'">{{ 'paywall.tryIt' | translate }}</span>
+        </button>
+      </div>
+
+      <ion-button expand="block" class="cta" (click)="buyPremium()" [disabled]="busy" data-pw="buy">
+        {{ (currentPlan === 'premium' ? 'paywall.extend' : 'paywall.pay') | translate: { amount: (price(period) | number) } }}
+      </ion-button>
+      <p class="fine">
+        <ng-container *ngIf="wallets.length; else asTeam">
+          {{ 'paywall.fine' | translate: { wallets: walletNames, date: (endsOn | date: 'mediumDate') } }}
+        </ng-container>
+        <ng-template #asTeam>{{ 'paywall.fineRequest' | translate }}</ng-template>
+      </p>
+    </ng-container>
+    <p class="hint" *ngIf="segment === 'entity' && isAuthenticated && !isHost">{{ 'plans.entityNeedsHost' | translate }}</p>
+
+    <!-- pay as you go -->
+    <section class="topups" *ngIf="canBuy && currentPlan === 'free'" data-pw="topups">
+      <h3>{{ 'paywall.topupTitle' | translate }}</h3>
+      <p class="sub">{{ 'paywall.topupSub' | translate }}</p>
+      <button type="button" class="pack" *ngFor="let pk of packs" (click)="buyPack(pk.id)" [disabled]="busy"
+        [class.pack--hot]="pk.id === reason" [attr.data-pack]="pk.id">
+        <ion-icon [name]="pk.adds === 'offers' ? 'home' : 'calendar'"></ion-icon>
+        <span class="pack__what">{{ ('paywall.pack_' + pk.adds) | translate: { count: pk.amount } }}</span>
+        <span class="pack__price">{{ pk.price | number }} MT</span>
+      </button>
+      <button type="button" class="pack pack--ad" *ngIf="segment === 'client'" (click)="watchAd()" [disabled]="busy || adsLeftToday <= 0" data-pw="ad">
+        <ion-icon name="play-circle"></ion-icon>
+        <span class="pack__what">{{ 'paywall.watchAd' | translate: { count: adReward.amount } }}<small>{{ 'paywall.adLimit' | translate: { count: adReward.perDay } }}</small></span>
+        <span class="pack__price free">{{ 'plans.free' | translate }}</span>
+      </button>
+    </section>
+
+    <!-- Other ways to pay Stay+ (bank, M-Pesa to the Stay+ number...): the team activates it -->
+    <section class="license manual" *ngIf="isAuthenticated && manual.length" data-pw="premium-manual">
+      <h3><ion-icon name="wallet-outline"></ion-icon> {{ 'payOpt.premiumTitle' | translate }}</h3>
+      <p>{{ 'payOpt.premiumHint' | translate: { amount: price(period), plan: ('paywall.' + period) | translate } }}</p>
+      <button type="button" class="manual__row" *ngFor="let m of manual" (click)="paidOutside(m)" [attr.data-pw]="'premium-' + m.id">
+        <ion-icon [name]="manualIcons[m.id]"></ion-icon>
+        <span><strong>{{ ('payOpt.' + m.id) | translate }}</strong><small>{{ m.detail }}</small></span>
+        <ion-icon name="chevron-forward"></ion-icon>
+      </button>
+    </section>
+
+    <!-- Premium bought from a seller: type the license key -->
+    <section class="license" *ngIf="isAuthenticated" data-pw="license">
+      <h3><ion-icon name="key-outline"></ion-icon> {{ 'paywall.licenseTitle' | translate }}</h3>
+      <p>{{ 'paywall.licenseHint' | translate }}</p>
+      <div class="license__row">
+        <input type="text" [(ngModel)]="licenseKey" placeholder="SPLS-XXXX-XXXX-XXXX-XXXX" autocapitalize="characters"
+          autocomplete="off" spellcheck="false" maxlength="40" data-pw="license-input" />
+        <ion-button (click)="onRedeem()" [disabled]="redeeming || !licenseKey.trim()" data-pw="license-go">
+          {{ 'paywall.licenseGo' | translate }}
+        </ion-button>
+      </div>
+    </section>
+
+    <button type="button" class="link" (click)="close()" *ngIf="currentPlan === 'free'" data-pw="free">{{ 'paywall.continueFree' | translate }}</button>
+    <p class="free-forever" *ngIf="currentPlan === 'free' || trial[segment]">{{ 'paywall.freeForever' | translate }}</p>
+
+    <!-- comparison -->
+    <button type="button" class="compare-toggle" (click)="showCompare = !showCompare" data-pw="compare">
+      {{ 'paywall.compare' | translate }} <ion-icon [name]="showCompare ? 'chevron-up' : 'chevron-down'"></ion-icon>
+    </button>
+    <table class="compare" *ngIf="showCompare">
+      <thead><tr><th></th><th>{{ 'plans.free' | translate }}</th><th>{{ 'plans.premium' | translate }}</th></tr></thead>
+      <tbody>
+        <tr *ngFor="let row of (segment === 'client' ? clientRows : entityRows)">
+          <td>{{ row.key | translate }}</td><td>{{ row.free }}</td><td class="prem">{{ row.premium }}</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <app-powered-by></app-powered-by>
+  </div>
+</ion-content>

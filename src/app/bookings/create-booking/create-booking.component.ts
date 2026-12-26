@@ -1,11 +1,20 @@
-﻿import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { AlertController, LoadingController, ModalController } from '@ionic/angular';
 import { TranslateService } from '@ngx-translate/core';
-import { map, switchMap } from 'rxjs/operators';
+import { map, switchMap, take } from 'rxjs/operators';
 import { Place } from '../../places/place.model';
 import { BookingService } from '../booking.service';
 import { PaysuiteService } from '../../shared/payments/paysuite.service';
+import { AuthService } from '../../auth/auth.service';
+import { PlanService } from '../../shared/saas/plan.service';
+import { RateModalComponent } from '../../shared/saas/rating/rate-modal.component';
+import { applyDiscount, Promotion, PromotionService, totalDiscount } from '../../shared/saas/promotion.service';
+import { firstValueFrom } from 'rxjs';
+import { EntityService } from '../../shared/saas/entity.service';
+import { ServiceId, servicesMap } from '../../shared/saas/entity.model';
+import { controlled, freeFor, nightsOf, Occupancy } from '../../shared/saas/capacity.logic';
+import { OccupancyService } from '../../shared/saas/occupancy.service';
 
 /** Used when a place has no "maxGuests" field (groups are welcome). */
 const DEFAULT_MAX_GUESTS = 50;
@@ -58,10 +67,78 @@ export class CreateBookingComponent implements OnInit {
     private translate: TranslateService,
     private bookingService: BookingService,
     private paysuite: PaysuiteService,
-    private router: Router
+    private router: Router,
+    private auth: AuthService,
+    private plans: PlanService,
+    private promotions: PromotionService,
+    private entities: EntityService,
+    private occupancy: OccupancyService
   ) {}
 
+  /* ---------------------------- rooms and beds ---------------------------- */
+
+  /** Nights already taken (null = could not be read, e.g. offline). */
+  occ: Occupancy | null = null;
+  occLoaded = false;
+  /** Rooms the guest wants (only when the place counts rooms). */
+  rooms = 1;
+
+  /** Does the host control rooms / beds for this place? */
+  get hasCapacity(): boolean {
+    return controlled(this.selectedPlace);
+  }
+
+  get countsRooms(): boolean {
+    return (Number(this.selectedPlace && this.selectedPlace.rooms) || 0) > 0;
+  }
+
+  /** Free rooms and beds on every night of the chosen dates (null = not controlled). */
+  get free(): { rooms: number | null; beds: number | null } {
+    return freeFor(this.selectedPlace, this.occ, nightsOf(this.dateFrom, this.dateTo));
+  }
+
+  changeRooms(step: number) {
+    const max = this.free.rooms ?? (Number(this.selectedPlace?.rooms) || 1);
+    this.rooms = Math.min(Math.max(1, this.rooms + step), Math.max(1, max));
+  }
+
+  private async loadOccupancy() {
+    if (this.hasCapacity && this.selectedPlace?.id) {
+      this.occ = await this.occupancy.load(this.selectedPlace.id);
+    }
+    this.occLoaded = true;
+  }
+
+  /** Services of the provider (meals, events, ratings... can be switched off). */
+  on: Record<ServiceId, boolean> = servicesMap(null);
+
+  /** Discount of a premium client, in percent. */
+  premiumPercent = 0;
+  /** Promotion won in a raffle of this entity, if any. */
+  promo: Promotion | null = null;
+
+  get discountPercent(): number {
+    return totalDiscount(this.premiumPercent, this.promo ? this.promo.discountPercent : 0);
+  }
+
+  get discountedTotal(): number {
+    return applyDiscount(this.estimatedTotal, this.discountPercent);
+  }
+
+  /** Discounts (premium + raffle prize) and the provider's services. */
+  private async loadDiscounts() {
+    this.premiumPercent = this.plans.clientPlan.bookingDiscountPercent;
+    const entityId = this.selectedPlace && this.selectedPlace.entityId;
+    this.promo = entityId ? await this.promotions.bestFor(entityId).catch(() => null) : null;
+    this.on = servicesMap(entityId ? await this.entities.getEntity(entityId).catch(() => null) : null);
+    this.includeMeals = this.includeMeals && this.on.meals;
+    this.includeEvents = this.includeEvents && this.on.events;
+    this.includeHistoricTours = this.includeHistoricTours && this.on.historic;
+  }
+
   ngOnInit() {
+    this.loadDiscounts();
+    this.loadOccupancy();
     const place = this.selectedPlace || {};
     const maxGuests = Number(place.maxGuests);
     this.maxGuests = maxGuests >= 1 ? Math.floor(maxGuests) : DEFAULT_MAX_GUESTS;
@@ -117,7 +194,8 @@ export class CreateBookingComponent implements OnInit {
   /** Price per night x nights (the server calculates the real amount again). */
   get estimatedTotal(): number {
     const price = Number(this.selectedPlace && this.selectedPlace.price);
-    return price > 0 ? price * this.nights : 0;
+    // per room when the host counts rooms (same rule as the server)
+    return price > 0 ? price * this.nights * (this.countsRooms ? this.rooms : 1) : 0;
   }
 
   onFromChange(value: string) {
@@ -189,6 +267,19 @@ export class CreateBookingComponent implements OnInit {
     if (this.guestNumber > this.maxGuests) {
       return 'createBooking.hintGuests';
     }
+    // Rooms and beds (only when they could be read; offline the server checks later)
+    if (this.hasCapacity && this.occ) {
+      const f = this.free;
+      if ((f.rooms !== null && f.rooms < 1) || (f.beds !== null && f.beds < 1)) {
+        return 'capacity.full';
+      }
+      if (f.rooms !== null && this.countsRooms && this.rooms > f.rooms) {
+        return 'capacity.noRooms';
+      }
+      if (f.beds !== null && this.guestNumber > f.beds) {
+        return 'capacity.noBeds';
+      }
+    }
     return '';
   }
 
@@ -210,6 +301,17 @@ export class CreateBookingComponent implements OnInit {
     const loading = await this.loadingCtrl.create({ message: this.translate.instant('createBooking.saving') });
     await loading.present();
 
+    // Yearly limits of the free plans (client and entity).
+    const entityId: string = (this.selectedPlace && this.selectedPlace.entityId) || '';
+    const limitKey = await this.limitProblem(entityId);
+    if (limitKey) {
+      await loading.dismiss();
+      this.isSaving = false;
+      await this.showLimit(limitKey.key, limitKey.limit);
+      return;
+    }
+    const promo = this.promo;
+
     this.bookingService
       .addBooking(
         this.selectedPlace.id,
@@ -225,7 +327,8 @@ export class CreateBookingComponent implements OnInit {
           includeEvents: this.includeEvents,
           includeHistoricTours: this.includeHistoricTours
         },
-        { ...this.guests }
+        { ...this.guests },
+        { entityId, discountPercent: this.discountPercent, promoId: promo ? promo.id : '', currency: this.selectedPlace.currency || 'MZN', rooms: this.countsRooms ? this.rooms : 0 }
       )
       .pipe(
         // the ID / passport number is stored privately, outside bookings/
@@ -235,6 +338,9 @@ export class CreateBookingComponent implements OnInit {
       )
       .subscribe({
         next: created => {
+          if (promo) {
+            this.promotions.markUsed(promo.id, created.id).catch(() => undefined);
+          }
           loading.dismiss();
           this.isSaving = false;
           this.afterBooked(created.id);
@@ -272,10 +378,71 @@ export class CreateBookingComponent implements OnInit {
     await this.modalCtrl.dismiss({ bookingId }, 'booked');
 
     if (payNow) {
-      this.paysuite.startPayment(bookingId);
+      this.paysuite.startPayment(bookingId, this.selectedPlace.currency || 'MZN', this.selectedPlace.entityId || '');
     } else {
-      this.router.navigateByUrl('/bookings');
+      await this.router.navigateByUrl('/bookings');
+      if (!this.on.ratings) {
+        return;
+      }
+      // "How was it?" right after the request (it can also be done later from the bookings list).
+      const rate = await this.modalCtrl.create({
+        component: RateModalComponent,
+        componentProps: {
+          target: {
+            bookingId,
+            placeId: this.selectedPlace.id,
+            placeTitle: this.selectedPlace.title,
+            entityId: this.selectedPlace.entityId || ''
+          }
+        },
+        breakpoints: [0, 0.75, 1],
+        initialBreakpoint: 0.75
+      });
+      await rate.present();
     }
+  }
+
+  /** Which yearly limit (if any) stops this booking. Offline: checked later by the server. */
+  private async limitProblem(entityId: string): Promise<{ key: string; limit: number } | null> {
+    if (!navigator.onLine) {
+      return null;
+    }
+    const uid = await firstValueFrom(this.auth.userId.pipe(take(1)));
+    if (uid) {
+      const mine = await this.plans.checkClientBooking(uid);
+      if (!mine.allowed) {
+        return { key: 'plans.limitClientBookings', limit: mine.limit || 0 };
+      }
+    }
+    if (entityId) {
+      const theirs = await this.plans.checkEntityBookings(entityId);
+      if (!theirs.allowed) {
+        return { key: 'plans.limitEntityBookings', limit: theirs.limit || 0 };
+      }
+    }
+    return null;
+  }
+
+  private async showLimit(key: string, limit: number) {
+    const t = (k: string, p?: object) => this.translate.instant(k, p) as string;
+    const alert = await this.alertCtrl.create({
+      header: t('plans.limitTitle'),
+      message: t(key, { limit }),
+      // The client's own limit: buy +3, watch an ad or go Premium. The host's limit: only the host can fix it.
+      buttons: key === 'plans.limitClientBookings'
+        ? [
+            { text: t('common.close'), role: 'cancel' },
+            {
+              text: t('plans.seeOptions'),
+              handler: () => {
+                this.modalCtrl.dismiss(null, 'cancel');
+                this.router.navigate(['/plans'], { queryParams: { reason: 'client-bookings' } });
+              }
+            }
+          ]
+        : [{ text: t('common.close'), role: 'cancel' }]
+    });
+    await alert.present();
   }
 
   private async showError() {

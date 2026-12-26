@@ -1,4 +1,4 @@
-<ion-header [translucent]="true">
+<ion-header [translucent]="true" class="sp-float">
   <ion-toolbar>
     <ion-title>{{ isLogin ? ('auth.loginTitle' | translate) : ('auth.signupTitleStep' | translate:{step: currentStep, total: totalSteps}) }}</ion-title>
   </ion-toolbar>
@@ -6,13 +6,17 @@
 
 <ion-content [fullscreen]="true" padding>
 
-  <!-- Language selector: only on the Login screen, hidden during Signup -->
-  <div class="language-selector-row" *ngIf="isLogin">
-    <ion-button fill="clear" size="small" color="medium" (click)="openLanguagePicker()">
-      <span class="flag-icon" [ngClass]="currentLanguage.flagClass"></span>&nbsp;{{ currentLanguage.name }}
-      <ion-icon slot="end" name="chevron-down"></ion-icon>
-    </ion-button>
-  </div>
+  <!-- Photo header (same style as Plans); language choice only on the Login screen -->
+  <app-page-hero size="lg" logo="assets/logo/logo_256_transparent.png"
+    [title]="isLogin ? ('hero.loginTitle' | translate) : ('auth.signupTitleStep' | translate: { step: currentStep, total: totalSteps })"
+    [subtitle]="'auth.appTagline' | translate">
+    <div class="language-selector-row" *ngIf="isLogin">
+      <ion-button fill="clear" size="small" color="medium" (click)="openLanguagePicker()">
+        <span class="flag-icon" [ngClass]="currentLanguage.flagClass"></span>&nbsp;{{ currentLanguage.name }}
+        <ion-icon slot="end" name="chevron-down"></ion-icon>
+      </ion-button>
+    </div>
+  </app-page-hero>
 
   <!-- LOGIN / SIGNUP OVERLAY -->
   <div class="auth-overlay" *ngIf="loginState !== 'idle' || signupState !== 'idle'">
@@ -24,12 +28,6 @@
     </p>
   </div>
 
-  <!-- Logo -->
-  <div class="logo-container">
-    <img src="assets/logo/logo_256_transparent.png" alt="Stay+" class="app-logo" />
-    <h1 class="app-name">Stay<span class="plus">+</span></h1>
-    <p class="app-tagline">{{ 'auth.appTagline' | translate }}</p>
-  </div>
 
   <!-- LOGIN FORM -->
   <form #loginForm="ngForm" (ngSubmit)="onLogin(loginForm)" *ngIf="isLogin">
@@ -129,10 +127,13 @@
               </ion-item>
               <ion-item>
                 <ion-label>{{ 'auth.profileType' | translate }} *</ion-label>
-                <ion-select [(ngModel)]="signupData.profileType" name="profileType" [placeholder]="'auth.selectType' | translate">
-                  <ion-select-option value="guest">{{ 'auth.guest' | translate }}</ion-select-option>
-                  <ion-select-option value="host">{{ 'auth.host' | translate }}</ion-select-option>
+                <ion-select [(ngModel)]="signupData.profileType" name="profileType" [placeholder]="'auth.selectType' | translate"
+                  interface="action-sheet" [cancelText]="'common.cancel' | translate" data-pw="signup-type">
+                  <ion-select-option *ngFor="let p of profileTypes" [value]="p.id">{{ ('profileType.' + p.id) | translate }}</ion-select-option>
                 </ion-select>
+              </ion-item>
+              <ion-item lines="none" *ngIf="signupData.profileType" class="type-hint">
+                <ion-note>{{ ('profileType.hint_' + signupData.profileType) | translate }}</ion-note>
               </ion-item>
             </ion-list>
           </div>

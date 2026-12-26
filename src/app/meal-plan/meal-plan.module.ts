@@ -1,7 +1,9 @@
 import { NgModule } from '@angular/core';
+import { SaasModule } from '../shared/saas/saas.module';
 import { CommonModule } from '@angular/common';
 import { IonicModule } from '@ionic/angular';
 import { RouterModule, Routes } from '@angular/router';
+import { TranslateModule } from '@ngx-translate/core';
 import { MealPlanPage } from './meal-plan.page';
 
 const routes: Routes = [
@@ -9,7 +11,8 @@ const routes: Routes = [
 ];
 
 @NgModule({
-  imports: [CommonModule, IonicModule, RouterModule.forChild(routes)],
+  imports: [
+    SaasModule,CommonModule, IonicModule, RouterModule.forChild(routes), TranslateModule],
   declarations: [MealPlanPage]
 })
 export class MealPlanPageModule {}

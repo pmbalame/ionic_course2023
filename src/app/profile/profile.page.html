@@ -1,4 +1,4 @@
-<ion-header [translucent]="true">
+<ion-header [translucent]="true" class="sp-float">
   <ion-toolbar>
     <ion-buttons slot="start">
       <ion-back-button defaultHref="/places/tabs/discover"></ion-back-button>
@@ -8,6 +8,8 @@
 </ion-header>
 
 <ion-content [fullscreen]="true" class="profile-content">
+  <app-page-hero [title]="'profile.title' | translate" [subtitle]="'hero.profile' | translate" icon="person" size="sm"></app-page-hero>
+
   <div class="loading" *ngIf="isLoading">
     <ion-spinner color="primary"></ion-spinner>
   </div>
@@ -27,6 +29,19 @@
         </div>
       </div>
     </div>
+
+    <!-- Kind of account: decides what the person can publish (every account can book) -->
+    <ion-list class="card" data-pw="profile-type">
+      <ion-list-header>{{ 'profileType.title' | translate }}</ion-list-header>
+      <ion-item class="field field--wide">
+        <ion-select [label]="'auth.profileType' | translate" labelPlacement="stacked" interface="action-sheet"
+          [cancelText]="'common.cancel' | translate" [value]="profile.profileType || 'guest'"
+          (ionChange)="changeType($any($event.detail.value))" data-pw="profile-type-select">
+          <ion-select-option *ngFor="let p of profileTypes" [value]="p.id">{{ ('profileType.' + p.id) | translate }}</ion-select-option>
+        </ion-select>
+      </ion-item>
+      <p class="type-hint">{{ ('profileType.hint_' + (profile.profileType || 'guest')) | translate }}</p>
+    </ion-list>
 
     <!-- Personal details -->
     <ion-list class="card">

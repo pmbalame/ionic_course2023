@@ -1,138 +1,137 @@
 <ion-header [translucent]="true">
   <ion-toolbar>
-    <ion-buttons slot="primary">
+    <ion-buttons slot="start">
       <ion-back-button defaultHref="/places/tabs/offers"></ion-back-button>
     </ion-buttons>
-    <ion-title>New Offer</ion-title>
-    <ion-buttons slot="primary">
-      <ion-button (click)="onCreateOffer()">
+    <ion-title>{{ 'offers.newTitle' | translate }}</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="onCreateOffer()" [attr.aria-label]="'offers.publish' | translate">
         <ion-icon name="checkmark" slot="icon-only"></ion-icon>
       </ion-button>
     </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
-<ion-content >
-  <form [formGroup]="form" >
-  <ion-grid>
-    <ion-row>
-      <ion-col size-sm="6" offset-sm="3">
-        <ion-label position="floating">Title</ion-label>
-        <ion-input type="text" autocomplete autocorrect formControlName="title"></ion-input>
-      </ion-col>
-    </ion-row>
-    <ion-row>
-      <ion-col>
-        <ion-label > Short Description</ion-label>
-        <ion-textarea rows="3" formControlName="description"></ion-textarea>
-      </ion-col>
-    </ion-row>
-    <ion-row *ngIf="!form.get('description').valid && form.get('description').touched">
-    <ion-col size-sm="6" offset-sm="3">
-      <p>Description must be between 1 and 180 characters.</p>
-    </ion-col>
-  </ion-row>
-    <ion-row>
-      <ion-col size-sm="6" offset-sm="3">
-        <ion-label position="floating">Price</ion-label>
-        <ion-input type="number" formControlName="price"></ion-input>
-      </ion-col>
-    </ion-row>
-    <ion-row>
-  <ion-col size-sm="6" offset-sm="3">
-    <ion-item>
-      <ion-label>Rental Type</ion-label>
-      <ion-select formControlName="rentalType" placeholder="Select type">
-        <ion-select-option value="short_stay">Short Stay</ion-select-option>
-        <ion-select-option value="long_term">Long Term Rental</ion-select-option>
+<ion-content class="ion-padding">
+  <form [formGroup]="form" (ngSubmit)="onCreateOffer()" class="offer-form">
+
+    <!-- What -->
+    <h3 class="section-title">{{ 'offers.sectionWhat' | translate }}</h3>
+    <ion-input
+      fill="outline" labelPlacement="floating" [label]="'offers.title' | translate"
+      formControlName="title" maxlength="80" autocapitalize="sentences"></ion-input>
+    <p class="field-error" *ngIf="showError('title')">{{ 'offers.errTitle' | translate }}</p>
+
+    <ion-textarea
+      fill="outline" labelPlacement="floating" [label]="'offers.description' | translate"
+      formControlName="description" rows="4" maxlength="500" [counter]="true" autocapitalize="sentences"></ion-textarea>
+    <p class="field-error" *ngIf="showError('description')">{{ 'offers.errDescription' | translate }}</p>
+
+    <!-- Price -->
+    <h3 class="section-title">{{ 'offers.sectionPrice' | translate }}</h3>
+    <ion-select
+      fill="outline" labelPlacement="floating" [label]="'offers.rentalType' | translate"
+      formControlName="rentalType" interface="action-sheet"
+      [cancelText]="'common.cancel' | translate">
+      <ion-select-option value="short_stay">{{ 'offers.shortStay' | translate }}</ion-select-option>
+      <ion-select-option value="long_term">{{ 'offers.longTerm' | translate }}</ion-select-option>
+    </ion-select>
+
+    <ion-input
+      fill="outline" labelPlacement="floating" type="number" inputmode="decimal" min="1"
+      [label]="('offers.price' | translate) + ' ' + (pricePeriodKey | translate)"
+      formControlName="price">
+      <span slot="end" class="currency">MT</span>
+    </ion-input>
+    <p class="field-error" *ngIf="showError('price')">{{ 'offers.errPrice' | translate }}</p>
+
+    <!-- Rooms and beds -->
+    <h3 class="section-title">{{ 'capacity.section' | translate }}</h3>
+    <p class="hint">{{ 'capacity.hint' | translate }}</p>
+    <div class="date-row capacity-row">
+      <ion-select fill="outline" labelPlacement="floating" interface="action-sheet" [label]="'capacity.roomType' | translate"
+        formControlName="roomType" [cancelText]="'common.cancel' | translate" data-pw="room-type">
+        <ion-select-option value="">{{ 'capacity.notSaid' | translate }}</ion-select-option>
+        <ion-select-option *ngFor="let t of roomTypes" [value]="t">{{ 'roomType.' + t | translate }}</ion-select-option>
       </ion-select>
-    </ion-item>
-  </ion-col>
-</ion-row>
-    <ion-row>
-      <ion-col size-sm="3" offset-sm="3">
-        <ion-item>
-          <ion-label position="stacked">Available form</ion-label>
+      <ion-select fill="outline" labelPlacement="floating" interface="action-sheet" [label]="'capacity.bedType' | translate"
+        formControlName="bedType" [cancelText]="'common.cancel' | translate" data-pw="bed-type">
+        <ion-select-option value="">{{ 'capacity.notSaid' | translate }}</ion-select-option>
+        <ion-select-option *ngFor="let t of bedTypes" [value]="t">{{ 'bedType.' + t | translate }}</ion-select-option>
+      </ion-select>
+    </div>
+    <div class="date-row capacity-row">
+      <ion-input fill="outline" labelPlacement="floating" type="number" inputmode="numeric" min="0"
+        [label]="'capacity.rooms' | translate" formControlName="rooms" data-pw="rooms"></ion-input>
+      <ion-input fill="outline" labelPlacement="floating" type="number" inputmode="numeric" min="0"
+        [label]="'capacity.beds' | translate" formControlName="beds" data-pw="beds"></ion-input>
+    </div>
+    <p class="field-error" *ngIf="showError('rooms') || showError('beds')">{{ 'capacity.err' | translate }}</p>
 
-          <ion-datetime-button datetime="dateFrom"></ion-datetime-button>
+    <!-- When -->
+    <h3 class="section-title">{{ 'offers.sectionWhen' | translate }}</h3>
+    <div class="date-row">
+      <button type="button" class="date-field" (click)="openPicker = 'from'">
+        <span class="date-label">{{ 'offers.availableFrom' | translate }}</span>
+        <span class="date-value">
+          <ion-icon name="calendar-outline"></ion-icon>
+          {{ form.value.dateFrom | date: 'dd/MM/yyyy' }}
+        </span>
+      </button>
+      <button type="button" class="date-field" (click)="openPicker = 'to'">
+        <span class="date-label">{{ 'offers.availableTo' | translate }}</span>
+        <span class="date-value">
+          <ion-icon name="calendar-outline"></ion-icon>
+          {{ form.value.dateTo | date: 'dd/MM/yyyy' }}
+        </span>
+      </button>
+    </div>
 
-<ion-modal [keepContentsMounted]="true" #modalFrom>
-  <ng-template>
-    <ion-datetime
-      min="{{minDate}}" max="2030-12-31" id="dateFrom"
-                min="{{minDate}}"
-                max="2030-12-31"
-                presentation="date"
-                showDefaultButtons="true"
-                doneText="? Done"
-                cancelText="? Cancel"
-                color="primary"
-                (ionChange)="onDateFromChange($event)" ></ion-datetime>
-  </ng-template>
-</ion-modal>
-          <!--
+    <ion-modal class="date-picker-modal" [isOpen]="openPicker === 'from'" (didDismiss)="openPicker = null">
+      <ng-template>
         <ion-datetime
-            (ionChange)="onDateFromChange($event)"
-            displayFormat="DD-MM-YYYY HH:mm"
-  (ionChange)="onDatetimeChange($event)"
-            >
+          presentation="date" [min]="today" [max]="maxDate"
+          [value]="form.value.dateFrom" [locale]="lang" [firstDayOfWeek]="1"
+          [showDefaultButtons]="true"
+          [doneText]="'common.done' | translate" [cancelText]="'common.cancel' | translate"
+          (ionChange)="onDateFromChange($any($event).detail.value)"
+          (ionCancel)="openPicker = null">
+          <span slot="title">{{ 'offers.availableFrom' | translate }}</span>
         </ion-datetime>
-      -->
-        </ion-item>
-      </ion-col>
-    </ion-row>
-    <ion-row>
-        <ion-col size-sm="3" offset-sm="3">
-        <ion-item>
-          <ion-label position="stacked">Available to</ion-label>
-         <!-- <ion-datetime
-          min="2023-01-02"
-          max="2025-12-31" (ionChange)="onDateToChange($event)" >
-      </ion-datetime>
-    -->
-    <ion-datetime-button datetime="dateTo"></ion-datetime-button>
+      </ng-template>
+    </ion-modal>
 
-<ion-modal [keepContentsMounted]="true" #modalTo>
-  <ng-template>
-    <ion-datetime
-      min="{{minDateTo}}" max="2030-12-31" id="dateTo"
-                min="{{minDateTo}}"
-                max="2030-12-31"
-                presentation="date"
-                showDefaultButtons="true"
-                doneText="? Done"
-                cancelText="? Cancel"
-                color="primary"
-                (ionChange)="onDateToChange($event)" >
-  </ion-datetime>
-  </ng-template>
-</ion-modal>
-        </ion-item>
-      </ion-col>
-      </ion-row>
-      <ion-row>
-        <ion-col size-sm="6" offset-sm="3">
-          <app-location-picker
-          [showPreview]="form.get('location').value"
-          (locationPick)="onLocationPicked($event)"
-          > </app-location-picker>
-        </ion-col>
-      </ion-row>
-      <ion-row>
-        <ion-col size-sm="6" offset-sm="3">
-          <app-image-picker
-          [showPreview]="form.get('image').value"
-          (imagePick)="onImagePicked($event)"> </app-image-picker>
-        </ion-col>
-      </ion-row>
-  </ion-grid>
-</form>
-  </ion-content>
+    <ion-modal class="date-picker-modal" [isOpen]="openPicker === 'to'" (didDismiss)="openPicker = null">
+      <ng-template>
+        <ion-datetime
+          presentation="date" [min]="minDateTo" [max]="maxDate"
+          [value]="form.value.dateTo" [locale]="lang" [firstDayOfWeek]="1"
+          [showDefaultButtons]="true"
+          [doneText]="'common.done' | translate" [cancelText]="'common.cancel' | translate"
+          (ionChange)="onDateToChange($any($event).detail.value)"
+          (ionCancel)="openPicker = null">
+          <span slot="title">{{ 'offers.availableTo' | translate }}</span>
+        </ion-datetime>
+      </ng-template>
+    </ion-modal>
 
+    <!-- Where -->
+    <h3 class="section-title">{{ 'offers.sectionWhere' | translate }}</h3>
+    <app-location-picker
+      [showPreview]="!!form.value.location"
+      (locationPick)="onLocationPicked($event)"></app-location-picker>
+    <p class="field-error" *ngIf="showError('location')">{{ 'offers.errLocation' | translate }}</p>
 
+    <!-- Photo -->
+    <h3 class="section-title">{{ 'offers.sectionPhoto' | translate }}</h3>
+    <app-image-picker
+      [showPreview]="!!form.value.image"
+      (imagePick)="onImagePicked($event)"></app-image-picker>
+    <p class="field-error" *ngIf="showError('image')">{{ 'offers.errPhoto' | translate }}</p>
 
-
-
-
-
-
+    <ion-button expand="block" type="submit" class="publish-button">
+      <ion-icon name="cloud-upload-outline" slot="start"></ion-icon>
+      {{ 'offers.publish' | translate }}
+    </ion-button>
+  </form>
+</ion-content>

@@ -8,8 +8,10 @@ import { LocalServicesPage } from './local-services.page';
 
 const routes: Routes = [{ path: '', component: LocalServicesPage }];
 
+import { SaasModule } from '../shared/saas/saas.module';
+
 @NgModule({
-  imports: [CommonModule, IonicModule, FormsModule, RouterModule.forChild(routes), TranslateModule],
+  imports: [CommonModule, IonicModule, SaasModule, FormsModule, RouterModule.forChild(routes), TranslateModule],
   declarations: [LocalServicesPage]
 })
 export class LocalServicesPageModule {}

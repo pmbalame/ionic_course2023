@@ -6,12 +6,14 @@ import { TranslateService } from '@ngx-translate/core';
 import { AuthResponseData, AuthService, AuthErrorResponse } from './auth.service';
 import { LanguagePickerComponent, LanguageOption } from '../shared/language-picker/language-picker.component';
 
+import { PROFILE_TYPES } from '../shared/profile/profile-types';
 @Component({
   selector: 'app-auth',
   templateUrl: './auth.page.html',
   styleUrls: ['./auth.page.scss']
 })
 export class AuthPage implements OnInit {
+  readonly profileTypes = PROFILE_TYPES;
   isLoading = false;
   isLogin = true;
   currentStep = 1;
@@ -193,9 +195,14 @@ export class AuthPage implements OnInit {
           }
         });
       },
-      (errRes: AuthErrorResponse) => {
+      (errRes: AuthErrorResponse & { status?: number }) => {
         this.loginState = 'idle';
-        const code = errRes.error.error.message;
+        // Without network there is no Firebase error body (errRes.error is a ProgressEvent).
+        if (errRes && errRes.status === 0) {
+          this.showAlert(this.translate.instant('offline.loginNeedsConnection'));
+          return;
+        }
+        const code = errRes?.error?.error?.message;
         let message = this.translate.instant('auth.couldNotLogin');
         if (code === 'EMAIL_NOT_FOUND') {
           message = this.translate.instant('auth.emailNotFound');
@@ -235,9 +242,13 @@ export class AuthPage implements OnInit {
           buttons: [{ text: this.translate.instant('auth.goToLogin'), handler: () => { this.isLogin = true; this.currentStep = 1; } }]
         }).then((alertEl: any) => alertEl.present());
       },
-      (errRes: AuthErrorResponse) => {
+      (errRes: AuthErrorResponse & { status?: number }) => {
         this.signupState = 'idle';
-        const code = errRes.error.error.message;
+        if (errRes && errRes.status === 0) {
+          this.showAlert(this.translate.instant('offline.loginNeedsConnection'));
+          return;
+        }
+        const code = errRes?.error?.error?.message;
         let message = this.translate.instant('auth.couldNotSignup');
         if (code === 'EMAIL_EXISTS') {
           message = this.translate.instant('auth.emailExists');

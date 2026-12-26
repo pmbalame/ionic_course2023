@@ -49,19 +49,25 @@ export class MealPlanPage implements OnInit {
 
   async loadMealData() {
     this.isLoading = true;
-    // TODO: replace with real city from booking's hotel location once available
-    const city = 'Maputo';
     const flags = this.healthService.getActiveFlags();
-
+    const b = await this.mealService.getBooking(this.bookingId);
+    if (!b) {
+      this.booking = null;
+      this.daySlots = [];
+      this.isLoading = false;
+      return;
+    }
     this.booking = {
       id: this.bookingId,
-      hotelName: 'Hotel', guestName: 'Hóspede', roomNumber: '101',
-      checkIn: new Date(),
-      checkOut: new Date(Date.now() + 3 * 86400000)
+      placeId: String(b['placeId'] || ''),
+      hotelName: String(b['placeTitle'] || ''),
+      guestName: `${b['firstName'] || ''} ${b['lastName'] || ''}`.trim(),
+      checkIn: new Date(String(b['bookedFrom'])),
+      checkOut: new Date(String(b['bookedTo']))
     };
 
     const days = this.mealService.buildDayGrid(this.booking.checkIn, this.booking.checkOut);
-    const items = await this.mealService.getAllMenuItems(city);
+    const items = await this.mealService.getMenuForPlace(this.booking.placeId);
     this.allMenuItems = items.map(item => ({ ...item, safe: this.mealService.isItemSafe(item, flags) }));
 
     this.daySlots = days.map(date => ({
@@ -116,7 +122,7 @@ export class MealPlanPage implements OnInit {
     try {
       await this.mealService.confirmOrders(
         this.getSelections(), this.bookingId,
-        this.booking.guestName, this.booking.roomNumber, 'hotel-1'
+        this.booking.guestName, this.booking.placeId
       );
       await loading.dismiss();
       const toast = await this.toastCtrl.create({

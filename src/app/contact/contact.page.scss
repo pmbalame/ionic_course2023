@@ -23,7 +23,7 @@ ion-content { --background: var(--stayplus-page-bg, #f8f5f1); }
   flex-direction: column;
   gap: 4px;
   padding: 20px;
-  background: #fff;
+  background: var(--sp-card);
   border-radius: 16px;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
   text-decoration: none;

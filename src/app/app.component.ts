@@ -2,10 +2,20 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { AuthService } from './auth/auth.service';
 import { Router } from '@angular/router';
 import { SplashScreen } from '@capacitor/splash-screen';
-import { ActionSheetController, Platform } from '@ionic/angular';
-import { Observable, Subscription, take } from 'rxjs';
+import { ActionSheetController, AlertController, Platform } from '@ionic/angular';
+import { firstValueFrom, Observable, Subscription, take } from 'rxjs';
+import { map } from 'rxjs/operators';
 import { TranslateService } from '@ngx-translate/core';
 import { AdminService } from './shared/admin/admin.service';
+import { SyncService } from './shared/offline/sync.service';
+import { OfflineDataService } from './shared/offline/offline-data.service';
+import { HostService } from './shared/host/host.service';
+import { Brand, BrandingService } from './shared/saas/branding.service';
+import { ServiceId, servicesMap } from './shared/saas/entity.model';
+import { PlanService } from './shared/saas/plan.service';
+import { ChatService } from './shared/saas/chat.service';
+import { PlanId } from './shared/saas/plans';
+import { COMPANY_NAME } from './shared/brand';
 
 
 interface LangOption {
@@ -14,12 +24,15 @@ interface LangOption {
   flag: string;
 }
 
+import { ContentNode, profileInfo, ProfileType } from './shared/profile/profile-types';
 @Component({
   selector: 'app-root',
   templateUrl: 'app.component.html',
   styleUrls: ['app.component.scss'],
 })
 export class AppComponent implements OnInit, OnDestroy {
+  /** Company line at the bottom of the menu. */
+  readonly company = COMPANY_NAME;
   private authSub: Subscription = new Subscription;
   private profileSub: Subscription = new Subscription;
   private previousAuthState = false;
@@ -28,6 +41,19 @@ export class AppComponent implements OnInit, OnDestroy {
   currentLang = 'pt';
 
   isAdmin$!: Observable<boolean>;
+  isHost$!: Observable<boolean>;
+  profileType$!: Observable<ProfileType>;
+  publishes$!: Observable<ContentNode[]>;
+  readonly profileIcon = (t: string) => profileInfo(t).icon;
+  brand$!: Observable<Brand>;
+  /** Services on/off for the current entity (menu items). */
+  on: Record<ServiceId, boolean> = servicesMap(null);
+  clientPlan$!: Observable<PlanId>;
+  unreadChats$!: Observable<number>;
+  /** True for free users: the guides / reports are Premium only. */
+  guidesLocked$!: Observable<boolean>;
+  reportsLocked$!: Observable<boolean>;
+  private unreadTimer: ReturnType<typeof setInterval> | null = null;
 
   readonly languages: LangOption[] = [
   { code: 'pt',  label: 'Português',              flag: '🇵🇹' },
@@ -58,7 +84,14 @@ export class AppComponent implements OnInit, OnDestroy {
     private router: Router,
     private translate: TranslateService,
     private actionSheetCtrl: ActionSheetController,
-    private adminService: AdminService
+    private adminService: AdminService,
+    private syncService: SyncService,
+    private offlineData: OfflineDataService,
+    private alertCtrl: AlertController,
+    private hostService: HostService,
+    public branding: BrandingService,
+    private planService: PlanService,
+    private chatService: ChatService
   ) {
     this.initializeApp();
     this.initializeLanguage();
@@ -151,6 +184,9 @@ initializeLanguage(): void {
   ngOnInit() {
     this.authService.autoLogin().subscribe();
 
+    // Sends the changes made without network as soon as possible.
+    this.syncService.start();
+
     this.authSub = this.authService.userIsAuthenticated.subscribe(isAuth => {
       this.isAuthenticated = isAuth;
       if (!isAuth && this.previousAuthState !== isAuth) {
@@ -167,10 +203,53 @@ initializeLanguage(): void {
     });
 
     this.isAdmin$ = this.adminService.isCurrentUserAdmin$;
+    this.isHost$ = this.hostService.isHost$;
+    this.profileType$ = this.hostService.profileType$;
+    this.publishes$ = this.hostService.publishes$;
+    this.brand$ = this.branding.brand$;
+    this.branding.services$.subscribe(on => (this.on = on));
+    this.clientPlan$ = this.planService.clientPlan$;
+    this.unreadChats$ = this.chatService.unread$;
+    // small lock in the menu next to the Premium-only services
+    this.guidesLocked$ = this.planService.unlocked$('jobs').pipe(map(v => v === false));
+    this.reportsLocked$ = this.planService.unlocked$('reports').pipe(map(v => v === false));
+    // Unread messages badge: checked at login and then every minute.
+    this.authService.userIsAuthenticated.subscribe(isAuth => {
+      if (this.unreadTimer) {
+        clearInterval(this.unreadTimer);
+        this.unreadTimer = null;
+      }
+      if (isAuth) {
+        this.chatService.refreshUnread();
+        this.unreadTimer = setInterval(() => this.chatService.refreshUnread(), 60_000);
+      }
+    });
+    this.branding.init().catch(err => console.warn('[Branding] could not load the entity brand', err));
   }
 
-  onLogout() {
-    this.authService.logout();
+  onBecomeHost() {
+    this.hostService.askToBecomeHost();
+  }
+
+  async onLogout() {
+    // Changes made offline belong to this account: they are kept on the device
+    // and sent the next time this account logs in. Try to send them now first.
+    const userId = await firstValueFrom(this.authService.userId);
+    const allSent = await this.syncService.flushAndCheck();
+    if (allSent) {
+      this.authService.logout();
+      return;
+    }
+    const pending = this.offlineData.pendingFor(userId).length;
+    const alert = await this.alertCtrl.create({
+      header: this.translate.instant('offline.logoutTitle'),
+      message: this.translate.instant('offline.logoutMessage', { count: pending }),
+      buttons: [
+        { text: this.translate.instant('offline.cancel'), role: 'cancel' },
+        { text: this.translate.instant('menu.logout'), handler: () => this.authService.logout() }
+      ]
+    });
+    await alert.present();
   }
 
   onLogin() {

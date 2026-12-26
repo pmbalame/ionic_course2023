@@ -1,8 +1,8 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, OnDestroy } from '@angular/core';
 import { environment } from '../../environments/environment';
 import { BehaviorSubject, from, of } from 'rxjs';
-import { map, tap, switchMap, catchError } from 'rxjs/operators';
+import { map, tap, switchMap, catchError, filter, take } from 'rxjs/operators';
 import { Preferences } from '@capacitor/preferences';
 import { Capacitor } from '@capacitor/core';
 import { FirebaseAuthentication } from '@capacitor-firebase/authentication';
@@ -17,6 +17,9 @@ import {
   UserCredential
 } from 'firebase/auth';
 import { User } from './user.model';
+import { NetworkStatusService } from '../shared/offline/network-status.service';
+import { OfflineDataService } from '../shared/offline/offline-data.service';
+import { FIREBASE_CONFIG, RTDB_BASE } from '../shared/config';
 
 export interface AuthResponseData {
   kind: string;
@@ -114,7 +117,11 @@ export class AuthService implements OnDestroy {
     return this._userProfile.asObservable();
   }
 
-  constructor(private http: HttpClient) {}
+  constructor(
+    private http: HttpClient,
+    private network: NetworkStatusService,
+    private offlineData: OfflineDataService
+  ) {}
 
   /**
    * Call this once on app startup (see app.component.ts). Tries, in order:
@@ -246,15 +253,7 @@ export class AuthService implements OnDestroy {
 
   private ensureFirebaseApp() {
     if (getApps().length === 0) {
-      initializeApp({
-        apiKey: 'AIzaSyDkSCMjY14Tfku1haUwf_5ri9xYg9uCAZA',
-        authDomain: 'ioniccourse2023.firebaseapp.com',
-        databaseURL: 'https://ioniccourse2023-default-rtdb.firebaseio.com',
-        projectId: 'ioniccourse2023',
-        storageBucket: 'ioniccourse2023.appspot.com',
-        messagingSenderId: '79264411761',
-        appId: '1:79264411761:web:32ef4908bb359763d46bd0'
-      });
+      initializeApp(FIREBASE_CONFIG);
       console.log('[AuthService] Firebase app initialized locally (fallback path).');
     }
   }
@@ -427,7 +426,7 @@ export class AuthService implements OnDestroy {
 
   saveUserProfile(userId: string, token: string, profileData: any) {
     return this.http.put(
-      `https://ioniccourse2023-default-rtdb.firebaseio.com/users/${userId}.json?auth=${token}`,
+      `${RTDB_BASE}/users/${userId}.json?auth=${token}`,
       profileData
     ).pipe(
       tap(() => this._userProfile.next(profileData)),
@@ -440,7 +439,7 @@ export class AuthService implements OnDestroy {
 
   fetchUserProfile(userId: string, token: string) {
     return this.http.get<UserProfile>(
-      `https://ioniccourse2023-default-rtdb.firebaseio.com/users/${userId}.json?auth=${token}`
+      `${RTDB_BASE}/users/${userId}.json?auth=${token}`
     ).pipe(
       tap((profile: UserProfile) => {
         console.log('[AuthService] fetchUserProfile result:', profile);
@@ -460,6 +459,9 @@ export class AuthService implements OnDestroy {
     this._userProfile.next(null);
     this.currentAuthMethod = null;
     Preferences.remove({ key: 'authData' });
+    // The saved copies of server data belong to this user: another person may use
+    // the device next. (Changes not yet sent are kept and sent at this user's next login.)
+    this.offlineData.clearCache();
     this.signOutSocial().subscribe();
   }
 
@@ -502,7 +504,7 @@ export class AuthService implements OnDestroy {
         const parsed = JSON.parse(stored.value) as StoredAuthData;
         if (!parsed.refreshToken) { this.logout(); return; }
         this.refreshEmailPasswordToken(parsed.refreshToken, sessionExpiration).subscribe({
-          error: () => this.logout()
+          error: err => this.handleRefreshFailure(err, sessionExpiration)
         });
       });
       return;
@@ -536,10 +538,40 @@ export class AuthService implements OnDestroy {
       }),
       catchError(err => {
         console.error('[AuthService] Silent social token refresh failed:', err);
-        this.logout();
+        this.handleRefreshFailure(err, sessionExpiration);
         return of(null);
       })
     ).subscribe();
+  }
+
+  /**
+   * Without network the token cannot be renewed, but that is no reason to log
+   * the user out: the app keeps working with the data saved on the device, and
+   * the token is renewed as soon as the connection comes back. Only a real
+   * refusal (revoked account, changed password...) logs the user out.
+   */
+  private handleRefreshFailure(err: unknown, sessionExpiration: Date) {
+    if (!this.isNetworkFailure(err)) {
+      this.logout();
+      return;
+    }
+    if (this.refreshTimer) clearTimeout(this.refreshTimer);
+    if (!this.network.deviceSaysOnline) {
+      this.network.online$.pipe(filter(online => online), take(1)).subscribe(() => {
+        if (this._user.value) this.performSilentRefresh(sessionExpiration);
+      });
+    } else {
+      // "Connected" but nothing gets through: try again in a minute.
+      this.refreshTimer = setTimeout(() => this.performSilentRefresh(sessionExpiration), 60 * 1000);
+    }
+  }
+
+  private isNetworkFailure(err: unknown): boolean {
+    if (!this.network.deviceSaysOnline) return true;
+    if (err instanceof HttpErrorResponse) return err.status === 0;
+    const e = err as { code?: string; message?: string } | null;
+    const text = String((e && (e.code || e.message)) || err || '').toLowerCase();
+    return text.includes('network') || text.includes('timeout') || text.includes('unavailable');
   }
 
   private refreshEmailPasswordToken(refreshToken: string, sessionExpiration: Date) {

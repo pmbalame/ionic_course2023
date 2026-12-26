@@ -5,8 +5,9 @@ import { Observable, fromEvent, merge } from 'rxjs';
 import { filter, map, startWith } from 'rxjs/operators';
 import { AdminService, AdminSessionUser } from '../shared/admin/admin.service';
 import { ProfileModalComponent } from './profile-modal/profile-modal.component';
+import { COMPANY_NAME } from '../shared/brand';
 
-const SECTIONS = ['overview', 'dashboard', 'users', 'listings'];
+const SECTIONS = ['overview', 'dashboard', 'users', 'listings', 'entities', 'premium', 'ads'];
 
 interface AuthState {
   loading: boolean;
@@ -19,6 +20,8 @@ interface AuthState {
   styleUrls: ['./admin.page.scss'],
 })
 export class AdminPage {
+  /** Company in the footer. */
+  readonly company = COMPANY_NAME;
   /** Used by the footer copyright line. */
   year = new Date().getFullYear();
 
@@ -46,7 +49,9 @@ export class AdminPage {
       map(e => e.urlAfterRedirects),
       startWith(this.router.url),
       map(url => {
-        const section = url.split('?')[0].split('/')[2];
+        const parts = url.split('?')[0].split('/');
+        // /admin/saas/<section> for the Stay+ SaaS sections
+        const section = parts[2] === 'saas' ? parts[3] : parts[2];
         return SECTIONS.includes(section) ? section : 'dashboard';
       })
     );

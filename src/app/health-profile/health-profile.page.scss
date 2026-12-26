@@ -1,29 +1,33 @@
 // ── StayDiscover Health Profile Styles ──────────────────────────────────────
 
 :root {
-  --sd-forest:  #0D3D30;
-  --sd-rust:    #C4531E;
+  --sd-forest:  var(--sp-secondary);
+  --sd-rust:    var(--sp-accent);
   --sd-ocean:   #1D9E75;
-  --sd-gold:    #E8A020;
-  --sd-sand:    #F5F0E8;
-  --sd-muted:   #7A7570;
+  --sd-gold:    var(--sp-highlight);
+  --sd-sand:    var(--sp-bg);
+  --sd-muted:   var(--sp-muted);
 }
 
 ion-toolbar {
-  --background: var(--sd-forest);
-  --color: white;
+  --background: var(--sp-toolbar);
+  --color: var(--sp-toolbar-text);
 }
 
 .health-content {
-  --background: #F5F0E8;
+  --background: var(--sp-bg);
 }
 
 // ── HERO ─────────────────────────────────────────────────────────────────────
 .health-hero {
-  background: linear-gradient(135deg, var(--sd-forest) 0%, #1A5C44 100%);
-  padding: 32px 20px 24px;
+  /* card in the theme colours (under the photo header) */
+  background: var(--sp-card);
+  border: 1px solid var(--sp-border);
+  border-radius: var(--sp-radius, 16px);
+  margin: 12px;
+  padding: 20px 18px;
   text-align: center;
-  color: white;
+  color: var(--sp-text);
 
   .hero-icon {
     font-size: 48px;
@@ -46,7 +50,7 @@ ion-toolbar {
 
 // ── SECTION CARDS ────────────────────────────────────────────────────────────
 .section-card {
-  background: white;
+  background: var(--sp-card);
   margin: 12px 12px 0;
   border-radius: 12px;
   overflow: hidden;
@@ -74,7 +78,7 @@ ion-toolbar {
 }
 
 .emergency-card .section-header ion-icon {
-  color: #C4531E;
+  color: var(--sp-accent);
 }
 
 // ── CHIP GRID ────────────────────────────────────────────────────────────────
@@ -142,7 +146,7 @@ ion-toolbar {
 
 // ── FORM ITEMS ───────────────────────────────────────────────────────────────
 .form-item {
-  --background: white;
+  --background: var(--sp-card);
   --padding-start: 16px;
   --inner-padding-end: 16px;
   margin-bottom: 4px;

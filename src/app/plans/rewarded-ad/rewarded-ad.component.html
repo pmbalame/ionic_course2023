@@ -1,0 +1,26 @@
+<ion-content class="ion-padding">
+  <div class="top">
+    <span class="tag">{{ 'paywall.adTag' | translate }}</span>
+    <ion-button fill="clear" size="small" (click)="close()" [disabled]="state === 'watching' || state === 'claiming'" data-ad="close">
+      <ion-icon name="close" slot="icon-only"></ion-icon>
+    </ion-button>
+  </div>
+
+  <div class="ad" (click)="open()" [class.ad--link]="ad?.linkUrl">
+    <img *ngIf="ad?.imageUrl; else house" [src]="ad?.imageUrl" alt="" />
+    <ng-template #house><img src="assets/images/hero.jpg" alt="" /></ng-template>
+    <h2>{{ ad?.title || ('paywall.houseAdTitle' | translate) }}</h2>
+    <p>{{ ad?.text || ('paywall.houseAdText' | translate) }}</p>
+    <small *ngIf="ad?.advertiser">{{ ad?.advertiser }}</small>
+  </div>
+
+  <ion-progress-bar [value]="progress" *ngIf="state === 'watching'"></ion-progress-bar>
+  <p class="count" *ngIf="state === 'watching'">{{ 'paywall.adWait' | translate: { seconds: seconds } }}</p>
+  <p class="count" *ngIf="state === 'starting'"><ion-spinner name="dots"></ion-spinner></p>
+  <p class="error" *ngIf="state === 'error'">{{ error || ('paywall.adError' | translate) }}</p>
+
+  <ion-button expand="block" class="claim" *ngIf="state === 'ready' || state === 'claiming'" [disabled]="state === 'claiming'" (click)="claim()" data-ad="claim">
+    <ion-icon name="gift" slot="start"></ion-icon>{{ 'paywall.adClaim' | translate }}
+  </ion-button>
+  <ion-button expand="block" fill="outline" *ngIf="state === 'error'" (click)="close()">{{ 'common.close' | translate }}</ion-button>
+</ion-content>

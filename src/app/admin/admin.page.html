@@ -64,7 +64,19 @@
       </ion-segment-button>
 
       <ion-segment-button value="listings" routerLink="/admin/listings">
-        <ion-label>Anúncios</ion-label>
+        <ion-label>Ofertas</ion-label>
+      </ion-segment-button>
+
+      <ion-segment-button value="entities" routerLink="/admin/saas/entities">
+        <ion-label>Entidades</ion-label>
+      </ion-segment-button>
+
+      <ion-segment-button value="premium" routerLink="/admin/saas/premium">
+        <ion-label>Premium</ion-label>
+      </ion-segment-button>
+
+      <ion-segment-button value="ads" routerLink="/admin/saas/ads">
+        <ion-label>Publicidade</ion-label>
       </ion-segment-button>
     </ion-segment>
 
@@ -82,6 +94,6 @@
       <a routerLink="/places">Voltar à app</a>
     </nav>
 
-    <span class="footer-copy">© {{ year }} Stay+. Todos os direitos reservados.</span>
+    <span class="footer-copy">Stay+ · Powered by {{ company }} · © {{ year }}. Todos os direitos reservados.</span>
   </div>
 </ion-footer>

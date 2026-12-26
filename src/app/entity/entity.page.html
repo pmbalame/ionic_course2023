@@ -1,0 +1,288 @@
+<ion-header class="sp-float">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/places/tabs/offers"></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ (isSetup && !entity ? 'entity.setupTitle' : 'entity.title') | translate }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <app-page-hero [title]="(isSetup && !entity ? 'entity.setupTitle' : 'entity.title') | translate" [subtitle]="'hero.entity' | translate" icon="storefront" size="sm"></app-page-hero>
+  <div class="loading" *ngIf="isLoading"><ion-spinner name="crescent"></ion-spinner></div>
+
+  <ng-container *ngIf="!isLoading">
+    <p class="intro" *ngIf="!entity">{{ 'entity.setupIntro' | translate }}</p>
+
+    <!-- Live preview -->
+    <div class="preview">
+      <div class="preview__bar">
+        <img [src]="form.logo | entityLogo" alt="logo" />
+        <span>{{ form.name || ('entity.namePlaceholder' | translate) }}</span>
+      </div>
+      <div class="preview__body">
+        <span class="preview__btn">{{ 'entity.previewButton' | translate }}</span>
+        <span class="preview__chip">{{ 'entity.previewChip' | translate }}</span>
+      </div>
+      <app-powered-by [compact]="true"></app-powered-by>
+    </div>
+
+    <!-- Tabs (only once the entity exists) -->
+    <ion-segment *ngIf="entity" [value]="tab" (ionChange)="onTab($any($event.detail.value))" [scrollable]="true" class="tabs">
+      <ion-segment-button value="brand"><ion-label>{{ 'entity.tabBrand' | translate }}</ion-label></ion-segment-button>
+      <ion-segment-button value="services"><ion-label>{{ 'entity.tabServices' | translate }}</ion-label></ion-segment-button>
+      <ion-segment-button value="prices"><ion-label>{{ 'entity.tabPrices' | translate }}</ion-label></ion-segment-button>
+      <ion-segment-button value="domain"><ion-label>{{ 'entity.tabDomain' | translate }}</ion-label></ion-segment-button>
+      <ion-segment-button value="api" data-tab="api"><ion-label>{{ 'entity.tabApi' | translate }}</ion-label></ion-segment-button>
+    </ion-segment>
+
+    <!-- Integrations: Power BI, Primavera, DHIS2 (Premium) -->
+    <app-entity-integrations *ngIf="entity && tab === 'api'" [entityId]="entity.id" [isPremium]="isPremium"></app-entity-integrations>
+
+    <ng-container *ngIf="tab === 'brand' || !entity">
+
+    <!-- Identity -->
+    <ion-list lines="full" class="block">
+      <ion-list-header><ion-label>{{ 'entity.identity' | translate }}</ion-label></ion-list-header>
+      <ion-item>
+        <ion-input [label]="('entity.name' | translate) + ' *'" labelPlacement="stacked" [(ngModel)]="form.name"
+          (ionInput)="onNameChange()" maxlength="60"></ion-input>
+      </ion-item>
+      <ion-note color="danger" class="err" *ngIf="nameError">{{ 'entity.nameRequired' | translate }}</ion-note>
+      <ion-item>
+        <ion-input [label]="'entity.slug' | translate" labelPlacement="stacked" [(ngModel)]="form.slug"
+          (ionChange)="onSlugChange()" maxlength="40"></ion-input>
+      </ion-item>
+      <ion-note class="hint">{{ 'entity.slugHint' | translate }}</ion-note>
+      <ion-item>
+        <ion-textarea [label]="'entity.description' | translate" labelPlacement="stacked" [(ngModel)]="form.description"
+          [autoGrow]="true" maxlength="500"></ion-textarea>
+      </ion-item>
+    </ion-list>
+
+    <!-- Logo -->
+    <ion-list lines="none" class="block">
+      <ion-list-header><ion-label>{{ 'entity.logo' | translate }}</ion-label></ion-list-header>
+      <div class="logo-row">
+        <div class="logo-box">
+          <!-- Stay+ logo until the entity uploads its own -->
+          <img [src]="form.logo | entityLogo" [class.logo-placeholder]="!form.logo" alt="logo" />
+        </div>
+        <div>
+          <ion-button size="small" (click)="logoInput.click()">
+            <ion-icon name="cloud-upload-outline" slot="start"></ion-icon>{{ 'entity.chooseLogo' | translate }}
+          </ion-button>
+          <ion-button size="small" fill="clear" color="medium" *ngIf="form.logo" (click)="removeLogo()">
+            {{ 'entity.removeLogo' | translate }}
+          </ion-button>
+          <p class="hint">{{ 'entity.logoHint' | translate }}</p>
+        </div>
+        <input #logoInput type="file" accept="image/*" hidden (change)="onLogoFile($event)" />
+      </div>
+    </ion-list>
+
+    <!-- Theme: presets, mode, font and corners are free; own colours are Premium -->
+    <ion-list lines="none" class="block">
+      <ion-list-header><ion-label>{{ 'entity.theme' | translate }}</ion-label></ion-list-header>
+      <div class="presets">
+        <button type="button" class="preset" *ngFor="let p of presets" [attr.data-preset]="p.preset"
+          [class.preset--on]="form.theme.preset === p.preset" (click)="choosePreset(p.preset)">
+          <span class="preset__swatch" [style.background]="p.background">
+            <span class="preset__bar" [style.background]="p.toolbar"></span>
+            <span class="preset__dots">
+              <i [style.background]="p.primary"></i><i [style.background]="p.secondary"></i><i [style.background]="p.accent"></i>
+            </span>
+          </span>
+          <span class="preset__label">{{ 'themes.' + p.preset | translate }}</span>
+        </button>
+      </div>
+
+      <h4 class="opt-title">{{ 'entity.themeMode' | translate }}</h4>
+      <ion-segment class="opt-mode" [value]="form.theme.mode" (ionChange)="setOption('mode', $any($event.detail.value))">
+        <ion-segment-button value="light" data-mode="light"><ion-label>☀ {{ 'entity.modeLight' | translate }}</ion-label></ion-segment-button>
+        <ion-segment-button value="dark" data-mode="dark"><ion-label>☾ {{ 'entity.modeDark' | translate }}</ion-label></ion-segment-button>
+      </ion-segment>
+
+      <h4 class="opt-title">{{ 'entity.themeFont' | translate }}</h4>
+      <div class="chips">
+        <button type="button" class="chip" *ngFor="let f of fonts" [attr.data-font]="f.id" [class.chip--on]="form.theme.font === f.id"
+          [style.font-family]="f.head" (click)="setOption('font', f.id)">Aa · {{ 'themes.font_' + f.id | translate }}</button>
+      </div>
+
+      <h4 class="opt-title">{{ 'entity.themeCorners' | translate }}</h4>
+      <div class="chips">
+        <button type="button" class="chip" *ngFor="let c of corners" [attr.data-corners]="c.id" [class.chip--on]="form.theme.corners === c.id"
+          [style.border-radius]="c.radius" (click)="setOption('corners', c.id)">{{ 'themes.corners_' + c.id | translate }}</button>
+      </div>
+
+      <h4 class="opt-title">
+        {{ 'entity.customColors' | translate }}
+        <ion-badge color="warning" *ngIf="!isPremium"><ion-icon name="star"></ion-icon> Premium</ion-badge>
+      </h4>
+      <div class="custom">
+        <label *ngFor="let c of colorFields">
+          <input type="color" [attr.data-color]="c" [value]="form.theme[c]"
+            (click)="!isPremium && $event.preventDefault(); !isPremium && showPremiumOnly()"
+            (input)="onCustomColor(c, $any($event.target).value)" />
+          {{ 'entity.color_' + c | translate }}
+        </label>
+      </div>
+      <p class="hint">{{ 'entity.themeHint' | translate }}</p>
+      <ion-button fill="clear" size="small" class="reset-theme" *ngIf="form.theme.preset !== 'tropical'" (click)="resetTheme()">
+        {{ 'entity.resetTheme' | translate }}
+      </ion-button>
+    </ion-list>
+
+    <!-- Contacts -->
+    <ion-list lines="full" class="block">
+      <ion-list-header><ion-label>{{ 'entity.contacts' | translate }}</ion-label></ion-list-header>
+      <ion-item>
+        <ion-input [label]="'entity.whatsapp' | translate" labelPlacement="stacked" type="tel" [(ngModel)]="form.whatsapp"
+          placeholder="+258 84 000 0000"></ion-input>
+        <ion-button slot="end" fill="clear" color="success" *ngIf="whatsappHref" [href]="whatsappHref" target="_blank">
+          <ion-icon name="logo-whatsapp"></ion-icon>
+        </ion-button>
+      </ion-item>
+      <ion-item>
+        <ion-input [label]="'entity.phone' | translate" labelPlacement="stacked" type="tel" [(ngModel)]="form.phone"></ion-input>
+      </ion-item>
+      <ion-item>
+        <ion-input [label]="'entity.email' | translate" labelPlacement="stacked" type="email" [(ngModel)]="form.email"></ion-input>
+      </ion-item>
+      <ion-note color="danger" class="err" *ngIf="emailError">{{ 'entity.emailInvalid' | translate }}</ion-note>
+      <ion-item>
+        <ion-input [label]="'entity.city' | translate" labelPlacement="stacked" [(ngModel)]="form.city"></ion-input>
+      </ion-item>
+      <ion-item>
+        <ion-input [label]="'entity.address' | translate" labelPlacement="stacked" [(ngModel)]="form.address"></ion-input>
+      </ion-item>
+    </ion-list>
+
+    </ng-container>
+
+    <!-- SERVICES: what this entity's customers can use -->
+    <ng-container *ngIf="entity && tab === 'services'">
+      <p class="hint">{{ 'entity.servicesHint' | translate }}</p>
+      <ion-list lines="full" class="block" *ngFor="let group of ['business', 'guide']">
+        <ion-list-header><ion-label>{{ 'entity.servicesGroup.' + group | translate }}</ion-label></ion-list-header>
+        <ion-item *ngFor="let sv of servicesOf($any(group))">
+          <ion-icon [name]="sv.icon" slot="start"></ion-icon>
+          <ion-toggle [checked]="isOn(sv.id)" (ionChange)="toggleService(sv.id, $event.detail.checked)" [attr.data-service]="sv.id">
+            {{ 'entity.service.' + sv.id | translate }}
+          </ion-toggle>
+        </ion-item>
+      </ion-list>
+    </ng-container>
+
+    <!-- PRICES: currency and the price of every offer -->
+    <ng-container *ngIf="entity && tab === 'prices'">
+      <ion-list lines="full" class="block">
+        <ion-item>
+          <ion-select [label]="'entity.currency' | translate" labelPlacement="stacked" [(ngModel)]="currency" interface="popover">
+            <ion-select-option *ngFor="let c of currencies" [value]="c">{{ c }}</ion-select-option>
+          </ion-select>
+        </ion-item>
+      </ion-list>
+      <p class="hint">{{ 'entity.currencyHint' | translate }}</p>
+
+      <div class="loading" *ngIf="!pricesLoaded"><ion-spinner name="crescent"></ion-spinner></div>
+      <div class="sp-empty" *ngIf="pricesLoaded && !offerPrices.length">
+        <ion-icon name="pricetags-outline"></ion-icon>
+        <p>{{ 'entity.noOffers' | translate }}</p>
+        <ion-button size="small" routerLink="/places/tabs/offers/new">{{ 'entity.createOffer' | translate }}</ion-button>
+      </div>
+      <ion-list lines="full" class="block" *ngIf="offerPrices.length">
+        <ion-list-header><ion-label>{{ 'entity.offerPrices' | translate }}</ion-label></ion-list-header>
+        <ion-item *ngFor="let o of offerPrices">
+          <ion-thumbnail slot="start" *ngIf="o.imageUrl"><img [src]="o.imageUrl" alt="" /></ion-thumbnail>
+          <ion-input [label]="o.title" labelPlacement="stacked" type="number" min="1" inputmode="decimal"
+            [(ngModel)]="o.price" [attr.data-offer]="o.id"></ion-input>
+          <ion-note slot="end">{{ money(o.price) }} / {{ 'entity.perNight' | translate }}</ion-note>
+        </ion-item>
+      </ion-list>
+      <!-- Ways to pay outside the automatic payments -->
+      <ion-list lines="full" class="block" data-pw="pay-options">
+        <ion-list-header><ion-label>{{ 'payOpt.title' | translate }}</ion-label></ion-list-header>
+        <ion-item>
+          <ion-toggle [(ngModel)]="payOptions.cash" data-pw="pay-cash">{{ 'payOpt.cash' | translate }}</ion-toggle>
+        </ion-item>
+        <ion-item><ion-input [label]="'payOpt.mpesa' | translate" labelPlacement="stacked" inputmode="tel" placeholder="84 123 4567" [(ngModel)]="payOptions.mpesa" data-pw="pay-mpesa"></ion-input></ion-item>
+        <ion-item><ion-input [label]="'payOpt.emola' | translate" labelPlacement="stacked" inputmode="tel" placeholder="86 123 4567" [(ngModel)]="payOptions.emola"></ion-input></ion-item>
+        <ion-item><ion-input [label]="'payOpt.mkesh' | translate" labelPlacement="stacked" inputmode="tel" placeholder="82 123 4567" [(ngModel)]="payOptions.mkesh"></ion-input></ion-item>
+        <ion-item><ion-textarea [label]="'payOpt.bank' | translate" labelPlacement="stacked" rows="2" maxlength="300" [placeholder]="'payOpt.bankPh' | translate" [(ngModel)]="payOptions.bank" data-pw="pay-bank"></ion-textarea></ion-item>
+        <ion-item><ion-textarea [label]="'payOpt.other' | translate" labelPlacement="stacked" rows="2" maxlength="300" [placeholder]="'payOpt.otherPh' | translate" [(ngModel)]="payOptions.other"></ion-textarea></ion-item>
+      </ion-list>
+      <p class="hint">{{ 'payOpt.hint' | translate }}</p>
+
+      <ion-button expand="block" class="save" (click)="savePrices()" [disabled]="!pricesLoaded">
+        {{ 'entity.savePrices' | translate }}
+      </ion-button>
+    </ng-container>
+
+    <!-- DOMAIN: the entity's own web address (Premium) -->
+    <ng-container *ngIf="entity && tab === 'domain'">
+      <div class="block link">
+        <h3>{{ 'entity.dedicatedLink' | translate }}</h3>
+        <p class="hint">{{ 'entity.dedicatedLinkHint' | translate }}</p>
+        <code>{{ tenantLink }}</code>
+        <ion-button size="small" fill="clear" (click)="copyTenantLink()">
+          <ion-icon name="copy-outline" slot="start"></ion-icon>{{ 'entity.copyLink' | translate }}
+        </ion-button>
+      </div>
+
+      <div class="block">
+        <h3>{{ 'entity.ownDomain' | translate }}
+          <ion-badge color="warning" *ngIf="!isPremium"><ion-icon name="star"></ion-icon> Premium</ion-badge>
+        </h3>
+        <p class="hint">{{ 'entity.ownDomainHint' | translate }}</p>
+        <ion-item lines="full">
+          <ion-textarea [label]="'entity.domains' | translate" labelPlacement="stacked" [(ngModel)]="domainsText"
+            [autoGrow]="true" placeholder="reservas.omeuhotel.com" [disabled]="!isPremium"></ion-textarea>
+        </ion-item>
+        <ion-note color="danger" class="err" *ngIf="badDomains.length">{{ 'entity.domainInvalid' | translate }}: {{ badDomains.join(', ') }}</ion-note>
+        <ol class="steps">
+          <li>{{ 'entity.domainStep1' | translate }}</li>
+          <li>{{ 'entity.domainStep2' | translate }}</li>
+          <li>{{ 'entity.domainStep3' | translate }}</li>
+        </ol>
+        <ion-button expand="block" (click)="saveDomains()">
+          {{ (isPremium ? 'entity.saveDomains' : 'plans.seePlans') | translate }}
+        </ion-button>
+      </div>
+    </ng-container>
+
+    <ng-container *ngIf="tab === 'brand' || !entity">
+    <!-- Plan and usage -->
+    <div class="block plan" *ngIf="entity">
+      <div class="plan__head">
+        <h3>{{ 'plans.yourPlan' | translate }}:
+          <ion-badge [color]="isPremium ? 'warning' : 'medium'">{{ (isPremium ? 'plans.premium' : 'plans.free') | translate }}</ion-badge>
+        </h3>
+        <ion-button size="small" fill="outline" routerLink="/plans">{{ 'plans.seePlans' | translate }}</ion-button>
+      </div>
+      <div class="usage" *ngIf="offers">
+        <span>{{ 'plans.usageOffers' | translate }}</span>
+        <strong>{{ offers.used }} / {{ offers.limit ?? '∞' }}</strong>
+      </div>
+      <div class="usage" *ngIf="bookings">
+        <span>{{ 'plans.usageBookingsReceived' | translate }}</span>
+        <strong>{{ bookings.used }} / {{ bookings.limit ?? '∞' }}</strong>
+      </div>
+      <!-- a limit ran out: buy a pack (or go Premium) -->
+      <ion-button size="small" expand="block" class="topup" *ngIf="!isPremium && ((offers && !offers.allowed) || (bookings && !bookings.allowed))"
+        routerLink="/plans" [queryParams]="{ reason: offers && !offers.allowed ? 'entity-offers' : 'entity-bookings' }" data-pw="entity-topup">
+        <ion-icon name="add-circle" slot="start"></ion-icon>{{ 'plans.buyMore' | translate }}
+      </ion-button>
+      <div class="usage" *ngIf="raffles">
+        <span>{{ 'plans.usageRaffles' | translate }}</span>
+        <strong>{{ raffles.used }} / {{ raffles.limit ?? '∞' }}</strong>
+      </div>
+    </div>
+
+    </ng-container>
+
+    <ion-button expand="block" class="save" (click)="save()" [disabled]="isSaving" *ngIf="tab === 'brand' || tab === 'services' || !entity">
+      {{ (entity ? 'entity.save' : 'entity.create') | translate }}
+    </ion-button>
+  </ng-container>
+</ion-content>

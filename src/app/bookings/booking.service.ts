@@ -1,12 +1,12 @@
-﻿import { Injectable } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, Observable, of } from 'rxjs';
 import { take, tap, switchMap, map, catchError } from 'rxjs/operators';
 
 import { Booking } from './booking.model';
 import { AuthService } from '../auth/auth.service';
+import { RTDB_BASE } from '../shared/config';
 
-const RTDB_BASE = 'https://ioniccourse2023-default-rtdb.firebaseio.com';
 
 interface BookingData {
   bookedFrom: string;
@@ -19,12 +19,17 @@ interface BookingData {
   placeTitle: string;
   userId: string;
   paymentStatus?: string;
+  manualMethod?: string;
   includeMeals?: boolean;
   includeEvents?: boolean;
   includeHistoricTours?: boolean;
   guestsMen?: number;
   guestsWomen?: number;
   guestsChildren?: number;
+  entityId?: string;
+  discountPercent?: number;
+  blocked?: string;
+  currency?: string;
 }
 
 /** How many of the guests are men, women and children. */
@@ -39,6 +44,20 @@ export interface BookingExtras {
   includeMeals: boolean;
   includeEvents: boolean;
   includeHistoricTours: boolean;
+}
+
+/** Extra data saved with a booking (SaaS). */
+export interface BookingMeta {
+  /** Entity that owns the booked place. */
+  entityId?: string;
+  /** Discount in percent (premium client and/or raffle prize). */
+  discountPercent?: number;
+  /** promotions/{promoId} used, if any. */
+  promoId?: string;
+  /** Currency of the booked place. */
+  currency?: string;
+  /** Rooms asked for (0 when the place does not count rooms). */
+  rooms?: number;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -62,7 +81,8 @@ export class BookingService {
     dateFrom: Date,
     dateTo: Date,
     extras?: BookingExtras,
-    guests?: GuestMix
+    guests?: GuestMix,
+    meta: BookingMeta = {}
   ): Observable<Booking> {
     let generatedId: string;
     let newBooking: Booking;
@@ -99,7 +119,18 @@ export class BookingService {
         );
         return this.http.post<{ name: string }>(
           `${RTDB_BASE}/bookings.json?auth=${token}`,
-          { ...newBooking, id: null }
+          {
+            ...newBooking,
+            id: null,
+            entityId: meta.entityId || '',
+            createdAt: new Date().toISOString(),
+            // promotion won in a raffle / premium discount (checked again by the payment function)
+            discountPercent: meta.discountPercent || 0,
+            promoId: meta.promoId || '',
+            currency: meta.currency || 'MZN',
+            rooms: meta.rooms || 0,
+            channel: 'app'
+          }
         );
       }),
       switchMap(resData => {
@@ -193,7 +224,12 @@ export class BookingService {
                 !!bookingData[key].includeHistoricTours,
                 Number(bookingData[key].guestsMen) || 0,
                 Number(bookingData[key].guestsWomen) || 0,
-                Number(bookingData[key].guestsChildren) || 0
+                Number(bookingData[key].guestsChildren) || 0,
+                bookingData[key].entityId || '',
+                Number(bookingData[key].discountPercent) || 0,
+                bookingData[key].blocked || '',
+                bookingData[key].currency || 'MZN',
+                bookingData[key].manualMethod || ''
               )
             );
           }

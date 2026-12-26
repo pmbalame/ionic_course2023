@@ -3,6 +3,7 @@
 
 <head>
   <meta charset="utf-8" />
+  <meta name="author" content="PM - Digital Solutions" />
   <title>Ionic App</title>
 
   <base href="/" />
@@ -12,10 +13,15 @@
   <meta name="msapplication-tap-highlight" content="no" />
   <link rel="icon" type="image/png" href="assets/icon/favicon.png" />
   <!-- add to homescreen for ios -->
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#0A9396" />
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.webp" />
+  <meta name="apple-mobile-web-app-title" content="Stay+" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <!-- Theme fonts (see src/app/shared/saas/theme.ts). Without internet the app falls back to system fonts. -->
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700&family=DM+Sans:wght@300;400;500;600&family=Nunito:wght@400;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 </head>
 
 <body>

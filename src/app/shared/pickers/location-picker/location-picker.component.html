@@ -1,17 +1,28 @@
-<div class="picker">
+<div class="picker" [class.has-location]="picked && showPreview">
   <ion-spinner color="primary" *ngIf="isLoading"></ion-spinner>
-  <ion-img
-    role="button"
-    class="location-image"
-    (click)="onPickLocation()"
-    [src]="selectedLocationImage"
-    *ngIf="selectedLocationImage && !isLoading && showPreview"
-  ></ion-img>
-  <ion-button
-    color="primary"
-    (click)="onPickLocation()"
-    *ngIf="(!selectedLocationImage  || !showPreview) && !isLoading">
-    <ion-icon name="map" slot="start"></ion-icon>
-    <ion-label>Select Location</ion-label>
-  </ion-button>
+
+  <ng-container *ngIf="!isLoading && picked && showPreview; else empty">
+    <img *ngIf="!mapImageFailed" class="location-image" [src]="picked.staticMapImageUrl"
+      [alt]="picked.address" (error)="mapImageFailed = true" (click)="onPickLocation()" />
+    <div *ngIf="mapImageFailed" class="map-fallback" (click)="onPickLocation()">
+      <ion-icon name="location-outline"></ion-icon>
+    </div>
+    <div class="address">
+      <ion-icon name="location" color="primary"></ion-icon>
+      <span>{{ picked.address }}</span>
+    </div>
+    <ion-button class="change" size="small" color="light" (click)="onPickLocation()">
+      {{ 'picker.changeLocation' | translate }}
+    </ion-button>
+  </ng-container>
+
+  <ng-template #empty>
+    <ng-container *ngIf="!isLoading">
+      <ion-icon class="placeholder-icon" name="map-outline"></ion-icon>
+      <ion-button color="primary" (click)="onPickLocation()">
+        <ion-icon name="location-outline" slot="start"></ion-icon>
+        {{ 'picker.selectLocation' | translate }}
+      </ion-button>
+    </ng-container>
+  </ng-template>
 </div>

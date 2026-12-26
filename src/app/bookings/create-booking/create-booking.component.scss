@@ -19,7 +19,7 @@
   margin-bottom: 16px;
   padding: 18px 18px 8px;
   border-radius: 16px;
-  background: #fff;
+  background: var(--sp-card);
   box-shadow: 0 4px 18px rgba(0, 0, 0, 0.07);
 }
 
@@ -62,7 +62,7 @@ ion-item.field {
   margin: 0;
 
   &.item-has-focus {
-    --border-color: #c4531e;
+    --border-color: var(--sp-accent);
     box-shadow: 0 0 0 3px rgba(196, 83, 30, 0.15);
   }
 
@@ -120,16 +120,16 @@ ion-item.field {
   width: 38px;
   height: 38px;
   padding: 0;
-  border: 1.5px solid #c4531e;
+  border: 1.5px solid var(--sp-accent);
   border-radius: 50%;
-  background: #fff;
-  color: #c4531e;
+  background: var(--sp-card);
+  color: var(--sp-accent);
   font-size: 1.2rem;
   cursor: pointer;
   transition: background 0.15s, color 0.15s;
 
   &:hover:not(:disabled) {
-    background: #c4531e;
+    background: var(--sp-accent);
     color: #fff;
   }
 
@@ -181,7 +181,7 @@ ion-item.field {
 /* ---------- footer with the book button ---------- */
 ion-footer.cb-footer {
   border-top: 1px solid rgba(0, 0, 0, 0.08);
-  background: #fff;
+  background: var(--sp-card);
 }
 
 .cb-footer-inner {
@@ -198,7 +198,7 @@ ion-footer.cb-footer {
 }
 
 .cb-book {
-  --background: #c4531e;
+  --background: var(--sp-accent);
   --background-hover: #b04b1b;
   --background-activated: #9c4217;
   --color: #fff;
@@ -213,7 +213,7 @@ ion-footer.cb-footer {
 
   // the app's global button style paints every ion-button, so style the real inner button
   &::part(native) {
-    background: #c4531e !important;
+    background: var(--sp-accent) !important;
     color: #fff !important;
     border-radius: 999px;
   }
@@ -263,7 +263,7 @@ ion-footer.cb-footer {
 
   ion-icon {
     font-size: 1.35rem;
-    color: #c4531e;
+    color: var(--sp-accent);
   }
 }
 
@@ -272,7 +272,7 @@ ion-footer.cb-footer {
   height: 38px;
   border: 1.5px solid rgba(0, 0, 0, 0.15);
   border-radius: 10px;
-  background: #fff;
+  background: var(--sp-card);
   color: var(--stayplus-ink, #1a1a2e);
   font: inherit;
   font-size: 1.05rem;
@@ -288,7 +288,7 @@ ion-footer.cb-footer {
 
   &:focus {
     outline: none;
-    border-color: #c4531e;
+    border-color: var(--sp-accent);
     box-shadow: 0 0 0 3px rgba(196, 83, 30, 0.15);
   }
 }
@@ -299,4 +299,37 @@ ion-footer.cb-footer {
   font-weight: 600;
   text-align: right;
   color: #6f6760;
+}
+
+.cb-promo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  align-items: center;
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--ion-color-success-shade);
+
+  ion-icon { font-size: 16px; }
+}
+
+/* Rooms and beds still free */
+.cb-capacity {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--sp-accent) 10%, var(--sp-card));
+  font-size: 0.9rem;
+  font-weight: 600;
+
+  ion-icon { font-size: 20px; color: var(--sp-accent); }
+}
+
+span.cb-count-input {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
