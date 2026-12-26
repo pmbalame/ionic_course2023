@@ -1,4 +1,4 @@
-# Stay+ 1.4.6-beta — guia para testadores
+# Stay+ 1.4.7-beta — guia para testadores
 
 *Stay+ — um produto da PM - Digital Solutions.*
 
@@ -6,12 +6,17 @@ Obrigado por testar o Stay+! Esta é uma versão de teste: os dados podem ser ap
 
 ## Instalar (Android 5.1 ou mais recente)
 
-1. Abra o ficheiro **StayPlus-1.4.6-beta.apk** no telemóvel (WhatsApp, e-mail ou Google Drive).
+1. Abra o ficheiro **StayPlus-1.4.7-beta.apk** no telemóvel (WhatsApp, e-mail ou Google Drive).
 2. Se aparecer "Instalação bloqueada", toque em **Definições** e permita **instalar apps desta fonte**.
 3. Toque em **Instalar**. Se o Play Protect avisar, escolha **Instalar mesmo assim** (a app ainda não está na Play Store).
 4. Para uma versão nova: desinstale a anterior primeiro, se a instalação falhar.
 
 ## O que testar
+
+**Como convidado (sem conta)**
+- Abrir a app sem entrar: deve aparecer o cartão "Está a navegar como convidado" em Descobrir.
+- Ver ofertas, preços e os guias grátis (Saúde, Autoridades, Serviços locais) sem conta.
+- Tocar "Reservar" numa oferta: abre o Entrar com a mensagem "Depois voltamos à página onde estava". Depois de entrar (ou de tocar "Navegar como convidado") deve voltar à mesma oferta.
 
 **Como cliente**
 - Criar conta e escolher o tipo de conta (há 9: cliente, alojamento, eventos, empregador, serviços, saúde, escola, fé, instituição pública).
