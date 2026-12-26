@@ -33,6 +33,17 @@
           </ion-label>
         </ion-item>
 
+        <!-- Guest portal: browsing without an account -->
+        <ion-menu-toggle *ngIf="!isAuthenticated">
+          <ion-item lines="none" class="user-greeting" (click)="onLogin()" button data-pw="menu-guest">
+            <ion-icon name="person-circle-outline" slot="start" color="primary"></ion-icon>
+            <ion-label>
+              <p style="font-size: 0.75rem; color: var(--ion-color-medium); margin: 0;">{{ 'guest.menu' | translate }}</p>
+              <h3 style="margin: 2px 0 0 0;">{{ 'guest.login' | translate }}</h3>
+            </ion-label>
+          </ion-item>
+        </ion-menu-toggle>
+
          <!-- Language switcher -->
         <ion-item lines="none" (click)="openLanguageSwitcher()" button>
           <ion-icon name="language-outline" slot="start" color="primary"></ion-icon>

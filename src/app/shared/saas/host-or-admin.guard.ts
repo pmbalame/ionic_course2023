@@ -4,6 +4,7 @@ import { combineLatest } from 'rxjs';
 import { filter, map, switchMap, take } from 'rxjs/operators';
 
 import { AuthService } from '../../auth/auth.service';
+import { loginTree } from '../../auth/login-redirect';
 import { AdminService } from '../admin/admin.service';
 import { HostService } from '../host/host.service';
 
@@ -20,7 +21,7 @@ export const hostOrAdminGuard: CanActivateFn = (route, state) => {
     switchMap(() => combineLatest([auth.userIsAuthenticated, host.isHost$, admin.isCurrentUserAdmin$]).pipe(take(1))),
     map(([isAuth, isHost, isAdmin]) => {
       if (!isAuth) {
-        return router.createUrlTree(['/auth'], { queryParams: { returnUrl: state.url } });
+        return loginTree(router, state.url);
       }
       return isHost || isAdmin ? true : router.createUrlTree(['/places/tabs/discover']);
     })

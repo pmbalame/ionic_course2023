@@ -1344,5 +1344,12 @@
       "natural": "Natural",
       "archaeology": "Arqueologia"
     }
+  },
+  "guest": {
+    "title": "Está a navegar como convidado",
+    "text": "Veja ofertas, preços e os guias grátis. Só precisa de conta para reservar, pagar ou conversar.",
+    "login": "Entrar ou criar conta",
+    "menu": "Convidado",
+    "returnHint": "Entre ou crie uma conta para continuar. Depois voltamos à página onde estava."
   }
 }

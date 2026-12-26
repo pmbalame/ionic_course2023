@@ -32,6 +32,16 @@
     </ion-button>
   </div>
 
+  <!-- Guest portal: browse freely, an account is only needed to book -->
+  <div class="guest-card" *ngIf="isGuest" data-pw="guest-banner">
+    <ion-icon name="person-circle-outline"></ion-icon>
+    <div class="guest-card__text">
+      <strong>{{ 'guest.title' | translate }}</strong>
+      <small>{{ 'guest.text' | translate }}</small>
+    </div>
+    <ion-button size="small" shape="round" (click)="login()" data-pw="guest-login">{{ 'guest.login' | translate }}</ion-button>
+  </div>
+
   <app-ad-slot placement="discover"></app-ad-slot>
 
   <ion-segment (ionChange)="onFilterUpdate($event)" class="stayplus-segment" value="all">

@@ -25,6 +25,7 @@ interface LangOption {
 }
 
 import { ContentNode, profileInfo, ProfileType } from './shared/profile/profile-types';
+import { goToLogin } from './auth/login-redirect';
 @Component({
   selector: 'app-root',
   templateUrl: 'app.component.html',
@@ -253,7 +254,7 @@ initializeLanguage(): void {
   }
 
   onLogin() {
-    this.router.navigateByUrl('/auth');
+    goToLogin(this.router);
   }
 
   ngOnDestroy() {

@@ -32,6 +32,7 @@ import {
   PremiumFeature
 } from '../shared/saas/plans';
 import { RewardedAdComponent } from './rewarded-ad/rewarded-ad.component';
+import { goToLogin } from '../auth/login-redirect';
 
 interface Row {
   key: string;
@@ -369,7 +370,7 @@ export class PlansPage implements OnInit, OnDestroy {
   /** Logged in, online and (for entities) with an entity. Otherwise sends the person there. */
   private async ready(): Promise<boolean> {
     if (!this.isAuthenticated) {
-      this.router.navigateByUrl('/auth');
+      goToLogin(this.router);
       return false;
     }
     if (!navigator.onLine) {

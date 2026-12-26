@@ -1337,5 +1337,12 @@
       "natural": "Natural",
       "archaeology": "Archaeology"
     }
+  },
+  "guest": {
+    "title": "You are browsing as a guest",
+    "text": "See offers, prices and the free guides. You only need an account to book, pay or chat.",
+    "login": "Sign in or sign up",
+    "menu": "Guest",
+    "returnHint": "Sign in or create an account to continue. We will take you back to the page you were on."
   }
 }

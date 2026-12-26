@@ -29,6 +29,12 @@
   </div>
 
 
+  <!-- Guest portal: why the login page opened -->
+  <p class="return-hint" *ngIf="returnUrl" data-pw="return-hint">
+    <ion-icon name="information-circle-outline"></ion-icon>
+    {{ 'guest.returnHint' | translate }}
+  </p>
+
   <!-- LOGIN FORM -->
   <form #loginForm="ngForm" (ngSubmit)="onLogin(loginForm)" *ngIf="isLogin">
     <ion-grid>

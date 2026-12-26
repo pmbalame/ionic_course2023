@@ -1,5 +1,7 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { MenuController } from '@ionic/angular';
+import { Router } from '@angular/router';
+import { goToLogin } from '../../auth/login-redirect';
 import { SegmentChangeEventDetail } from '@ionic/core';
 import { Subscription, Observable } from 'rxjs';
 import { take } from 'rxjs/operators';
@@ -44,7 +46,8 @@ export class DiscoverPage implements OnInit, OnDestroy {
     private authService: AuthService,
     private translate: TranslateService,
     private branding: BrandingService,
-    private entities: EntityService
+    private entities: EntityService,
+    private router: Router
   ) {}
 
   /** Entity the app is dedicated to (tenant link / white-label), if any. */
@@ -83,7 +86,15 @@ export class DiscoverPage implements OnInit, OnDestroy {
     });
   }
 
+  /** Guest portal: browsing without an account (shows the guest card). */
+  isGuest = false;
+
+  login() {
+    goToLogin(this.router);
+  }
+
   ionViewWillEnter() {
+    this.authService.userIsAuthenticated.pipe(take(1)).subscribe(isAuth => this.isGuest = !isAuth);
     this.isLoading = true;
     this.authService.userId.pipe(take(1)).subscribe(userId => {
       this.placesService.fetchPlaces().subscribe(

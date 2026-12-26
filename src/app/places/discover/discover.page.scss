@@ -54,3 +54,15 @@ ion-skeleton-text {
 }
 .featured-badge { margin-bottom: 6px; }
 .featured-star { font-size: 14px; vertical-align: middle; }
+
+.guest-card {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px;
+  margin: 8px 12px; padding: 12px 14px; border-radius: 14px;
+  background: var(--ion-card-background, #fff);
+  border: 1px solid rgba(var(--ion-color-primary-rgb), 0.25);
+  > ion-icon { font-size: 34px; color: var(--ion-color-primary); flex: none; }
+  &__text { flex: 1 1 200px; display: flex; flex-direction: column; gap: 2px;
+    small { color: var(--ion-color-medium); line-height: 1.3; } }
+  ion-button { flex: 1 1 100%; margin: 0; }
+  @media (min-width: 640px) { ion-button { flex: none; } }
+}

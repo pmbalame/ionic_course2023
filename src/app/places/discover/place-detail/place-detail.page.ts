@@ -18,6 +18,7 @@ import { EntityService } from '../../../shared/saas/entity.service';
 import { Entity, ServiceId, serviceOn, whatsappLink } from '../../../shared/saas/entity.model';
 import { ChatService } from '../../../shared/saas/chat.service';
 import { Rating, RatingService, RatingSummary, summarize } from '../../../shared/saas/rating.service';
+import { goToLogin } from '../../../auth/login-redirect';
 
 @Component({
   selector: 'app-place-detail',
@@ -70,7 +71,7 @@ export class PlaceDetailPage implements OnInit, OnDestroy {
   /** Internal chat with the provider (needs an account). */
   async onChat() {
     if (!this.isAuthenticated) {
-      this.router.navigateByUrl('/auth');
+      goToLogin(this.router);
       return;
     }
     if (!this.entity || this.openingChat) {
@@ -169,7 +170,7 @@ export class PlaceDetailPage implements OnInit, OnDestroy {
 
   onBookPlace() {
     if (!this.isAuthenticated) {
-      this.router.navigateByUrl('/auth');
+      goToLogin(this.router);
       return;
     }
     if (!this.isBookable) {

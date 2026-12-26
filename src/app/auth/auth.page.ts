@@ -82,8 +82,13 @@ export class AuthPage implements OnInit {
   /** Page to open after sign-in: the protected page that sent us here, else Discover.
    *  Only app paths are accepted ("/x", never "//host" or a full URL). */
   private afterLoginUrl(): string {
+    return this.returnUrl || '/places/tabs/discover';
+  }
+
+  /** The page a guest came from, if it is an app path ("/x", never "//host" or a full URL). */
+  get returnUrl(): string {
     const back = this.route.snapshot.queryParamMap.get('returnUrl') || '';
-    return /^\/(?!\/)/.test(back) && !back.startsWith('/auth') ? back : '/places/tabs/discover';
+    return /^\/(?!\/)/.test(back) && !back.startsWith('/auth') ? back : '';
   }
 
   async openLanguagePicker() {
@@ -267,7 +272,7 @@ export class AuthPage implements OnInit {
   }
 
   onContinueAsGuest() {
-    this.router.navigateByUrl('/places/tabs/discover');
+    this.router.navigateByUrl(this.returnUrl.startsWith('/places') ? this.returnUrl : '/places/tabs/discover');
   }
 
   private showAlert(message: string) {
