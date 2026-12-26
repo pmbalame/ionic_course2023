@@ -1,5 +1,5 @@
 ﻿import { Component, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { AlertController, ModalController } from '@ionic/angular';
 import { NgForm } from '@angular/forms';
 import { TranslateService } from '@ngx-translate/core';
@@ -75,8 +75,16 @@ export class AuthPage implements OnInit {
     private router: Router,
     private alertCtrl: AlertController,
     private translate: TranslateService,
-    private modalCtrl: ModalController
+    private modalCtrl: ModalController,
+    private route: ActivatedRoute
   ) {}
+
+  /** Page to open after sign-in: the protected page that sent us here, else Discover.
+   *  Only app paths are accepted ("/x", never "//host" or a full URL). */
+  private afterLoginUrl(): string {
+    const back = this.route.snapshot.queryParamMap.get('returnUrl') || '';
+    return /^\/(?!\/)/.test(back) && !back.startsWith('/auth') ? back : '/places/tabs/discover';
+  }
 
   async openLanguagePicker() {
     const modal = await this.modalCtrl.create({
@@ -135,7 +143,7 @@ export class AuthPage implements OnInit {
       if (profile) {
         this.loginState = 'success';
         setTimeout(() => {
-          this.router.navigateByUrl('/places/tabs/discover');
+          this.router.navigateByUrl(this.afterLoginUrl());
         }, 1000);
       } else {
         this.loginState = 'idle';
@@ -190,7 +198,7 @@ export class AuthPage implements OnInit {
           } else {
             this.loginState = 'success';
             setTimeout(() => {
-              this.router.navigateByUrl('/places/tabs/discover');
+              this.router.navigateByUrl(this.afterLoginUrl());
             }, 1000);
           }
         });

@@ -8,7 +8,7 @@ import { AdminService } from '../admin/admin.service';
 import { HostService } from '../host/host.service';
 
 /** Reports: a host sees his own entity, an administrator any entity. */
-export const hostOrAdminGuard: CanActivateFn = () => {
+export const hostOrAdminGuard: CanActivateFn = (route, state) => {
   const auth = inject(AuthService);
   const host = inject(HostService);
   const admin = inject(AdminService);
@@ -20,7 +20,7 @@ export const hostOrAdminGuard: CanActivateFn = () => {
     switchMap(() => combineLatest([auth.userIsAuthenticated, host.isHost$, admin.isCurrentUserAdmin$]).pipe(take(1))),
     map(([isAuth, isHost, isAdmin]) => {
       if (!isAuth) {
-        return router.createUrlTree(['/auth']);
+        return router.createUrlTree(['/auth'], { queryParams: { returnUrl: state.url } });
       }
       return isHost || isAdmin ? true : router.createUrlTree(['/places/tabs/discover']);
     })
