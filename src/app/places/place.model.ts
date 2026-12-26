@@ -15,6 +15,14 @@ export class Place {
     /** Entity (tenant) that publishes this place. Empty on places created before Stay+ SaaS. */
     public entityId: string = "",
     /** Currency of the price (ISO code). */
-    public currency: string = "MZN"
+    public currency: string = "MZN",
+    /** Rooms and beds the host has (0 = not controlled). */
+    public rooms: number = 0,
+    public beds: number = 0,
+    /** Short number to book by SMS / USSD (given by the server). */
+    public smsCode: string = "",
+    /** Kind of room and of bed (see room-types.ts); '' = not said. */
+    public roomType: string = "",
+    public bedType: string = ""
   ) {}
 }

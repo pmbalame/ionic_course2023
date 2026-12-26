@@ -20,6 +20,11 @@ interface PlaceData {
   rentalType: string;
   entityId?: string;
   currency?: string;
+  rooms?: number;
+  beds?: number;
+  smsCode?: string;
+  roomType?: string;
+  bedType?: string;
 }
 
 @Injectable({
@@ -54,7 +59,12 @@ export class PlacesService {
               resData[key].location,
               ((resData[key].rentalType || "short_stay") as "short_stay" | "long_term") as "short_stay" | "long_term",
               resData[key].entityId || "",
-              resData[key].currency || "MZN"
+              resData[key].currency || "MZN",
+              Number(resData[key].rooms) || 0,
+              Number(resData[key].beds) || 0,
+              resData[key].smsCode || "",
+              resData[key].roomType || "",
+              resData[key].bedType || ""
             ));
           }
         }
@@ -84,7 +94,12 @@ export class PlacesService {
           placeData.location,
           (placeData.rentalType || "short_stay") as "short_stay" | "long_term",
           placeData.entityId || "",
-          placeData.currency || "MZN"
+          placeData.currency || "MZN",
+          Number(placeData.rooms) || 0,
+          Number(placeData.beds) || 0,
+          placeData.smsCode || "",
+          placeData.roomType || "",
+          placeData.bedType || ""
         );
       })
     );
@@ -114,7 +129,11 @@ export class PlacesService {
     imageUrl: string,
     rentalType: string = "short_stay",
     entityId: string = "",
-    currency: string = "MZN"
+    currency: string = "MZN",
+    rooms = 0,
+    beds = 0,
+    roomType = "",
+    bedType = ""
   ) {
     let generatedId: string;
     let fetchedUserId: string;
@@ -142,7 +161,12 @@ export class PlacesService {
           location,
           rentalType as "short_stay" | "long_term",
           entityId,
-          currency
+          currency,
+          rooms,
+          beds,
+          "",
+          roomType,
+          bedType
         );
         return this.http.post<{ name: string }>(
           `${RTDB_BASE}/offered-places.json?auth=${token}`,
@@ -161,7 +185,7 @@ export class PlacesService {
     );
   }
 
-  updatePlace(placeId: string, title: string, description: string, price?: number) {
+  updatePlace(placeId: string, title: string, description: string, price?: number, rooms?: number, beds?: number, roomType?: string, bedType?: string) {
     let updatedPlaces: Place[];
     let fetchedToken: string;
     return this.authService.token.pipe(
@@ -197,7 +221,12 @@ export class PlacesService {
           oldPlace.location,
           oldPlace.rentalType,
           oldPlace.entityId,
-          oldPlace.currency
+          oldPlace.currency,
+          rooms !== undefined ? rooms : oldPlace.rooms,
+          beds !== undefined ? beds : oldPlace.beds,
+          oldPlace.smsCode,
+          roomType !== undefined ? roomType : oldPlace.roomType,
+          bedType !== undefined ? bedType : oldPlace.bedType
         );
         return this.http.put(
           `${RTDB_BASE}/offered-places/${placeId}.json?auth=${fetchedToken}`,

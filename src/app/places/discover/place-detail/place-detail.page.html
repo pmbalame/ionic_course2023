@@ -27,6 +27,21 @@
         {{ 'placeDetail.available' | translate }}
         {{ place.availableFrom | date: 'dd/MM/yyyy' }} – {{ place.availableTo | date: 'dd/MM/yyyy' }}
       </p>
+      <p class="period" *ngIf="place.roomType || place.bedType" data-pw="detail-types">
+        <ion-icon name="key-outline" color="primary"></ion-icon>
+        <ng-container *ngIf="place.roomType">{{ 'roomType.' + place.roomType | translate }}</ng-container>
+        <ng-container *ngIf="place.roomType && place.bedType"> · </ng-container>
+        <ng-container *ngIf="place.bedType">{{ 'bedType.' + place.bedType | translate }}</ng-container>
+      </p>
+      <p class="period" *ngIf="place.rooms || place.beds" data-pw="detail-capacity">
+        <ion-icon name="bed-outline" color="primary"></ion-icon>
+        {{ 'capacity.short' | translate: { rooms: place.rooms || '—', beds: place.beds || '—' } }}
+      </p>
+      <!-- People without a smartphone can book this place by SMS or USSD -->
+      <div class="sms-box" *ngIf="place.smsCode" data-pw="sms-box">
+        <ion-icon name="chatbox-ellipses-outline"></ion-icon>
+        <p>{{ 'basicPhone.detailHint' | translate: { code: place.smsCode } }}</p>
+      </div>
       <p class="description">{{ place.description }}</p>
 
       <p class="address" *ngIf="place.location?.address">

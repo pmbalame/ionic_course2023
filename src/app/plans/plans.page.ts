@@ -6,7 +6,10 @@ import { firstValueFrom, Subscription } from 'rxjs';
 import { distinctUntilChanged, take } from 'rxjs/operators';
 
 import { AuthService } from '../auth/auth.service';
+import { HttpClient } from '@angular/common/http';
 import { PaysuiteService } from '../shared/payments/paysuite.service';
+import { MANUAL_ICONS, manualMethods, ManualMethod } from '../shared/payments/pay-options';
+import { RTDB_BASE } from '../shared/config';
 import { HostService } from '../shared/host/host.service';
 import { EntityService } from '../shared/saas/entity.service';
 import { PlanService } from '../shared/saas/plan.service';
@@ -44,6 +47,7 @@ type Reason = TopUpId | '';
  * packs when a free limit runs out, and "watch an ad" for free clients.
  * Opened as /plans, /plans?kind=entity, /plans?reason=client-bookings ...
  */
+
 @Component({
   selector: 'app-plans',
   templateUrl: './plans.page.html',
@@ -58,6 +62,15 @@ export class PlansPage implements OnInit, OnDestroy {
   entityPlan: PlanId = 'free';
   /** End of the current Premium, per kind ('' = none / no end). */
   until: Record<SubscriberKind, string> = { client: '', entity: '' };
+  /** License key typed by the customer. */
+  licenseKey = '';
+  redeeming = false;
+  /** Stay+'s own ways to be paid for Premium outside the app (platformPay, set by the admin). */
+  manual: { id: ManualMethod; detail: string }[] = [];
+  readonly manualIcons = MANUAL_ICONS;
+
+  /** Premium is the free 90-day trial. */
+  trial: Record<SubscriberKind, boolean> = { client: false, entity: false };
   usage: { clientBookings?: LimitCheck; entityOffers?: LimitCheck; entityBookings?: LimitCheck } = {};
   /** Wallets that pay by push now. Empty = purchases go as a request to the Stay+ team. */
   wallets: ('mpesa' | 'emola')[] = [];
@@ -79,6 +92,7 @@ export class PlansPage implements OnInit, OnDestroy {
     private entities: EntityService,
     private plans: PlanService,
     private paysuite: PaysuiteService,
+    private http: HttpClient,
     private translate: TranslateService,
     private alertCtrl: AlertController,
     private toastCtrl: ToastController,
@@ -112,11 +126,77 @@ export class PlansPage implements OnInit, OnDestroy {
     this.sub.add(this.plans.clientPlan$.subscribe(p => (this.clientPlan = p)));
     this.sub.add(this.plans.entityPlan$.subscribe(p => (this.entityPlan = p)));
     this.paysuite.pushWallets().then(w => (this.wallets = w));
+    this.http.get<any>(`${RTDB_BASE}/platformPay.json`).subscribe({ next: o => (this.manual = manualMethods(o).filter(m => m.id !== 'cash')), error: () => undefined });
     // usage once the login is known (it may load after the page)
     this.sub.add(this.auth.userId.pipe(distinctUntilChanged()).subscribe(uid => uid && this.loadUsage()));
   }
 
   /** Stops following the plans. */
+  /** Activates Premium with a license key bought from a seller. */
+  async onRedeem() {
+    const key = this.licenseKey.trim();
+    if (!key || this.redeeming) {
+      return;
+    }
+    this.redeeming = true;
+    try {
+      const res = await this.plans.redeemLicense(key);
+      this.licenseKey = '';
+      this.segment = res.kind;
+      await this.loadUsage();
+      await this.notice('paywall.licenseOk', { days: res.days, date: new Date(res.until).toLocaleDateString() });
+    } catch (err: any) {
+      const message = (err && err.error && err.error.message) || this.t('offline.genericError');
+      await this.notice('', {}, message);
+    } finally {
+      this.redeeming = false;
+    }
+  }
+
+  /**
+   * Paid Stay+ outside the app (bank, M-Pesa to the Stay+ number...): sends a request with the
+   * plan and the payment reference; the team checks it and activates Premium (or sends a key).
+   */
+  async paidOutside(m: { id: ManualMethod; detail: string }) {
+    if (!(await this.ready())) {
+      return;
+    }
+    const subjectId = this.segment === 'entity'
+      ? (await this.entities.loadMyEntity())?.id
+      : await firstValueFrom(this.auth.userId.pipe(take(1)));
+    if (!subjectId) {
+      return;
+    }
+    const price = PRICES[this.segment][this.period];
+    const alert = await this.alertCtrl.create({
+      header: this.t('payOpt.' + m.id),
+      message: this.t('payOpt.premiumHow', { detail: m.detail, amount: price, plan: this.t('paywall.' + this.period) }),
+      inputs: [{ name: 'ref', type: 'text', placeholder: this.t('payOpt.refPlaceholder') }],
+      buttons: [{ text: this.t('common.cancel'), role: 'cancel' }, { text: this.t('payOpt.iPaid'), role: 'confirm' }]
+    });
+    await alert.present();
+    const { role, data } = await alert.onDidDismiss();
+    if (role !== 'confirm') {
+      return;
+    }
+    const ref = String(data?.values?.ref || '').trim().slice(0, 80);
+    try {
+      await this.plans.requestPremium(this.segment, subjectId, `[${this.period}] [${m.id}] ${price} MT ${ref}`.trim());
+      this.toast(this.t('payOpt.premiumSent'), 'success');
+    } catch {
+      this.toast(this.t('plans.requestError'), 'danger');
+    }
+  }
+
+  private async notice(key: string, params: object = {}, text = '') {
+    const a = await this.alertCtrl.create({
+      header: this.t('paywall.licenseTitle'),
+      message: text || this.t(key, params),
+      buttons: [this.t('auth.okay')]
+    });
+    await a.present();
+  }
+
   ngOnDestroy() {
     this.sub.unsubscribe();
   }
@@ -127,6 +207,7 @@ export class PlansPage implements OnInit, OnDestroy {
     if (uid) {
       this.usage.clientBookings = await this.plans.checkClientBooking(uid);
       this.until.client = await this.plans.premiumUntil(uid);
+      this.trial.client = await this.plans.isTrial(uid);
     }
     const entity = this.entities.myEntity || (uid ? await this.entities.loadMyEntity().catch(() => null) : null);
     if (entity) {
@@ -135,6 +216,7 @@ export class PlansPage implements OnInit, OnDestroy {
         this.plans.checkEntityBookings(entity.id),
         this.plans.premiumUntil(entity.id)
       ]);
+      this.trial.entity = await this.plans.isTrial(entity.id);
     }
   }
 

@@ -145,7 +145,7 @@ export class BookingsPage implements OnInit, OnDestroy {
   /** "Pay now": M-Pesa / e-Mola prompt on the phone, or the secure PaySuite page. */
   async pay(bookingId: string) {
     const booking = this.loadedBookings.find(b => b.id === bookingId);
-    const paid = await this.paysuite.startPayment(bookingId, booking ? booking.currency : 'MZN');
+    const paid = await this.paysuite.startPayment(bookingId, booking ? booking.currency : 'MZN', booking ? booking.entityId : '');
     if (paid) {
       this.bookingService.fetchBookings().subscribe({ error: () => undefined });
     }

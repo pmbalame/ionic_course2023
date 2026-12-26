@@ -39,6 +39,12 @@ const routes: Routes = [
             canLoad: [AuthGuard]
           },
           {
+            // Rooms and beds taken / free, night by night
+            path: 'occupancy/:placeId',
+            loadChildren: () => import('./offers/offer-bookings/offer-bookings.module').then(m => m.OfferBookingsPageModule),
+            canLoad: [AuthGuard]
+          },
+          {
             path: 'edit/:placeId',
             loadChildren: () => import('./offers/edit-offer/edit-offer.module').then(m => m.EditOfferPageModule),
             canLoad: [AuthGuard]

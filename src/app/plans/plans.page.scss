@@ -94,3 +94,34 @@
 
 /* "the free plan never ends" line under "continue free" */
 .free-forever { margin: 2px 16px 10px; text-align: center; font-size: 12px; color: var(--sp-muted); }
+
+/* License key */
+.license {
+  margin: 18px 0 6px;
+  padding: 14px 16px;
+  border-radius: var(--sp-radius, 16px);
+  background: var(--sp-card);
+  border: 1px dashed color-mix(in srgb, var(--sp-accent) 45%, transparent);
+  h3 { margin: 0 0 4px; font-size: 1rem; display: flex; align-items: center; gap: 6px; }
+  h3 ion-icon { color: var(--sp-accent); }
+  p { margin: 0 0 10px; font-size: .85rem; color: var(--sp-muted); }
+}
+.license__row {
+  display: flex; gap: 8px; align-items: center;
+  input {
+    flex: 1; min-width: 0; height: 42px; padding: 0 12px;
+    border: 1.5px solid var(--sp-border, rgba(0,0,0,.15)); border-radius: 10px;
+    background: var(--sp-bg); color: var(--sp-text);
+    font-family: ui-monospace, Menlo, monospace; font-size: .95rem; letter-spacing: .04em; text-transform: uppercase;
+  }
+  ion-button { margin: 0; --border-radius: 10px; height: 42px; }
+}
+
+.manual__row {
+  display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+  padding: 10px 12px; margin-top: 8px; border-radius: 12px; font: inherit; color: inherit;
+  background: var(--sp-card, rgba(255,255,255,.7)); border: 1px solid var(--sp-border, rgba(0,0,0,.08));
+  span { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  small { opacity: .75; white-space: pre-line; }
+  ion-icon:first-child { font-size: 20px; color: var(--ion-color-primary); }
+}

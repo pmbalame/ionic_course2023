@@ -6,6 +6,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { combineLatest, Subscription } from 'rxjs';
 import { take } from 'rxjs/operators';
 
+import { BED_TYPES, ROOM_TYPES } from '../../room-types';
 import { PlacesService } from '../../places.service';
 import { Place } from '../../place.model';
 import { AuthService } from '../../../auth/auth.service';
@@ -17,6 +18,8 @@ import { AuthService } from '../../../auth/auth.service';
   styleUrls: ['./edit-offer.page.scss'],
 })
 export class EditOfferPage implements OnInit, OnDestroy {
+  readonly roomTypes = ROOM_TYPES;
+  readonly bedTypes = BED_TYPES;
   place: Place | null = null;
   placeId = '';
   form!: FormGroup;
@@ -58,7 +61,11 @@ export class EditOfferPage implements OnInit, OnDestroy {
               description: new FormControl(place.description, {
                 validators: [Validators.required, Validators.maxLength(500)]
               }),
-              price: new FormControl(place.price, { validators: [Validators.required, Validators.min(1)] })
+              price: new FormControl(place.price, { validators: [Validators.required, Validators.min(1)] }),
+              rooms: new FormControl(place.rooms || null, { validators: [Validators.min(0), Validators.max(10000)] }),
+              beds: new FormControl(place.beds || null, { validators: [Validators.min(0), Validators.max(20000)] }),
+              roomType: new FormControl(place.roomType || ''),
+              bedType: new FormControl(place.bedType || '')
             });
             this.isLoading = false;
           },
@@ -87,7 +94,7 @@ export class EditOfferPage implements OnInit, OnDestroy {
     const v = this.form.value;
     this.loadingCtrl.create({ message: this.translate.instant('offers.saving') }).then(loadingEl => {
       loadingEl.present();
-      this.placesService.updatePlace(this.placeId, v.title.trim(), v.description.trim(), +v.price).subscribe({
+      this.placesService.updatePlace(this.placeId, v.title.trim(), v.description.trim(), +v.price, Math.floor(+v.rooms || 0), Math.floor(+v.beds || 0), v.roomType || '', v.bedType || '').subscribe({
         next: () => {
           loadingEl.dismiss();
           this.router.navigate(['/places/tabs/offers']);

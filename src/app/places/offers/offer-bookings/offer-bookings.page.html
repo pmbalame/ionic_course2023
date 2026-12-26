@@ -1,15 +1,68 @@
-<ion-header >
+<ion-header class="sp-float">
   <ion-toolbar>
     <ion-buttons slot="start">
       <ion-back-button defaultHref="/places/tabs/offers"></ion-back-button>
     </ion-buttons>
-    <ion-title>{{ place.title }}</ion-title>
+    <ion-title>{{ 'capacity.title' | translate }}</ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true" padding>
-  <ion-button margin color="primary" [routerLink]="['/', 'places', 'tabs', 'offers','edit', place.id]">Edit
+<ion-content>
+  <app-page-hero icon="bed-outline" size="sm" [title]="'capacity.title' | translate"
+    [subtitle]="place?.title || ''" [image]="place?.imageUrl || 'assets/images/hero.jpg'"></app-page-hero>
 
-  </ion-button>
+  <div class="ion-padding">
+    <div class="ion-text-center" *ngIf="isLoading"><ion-spinner color="primary"></ion-spinner></div>
 
+    <ng-container *ngIf="!isLoading && place">
+      <!-- Not set yet: ask the host to fill it in -->
+      <div class="occ-card" *ngIf="!hasCapacity" data-pw="occ-empty">
+        <h3>{{ 'capacity.notSet' | translate }}</h3>
+        <p>{{ 'capacity.notSetHint' | translate }}</p>
+      </div>
+
+      <ng-container *ngIf="hasCapacity">
+        <div class="occ-totals" data-pw="occ-totals">
+          <div class="occ-tile" *ngIf="place.rooms">
+            <small>{{ 'capacity.rooms' | translate }}</small>
+            <strong>{{ place.rooms }}</strong>
+            <span *ngIf="tonight && occ">{{ 'capacity.freeTonight' | translate: { n: tonight.freeRooms } }}</span>
+          </div>
+          <div class="occ-tile" *ngIf="place.beds">
+            <small>{{ 'capacity.beds' | translate }}</small>
+            <strong>{{ place.beds }}</strong>
+            <span *ngIf="tonight && occ">{{ 'capacity.freeTonight' | translate: { n: tonight.freeBeds } }}</span>
+          </div>
+        </div>
+
+        <p class="occ-note" *ngIf="!occ">{{ 'capacity.unknown' | translate }}</p>
+
+        <h3 class="occ-head" *ngIf="occ">{{ 'capacity.nextNights' | translate: { n: days } }}</h3>
+        <div class="occ-night" *ngFor="let n of nights" [class.full]="n.pct >= 100" data-pw="occ-night">
+          <span class="occ-day">{{ n.date | date: 'EEE dd/MM' }}</span>
+          <div class="occ-bar" role="img" [attr.aria-label]="n.pct + '%'"><i [style.width.%]="n.pct"></i></div>
+          <span class="occ-free">
+            <ng-container *ngIf="n.pct >= 100">{{ 'capacity.fullShort' | translate }}</ng-container>
+            <ng-container *ngIf="n.pct < 100">{{ 'capacity.freeShort' | translate: { rooms: n.freeRooms ?? '—', beds: n.freeBeds ?? '—' } }}</ng-container>
+          </span>
+        </div>
+      </ng-container>
+
+      <ng-container *ngIf="awaiting.length">
+        <h3 class="occ-head">{{ 'payOpt.toConfirm' | translate }}</h3>
+        <div class="occ-pay" *ngFor="let a of awaiting" data-pw="awaiting-row">
+          <div>
+            <strong>{{ a.name }}</strong>
+            <small>{{ a.from | date: 'dd/MM' }}–{{ a.to | date: 'dd/MM' }} · {{ a.guests }} · {{ ('payOpt.' + a.method) | translate }}</small>
+          </div>
+          <ion-button size="small" fill="outline" color="medium" (click)="confirm(a, true)">{{ 'payOpt.notReceived' | translate }}</ion-button>
+          <ion-button size="small" (click)="confirm(a)" data-pw="confirm-pay">{{ 'payOpt.received' | translate }}</ion-button>
+        </div>
+      </ng-container>
+
+      <ion-button expand="block" class="occ-edit" [routerLink]="['/places/tabs/offers/edit', place.id]">
+        <ion-icon name="create-outline" slot="start"></ion-icon>{{ 'capacity.edit' | translate }}
+      </ion-button>
+    </ng-container>
+  </div>
 </ion-content>

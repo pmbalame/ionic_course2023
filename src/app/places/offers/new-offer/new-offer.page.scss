@@ -77,3 +77,9 @@ ion-select {
   --border-radius: 12px;
   height: 48px;
 }
+
+.hint {
+  margin: -6px 4px 0;
+  font-size: 0.8rem;
+  color: var(--sp-muted, #666);
+}

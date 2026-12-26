@@ -7,7 +7,8 @@ import { filter, map, switchMap, take } from 'rxjs/operators';
 import { AuthService } from '../../auth/auth.service';
 import { NetworkStatusService } from '../offline/network-status.service';
 import { SyncService } from '../offline/sync.service';
-import { FUNCTIONS_BASE } from '../config';
+import { FUNCTIONS_BASE, RTDB_BASE } from '../config';
+import { MANUAL_ICONS, ManualMethod, manualMethods, PayOptions } from './pay-options';
 
 /**
  * Address of your Cloud Functions. After "firebase deploy" the terminal prints the
@@ -33,7 +34,7 @@ export interface Checkout {
   amount: number;
 }
 
-type Choice = { method: PaysuiteMethod | null; how: 'push' | 'checkout' };
+type Choice = { method: PaysuiteMethod | null; how: 'push' | 'checkout' } | { manual: ManualMethod; detail: string };
 
 const NO_METHODS: PaymentMethods = { mpesa: false, emola: false, card: false, other: false };
 
@@ -61,21 +62,21 @@ export class PaysuiteService {
    *  - PaySuite: sends the customer to the secure PaySuite page.
    * Resolves true when the booking is paid now (push), so the page can refresh.
    */
-  async startPayment(bookingId: string, currency = 'MZN'): Promise<boolean> {
-    // M-Pesa, e-Mola and PaySuite only take meticais: other currencies pay on site.
-    if (currency !== 'MZN') {
-      this.showMessage('checkout.unavailable');
-      return false;
-    }
+  async startPayment(bookingId: string, currency = 'MZN', entityId = ''): Promise<boolean> {
     // Paying needs the server, and the booking must already be there
     // (a booking made offline is sent first).
     if (!(await this.readyToPay())) {
       return false;
     }
-    const methods = await this.availableMethods();
-    const choice = await this.askMethod(methods);
+    // M-Pesa, e-Mola and PaySuite only take meticais; the host's own ways (cash, bank...) take any currency.
+    const methods = currency === 'MZN' ? await this.availableMethods() : NO_METHODS;
+    const manual = manualMethods(await this.payOptionsOf(entityId));
+    const choice = await this.askMethod(methods, manual);
     if (!choice) {
       return false; // cancelled, or nothing available (already told)
+    }
+    if ('manual' in choice) {
+      return this.payManually(bookingId, choice.manual, choice.detail);
     }
     if (choice.how === 'push' && (choice.method === 'mpesa' || choice.method === 'emola')) {
       return this.payByPush(bookingId, choice.method);
@@ -95,6 +96,64 @@ export class PaysuiteService {
       }
     });
     return false;
+  }
+
+  /** The host's own ways to be paid (entities/{id}/payOptions, public). Null when none or unreadable. */
+  async payOptionsOf(entityId: string): Promise<PayOptions | null> {
+    if (!entityId) {
+      return null;
+    }
+    try {
+      return await firstValueFrom(this.http.get<PayOptions | null>(`${RTDB_BASE}/entities/${entityId}/payOptions.json`));
+    } catch {
+      return null;
+    }
+  }
+
+  /**
+   * Paid outside the app: shows how (number, bank account, or "pay on arrival"),
+   * and "I paid" marks the booking 'awaiting' until the host confirms it.
+   */
+  private async payManually(bookingId: string, method: ManualMethod, detail: string): Promise<boolean> {
+    const t = (key: string, p?: object) => this.translate.instant(key, p) as string;
+    const ref = bookingId.slice(-6).toUpperCase();
+    const alert = await this.alertCtrl.create({
+      header: t('payOpt.' + method),
+      cssClass: 'manual-pay',
+      message: t(method === 'cash' ? 'payOpt.howCash' : 'payOpt.howOther', { detail, ref }),
+      buttons: [
+        { text: t('checkout.cancel'), role: 'cancel' },
+        { text: t(method === 'cash' ? 'payOpt.willPayCash' : 'payOpt.iPaid'), role: 'confirm' }
+      ]
+    });
+    await alert.present();
+    const { role } = await alert.onDidDismiss();
+    if (role !== 'confirm') {
+      return false;
+    }
+    try {
+      const token = await firstValueFrom(this.authService.token);
+      await firstValueFrom(this.http.patch(`${RTDB_BASE}/bookings/${bookingId}.json?auth=${token}`, {
+        paymentStatus: 'awaiting', manualMethod: method, manualAt: new Date().toISOString()
+      }));
+      const done = await this.alertCtrl.create({
+        header: t('payOpt.sentTitle'),
+        message: t('payOpt.sentMessage'),
+        buttons: [t('auth.okay')]
+      });
+      await done.present();
+      return true;
+    } catch (err) {
+      this.showError(err);
+      return false;
+    }
+  }
+
+  /** Host: the money arrived (or not: reject). Done by the server; only it may set 'paid'. */
+  async confirmManual(bookingId: string, reject = false): Promise<void> {
+    const token = await firstValueFrom(this.authService.token);
+    const headers = new HttpHeaders({ Authorization: `Bearer ${token}` });
+    await firstValueFrom(this.http.post(`${FUNCTIONS_BASE}/confirmManualPayment`, { bookingId, reject }, { headers }));
   }
 
   /** What the server can take now (asked again after 5 minutes). */
@@ -277,9 +336,9 @@ export class PaysuiteService {
   }
 
   /** "How do you want to pay?" with only what is set up. Undefined = cancelled or nothing available. */
-  private async askMethod(methods: PaymentMethods): Promise<Choice | undefined> {
+  private async askMethod(methods: PaymentMethods, manual: { id: ManualMethod; detail: string }[] = []): Promise<Choice | undefined> {
     const t = (key: string) => this.translate.instant(key) as string;
-    const options: { text: string; choice: Choice }[] = [];
+    const options: { text: string; icon?: string; choice: Choice }[] = [];
     if (methods.mpesa) {
       options.push({ text: t('profile.pay.mpesa'), choice: { method: 'mpesa', how: methods.mpesa } });
     }
@@ -292,6 +351,12 @@ export class PaysuiteService {
     if (methods.other) {
       options.push({ text: t('checkout.other'), choice: { method: null, how: 'checkout' } });
     }
+    // the host's own ways: cash on arrival, own M-Pesa number, bank transfer...
+    manual.forEach(m => options.push({
+      text: t('payOpt.' + m.id) + (m.id === 'cash' ? '' : ' · ' + t('payOpt.direct')),
+      icon: MANUAL_ICONS[m.id],
+      choice: { manual: m.id, detail: m.detail }
+    }));
     if (!options.length) {
       this.showMessage('checkout.unavailable');
       return undefined;
@@ -301,7 +366,7 @@ export class PaysuiteService {
     const sheet = await this.sheetCtrl.create({
       header: t('checkout.title'),
       buttons: [
-        ...options.map(o => ({ text: o.text, handler: () => { chosen = o.choice; } })),
+        ...options.map(o => ({ text: o.text, icon: o.icon, handler: () => { chosen = o.choice; } })),
         { text: t('checkout.cancel'), role: 'cancel' }
       ]
     });

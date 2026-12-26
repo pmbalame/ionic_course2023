@@ -552,7 +552,8 @@
     "discount": "Discount applied: {{percent}}%",
     "blocked": "Blocked",
     "blocked_limit-client": "Over your free plan yearly booking limit. Go Premium to keep it.",
-    "blocked_limit-entity": "The business reached its free plan yearly limit. Contact it through chat."
+    "blocked_limit-entity": "The business reached its free plan yearly limit. Contact it through chat.",
+    "blocked_full": "There were no rooms or beds left on these dates. Choose other dates."
   },
   "saas": {
     "poweredBy": "Powered by",
@@ -623,7 +624,8 @@
       "education": "Education",
       "faith": "Faith community",
       "authorities": "Authorities",
-      "historic": "Historic heritage"
+      "historic": "Historic heritage",
+      "sms": "SMS and USSD (phones without internet)"
     },
     "currency": "Currency",
     "currencyHint": "Your offer prices are shown in this currency. M-Pesa / e-Mola payments only in meticais (MZN); in other currencies the customer pays on site.",
@@ -887,7 +889,22 @@
     "place_place": "Place detail",
     "place_bookings": "Bookings",
     "place_content": "Content",
-    "domainsHint": "Own domains: add each one in Firebase Console > Hosting > Add custom domain and in Authentication > Settings > Authorized domains, then send the DNS records to the entity."
+    "domainsHint": "Own domains: add each one in Firebase Console > Hosting > Add custom domain and in Authentication > Settings > Authorized domains, then send the DNS records to the entity.",
+    "licTitle": "License keys",
+    "licHint": "For people who pay outside the app: create a key, give it to the customer, who types it in Plans. Each key works only once.",
+    "licKind": "For",
+    "licDays": "Length",
+    "licDaysN": "{{n}} days (~{{months}} months)",
+    "licCount": "How many",
+    "licNote": "Note (customer, receipt…)",
+    "licCreate": "Create keys",
+    "licShownOnce": "Copy them now: the keys are shown only this once.",
+    "licCopy": "Copy all",
+    "licCopied": "Copied",
+    "licKey": "Key",
+    "licState": "State",
+    "licUsed": "Used on",
+    "licFree": "Not used"
   },
   "checkout": {
     "payNow": "Pay now",
@@ -979,10 +996,15 @@
     "houseAdText": "Trusted beaches, lodges and guest houses, paid with M-Pesa or e-Mola.",
     "rowApi": "API Power BI · Primavera · DHIS2",
     "featureLocked": "{{name}} is part of Premium.",
-    "freeForever": "No time limit: the free plan never expires. It includes search, bookings within the limit, Health, Authorities and Local Services.",
+    "freeForever": "New accounts start with 90 days of free Premium. After that the free plan never expires: it includes search, bookings within the limit, Health, Authorities and Local Services.",
     "rowGuides": "Guides: events, jobs, education, faith, heritage, relocation",
     "rowEssentials": "Health, Authorities and Local Services",
-    "rowReports": "Full reports"
+    "rowReports": "Full reports",
+    "trialUntil": "Free Premium (90-day trial) until {{date}}",
+    "licenseTitle": "Have a license key?",
+    "licenseHint": "Paid the seller (M-Pesa, bank transfer or cash)? Type the key you received here to switch on Premium.",
+    "licenseGo": "Activate",
+    "licenseOk": "Premium on for {{days}} days, until {{date}}."
   },
   "integrations": {
     "title": "Integrations",
@@ -1090,5 +1112,89 @@
       "historic": "Historic heritage",
       "relocation": "The Relocation Package"
     }
+  },
+  "capacity": {
+    "section": "Rooms and beds",
+    "hint": "Each offer is one room type (e.g. 10 double rooms). Say how many rooms and beds you have: Stay+ will not let more be booked than is free each night. Another room type? Publish another offer.",
+    "rooms": "Rooms",
+    "beds": "Beds",
+    "err": "Invalid number.",
+    "short": "{{rooms}} rooms · {{beds}} beds",
+    "freeNow": "Free on these dates: {{rooms}} rooms · {{beds}} beds",
+    "unknown": "No internet: availability is confirmed when the booking reaches the server.",
+    "roomsWanted": "Rooms",
+    "full": "No more room on these dates. Choose other dates.",
+    "noRooms": "Not that many rooms free on these dates.",
+    "noBeds": "Not enough free beds for that many people on these dates.",
+    "title": "Occupancy",
+    "notSet": "Rooms and beds not set",
+    "notSetHint": "Say how many rooms and beds you have so Stay+ can control occupancy and prevent overbooking.",
+    "freeTonight": "{{n}} free tonight",
+    "nextNights": "Next {{n}} nights",
+    "fullShort": "Full",
+    "freeShort": "{{rooms}} r · {{beds}} b free",
+    "edit": "Edit offer, rooms and beds",
+    "roomType": "Room type",
+    "bedType": "Bed type",
+    "notSaid": "Not said"
+  },
+  "basicPhone": {
+    "detailHint": "No smartphone? Text “VER {{code}}” to see it, or “RESERVAR {{code}} day nights people” to book (e.g. RESERVAR {{code}} 05/01 2 3). Also on the USSD menu."
+  },
+  "roomType": {
+    "single": "Single room",
+    "double": "Double room",
+    "twin": "Twin room (2 beds)",
+    "triple": "Triple room",
+    "family": "Family room",
+    "suite": "Suite",
+    "studio": "Studio",
+    "apartment": "Apartment",
+    "dormitory": "Dormitory",
+    "house": "Whole house"
+  },
+  "bedType": {
+    "single": "Single bed",
+    "double": "Double bed",
+    "queen": "Queen bed",
+    "king": "King bed",
+    "bunk": "Bunk bed",
+    "sofa": "Sofa bed"
+  },
+  "payOpt": {
+    "title": "Other ways to pay",
+    "hint": "Besides automatic M-Pesa and e-Mola, the customer can pay you directly. They tap “I paid” and the booking waits for your confirmation (in “My offers” › offer).",
+    "cash": "Cash on arrival",
+    "mpesa": "M-Pesa (your number)",
+    "emola": "e-Mola (your number)",
+    "mkesh": "mKesh (your number)",
+    "bank": "Bank transfer / deposit",
+    "other": "Another way",
+    "bankPh": "Bank, account / IBAN, holder",
+    "otherPh": "E.g. card machine on site, PayPal, Western Union…",
+    "direct": "direct",
+    "howCash": "Pay on site, on arrival. The booking is kept and the host confirms when paid.<br><br>Booking reference: <b>{{ref}}</b>",
+    "howOther": "Pay to:<br><b>{{detail}}</b><br><br>Use the reference <b>{{ref}}</b> in the description. After paying tap “I paid”: the host confirms when the money arrives.",
+    "iPaid": "I paid",
+    "willPayCash": "I'll pay on arrival",
+    "sentTitle": "Thank you!",
+    "sentMessage": "The host will confirm the payment. See the status in “My bookings”.",
+    "awaiting": "{{method}}: waiting for the host to confirm",
+    "toConfirm": "Payments to confirm",
+    "received": "Received",
+    "notReceived": "Not received",
+    "confirmTitle": "Confirm payment",
+    "confirmMessage": "Did you receive the payment from {{name}} ({{method}})? The booking becomes paid.",
+    "rejectTitle": "Payment not received",
+    "rejectMessage": "{{name}}'s booking goes back to “unpaid” and they can pay again.",
+    "confirmed": "Payment confirmed.",
+    "rejected": "Booking marked as unpaid.",
+    "premiumTitle": "Other ways to pay for Premium",
+    "premiumHint": "Pay {{amount}} MT ({{plan}}) one of these ways and send the reference: the Stay+ team activates Premium or sends you a license key.",
+    "premiumHow": "Pay <b>{{amount}} MT</b> ({{plan}}) to:<br><b>{{detail}}</b><br><br>Type the payment reference below (e.g. the M-Pesa code).",
+    "refPlaceholder": "Payment reference",
+    "premiumSent": "Request sent. We will check the payment and activate Premium.",
+    "adminTitle": "Stay+ payment details",
+    "adminHint": "For people who don't pay in the app: shown on the plans page. The customer sends the reference and the request arrives below (approve it or send a key)."
   }
 }

@@ -36,6 +36,8 @@ export interface Entity {
   currency?: string;
   /** Services its customers can use. A missing key means "on". */
   services?: Partial<Record<ServiceId, boolean>>;
+  /** Ways to pay it outside the automatic payments (cash, own M-Pesa number, bank...). */
+  payOptions?: import('../payments/pay-options').PayOptions;
   /** Own web addresses (Premium), e.g. ["reservas.hotelmar.com"]. */
   domains?: string[];
   /** Average of the ratings of its places (kept by the ratings service). */
@@ -71,13 +73,14 @@ export function whatsappLink(phone: string, message = ''): string {
 
 /** Everything an entity can switch on or off for its customers. */
 export type ServiceId =
-  | 'chat' | 'whatsapp' | 'ratings' | 'raffles' | 'meals' | 'localServices'
+  | 'chat' | 'whatsapp' | 'sms' | 'ratings' | 'raffles' | 'meals' | 'localServices'
   | 'events' | 'jobs' | 'healthcare' | 'education' | 'faith' | 'authorities' | 'historic';
 
 /** Service list shown in the settings page (label = i18n key). */
 export const SERVICES: { id: ServiceId; icon: string; group: 'business' | 'guide' }[] = [
   { id: 'chat', icon: 'chatbubbles-outline', group: 'business' },
   { id: 'whatsapp', icon: 'logo-whatsapp', group: 'business' },
+  { id: 'sms', icon: 'chatbox-ellipses-outline', group: 'business' },
   { id: 'ratings', icon: 'star-outline', group: 'business' },
   { id: 'raffles', icon: 'gift-outline', group: 'business' },
   { id: 'meals', icon: 'restaurant-outline', group: 'business' },

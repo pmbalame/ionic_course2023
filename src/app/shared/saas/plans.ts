@@ -97,6 +97,8 @@ export interface Subscription {
   until?: string;
   kind?: SubscriberKind;
   updatedAt?: string;
+  /** The free 90-day Premium every new account starts with. */
+  trial?: boolean;
 }
 
 /** The plan in force today ('free' when there is none or it expired). */
@@ -179,6 +181,9 @@ export function featureUnlocked(feature: PremiumFeature, clientPremium: boolean,
  */
 
 export type Period = 'weekly' | 'monthly' | 'yearly';
+/** New clients and entities start with 90 days of Premium for free (same as functions/pricing.js). */
+export const TRIAL_DAYS = 90;
+
 export const PERIODS: Period[] = ['weekly', 'monthly', 'yearly'];
 
 /** Days each Premium period lasts. */

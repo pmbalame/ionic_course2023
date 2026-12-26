@@ -24,6 +24,9 @@ const TOP_UPS = {
 /** Watching an ad gives a free client +1 booking (at most perDay a day, after watchSeconds). */
 const AD_REWARD = { kind: 'client', adds: 'bookings', amount: 1, perDay: 2, watchSeconds: 15 };
 
+/** New clients and entities start with this many days of Premium for free, then go to the free plan. */
+const TRIAL_DAYS = 90;
+
 /** Free plan limits (the server enforces them). Keep in step with ENTITY_PLANS / CLIENT_PLANS. */
 const FREE_LIMITS = {
   client: { bookings: 6 },
@@ -50,4 +53,4 @@ function extendUntil(currentUntil, days, now) {
   return new Date(start + days * 86400000).toISOString();
 }
 
-module.exports = { PERIOD_DAYS, PRICES, TOP_UPS, AD_REWARD, FREE_LIMITS, itemFor, extendUntil };
+module.exports = { TRIAL_DAYS, PERIOD_DAYS, PRICES, TOP_UPS, AD_REWARD, FREE_LIMITS, itemFor, extendUntil };

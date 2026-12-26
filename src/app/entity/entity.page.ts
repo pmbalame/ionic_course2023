@@ -13,6 +13,7 @@ import {
 } from '../shared/saas/theme';
 import { EntityService, OfferPrice } from '../shared/saas/entity.service';
 import { PlanService } from '../shared/saas/plan.service';
+import { cleanPayOptions, PayOptions } from '../shared/payments/pay-options';
 import { ENTITY_PLANS, LimitCheck } from '../shared/saas/plans';
 
 /** Max side of the stored logo, in pixels. Small, so it travels fast and works offline. */
@@ -65,6 +66,8 @@ export class EntityPage implements OnInit, OnDestroy {
   /** Prices tab: currency and the offers being edited. */
   currency = 'MZN';
   offerPrices: OfferPrice[] = [];
+  /** Ways to pay outside the automatic payments (saved with the prices). */
+  payOptions: PayOptions = {};
   pricesLoaded = false;
 
   /** Domain tab: one domain per line. */
@@ -114,6 +117,7 @@ export class EntityPage implements OnInit, OnDestroy {
         services: { ...(e.services || {}) }
       };
       this.currency = currencyOf(e);
+      this.payOptions = { ...(e.payOptions || {}) };
       this.domainsText = (e.domains || []).join('\n');
       this.slugEdited = true;
       this.loadUsage(e.id);
@@ -189,8 +193,10 @@ export class EntityPage implements OnInit, OnDestroy {
     const loading = await this.loadingCtrl.create({ message: this.translate.instant('entity.saving') });
     await loading.present();
     try {
-      if (this.entity && currencyOf(this.entity) !== this.currency) {
-        this.entity = await this.entities.saveMyEntity({ currency: this.currency });
+      const payOptions = cleanPayOptions(this.payOptions);
+      if (this.entity && (currencyOf(this.entity) !== this.currency || JSON.stringify(this.entity.payOptions || {}) !== JSON.stringify(payOptions))) {
+        this.entity = await this.entities.saveMyEntity({ currency: this.currency, payOptions });
+        this.payOptions = { ...payOptions };
       }
       await this.entities.saveOfferPrices(this.offerPrices, this.currency);
       await this.loadPrices();

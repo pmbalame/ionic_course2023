@@ -32,6 +32,29 @@
     </ion-input>
     <p class="field-error" *ngIf="showError('price')">{{ 'offers.errPrice' | translate }}</p>
 
+    <!-- Rooms and beds -->
+    <h3 class="section-title">{{ 'capacity.section' | translate }}</h3>
+    <p class="hint">{{ 'capacity.hint' | translate }}</p>
+    <div class="date-row capacity-row">
+      <ion-select fill="outline" labelPlacement="floating" interface="action-sheet" [label]="'capacity.roomType' | translate"
+        formControlName="roomType" [cancelText]="'common.cancel' | translate" data-pw="room-type">
+        <ion-select-option value="">{{ 'capacity.notSaid' | translate }}</ion-select-option>
+        <ion-select-option *ngFor="let t of roomTypes" [value]="t">{{ 'roomType.' + t | translate }}</ion-select-option>
+      </ion-select>
+      <ion-select fill="outline" labelPlacement="floating" interface="action-sheet" [label]="'capacity.bedType' | translate"
+        formControlName="bedType" [cancelText]="'common.cancel' | translate" data-pw="bed-type">
+        <ion-select-option value="">{{ 'capacity.notSaid' | translate }}</ion-select-option>
+        <ion-select-option *ngFor="let t of bedTypes" [value]="t">{{ 'bedType.' + t | translate }}</ion-select-option>
+      </ion-select>
+    </div>
+    <div class="date-row capacity-row">
+      <ion-input fill="outline" labelPlacement="floating" type="number" inputmode="numeric" min="0"
+        [label]="'capacity.rooms' | translate" formControlName="rooms" data-pw="rooms"></ion-input>
+      <ion-input fill="outline" labelPlacement="floating" type="number" inputmode="numeric" min="0"
+        [label]="'capacity.beds' | translate" formControlName="beds" data-pw="beds"></ion-input>
+    </div>
+    <p class="field-error" *ngIf="showError('rooms') || showError('beds')">{{ 'capacity.err' | translate }}</p>
+
     <ion-button expand="block" type="submit" class="save-button">{{ 'offers.save' | translate }}</ion-button>
   </form>
 </ion-content>

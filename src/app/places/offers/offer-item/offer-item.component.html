@@ -1,4 +1,4 @@
-<ion-item>
+<ion-item button [routerLink]="['/places/tabs/offers/occupancy', offer.id]" data-pw="offer-item">
   <ion-thumbnail slot="start">
     <ion-img [src]="offer.imageUrl"></ion-img>
   </ion-thumbnail>
@@ -8,6 +8,11 @@
     <p class="offer-details">
       <ion-icon name="calendar-outline" color="primary"></ion-icon>
       {{ offer.availableFrom | date: 'dd MMM yyyy' }} – {{ offer.availableTo | date: 'dd MMM yyyy' }}
+    </p>
+    <p class="offer-details" *ngIf="offer.rooms || offer.beds">
+      <ion-icon name="bed-outline" color="primary"></ion-icon>
+      {{ 'capacity.short' | translate: { rooms: offer.rooms || '—', beds: offer.beds || '—' } }}
+      <ng-container *ngIf="offer.roomType"> · {{ 'roomType.' + offer.roomType | translate }}</ng-container>
     </p>
   </ion-label>
 </ion-item>

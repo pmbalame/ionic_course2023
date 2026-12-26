@@ -200,6 +200,20 @@
           <ion-note slot="end">{{ money(o.price) }} / {{ 'entity.perNight' | translate }}</ion-note>
         </ion-item>
       </ion-list>
+      <!-- Ways to pay outside the automatic payments -->
+      <ion-list lines="full" class="block" data-pw="pay-options">
+        <ion-list-header><ion-label>{{ 'payOpt.title' | translate }}</ion-label></ion-list-header>
+        <ion-item>
+          <ion-toggle [(ngModel)]="payOptions.cash" data-pw="pay-cash">{{ 'payOpt.cash' | translate }}</ion-toggle>
+        </ion-item>
+        <ion-item><ion-input [label]="'payOpt.mpesa' | translate" labelPlacement="stacked" inputmode="tel" placeholder="84 123 4567" [(ngModel)]="payOptions.mpesa" data-pw="pay-mpesa"></ion-input></ion-item>
+        <ion-item><ion-input [label]="'payOpt.emola' | translate" labelPlacement="stacked" inputmode="tel" placeholder="86 123 4567" [(ngModel)]="payOptions.emola"></ion-input></ion-item>
+        <ion-item><ion-input [label]="'payOpt.mkesh' | translate" labelPlacement="stacked" inputmode="tel" placeholder="82 123 4567" [(ngModel)]="payOptions.mkesh"></ion-input></ion-item>
+        <ion-item><ion-textarea [label]="'payOpt.bank' | translate" labelPlacement="stacked" rows="2" maxlength="300" [placeholder]="'payOpt.bankPh' | translate" [(ngModel)]="payOptions.bank" data-pw="pay-bank"></ion-textarea></ion-item>
+        <ion-item><ion-textarea [label]="'payOpt.other' | translate" labelPlacement="stacked" rows="2" maxlength="300" [placeholder]="'payOpt.otherPh' | translate" [(ngModel)]="payOptions.other"></ion-textarea></ion-item>
+      </ion-list>
+      <p class="hint">{{ 'payOpt.hint' | translate }}</p>
+
       <ion-button expand="block" class="save" (click)="savePrices()" [disabled]="!pricesLoaded">
         {{ 'entity.savePrices' | translate }}
       </ion-button>

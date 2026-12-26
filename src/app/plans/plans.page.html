@@ -31,7 +31,8 @@
       <span class="pill" [class.pill--premium]="currentPlan === 'premium'">
         {{ (currentPlan === 'premium' ? 'plans.premium' : 'plans.free') | translate }}
       </span>
-      <span *ngIf="currentPlan === 'premium' && until[segment]">{{ 'paywall.until' | translate: { date: (until[segment] | date: 'mediumDate') } }}</span>
+      <span *ngIf="currentPlan === 'premium' && until[segment] && !trial[segment]">{{ 'paywall.until' | translate: { date: (until[segment] | date: 'mediumDate') } }}</span>
+      <span *ngIf="currentPlan === 'premium' && until[segment] && trial[segment]" data-pw="trial">{{ 'paywall.trialUntil' | translate: { date: (until[segment] | date: 'mediumDate') } }}</span>
       <ng-container *ngIf="currentPlan === 'free'">
         <span *ngIf="segment === 'client' && usage.clientBookings">{{ 'plans.usageBookingsYear' | translate: { used: usage.clientBookings.used, limit: usage.clientBookings.limit ?? '∞' } }}</span>
         <span *ngIf="segment === 'entity' && usage.entityOffers">{{ 'paywall.usageOffers' | translate: { used: usage.entityOffers.used, limit: usage.entityOffers.limit ?? '∞' } }}</span>
@@ -85,8 +86,32 @@
       </button>
     </section>
 
+    <!-- Other ways to pay Stay+ (bank, M-Pesa to the Stay+ number...): the team activates it -->
+    <section class="license manual" *ngIf="isAuthenticated && manual.length" data-pw="premium-manual">
+      <h3><ion-icon name="wallet-outline"></ion-icon> {{ 'payOpt.premiumTitle' | translate }}</h3>
+      <p>{{ 'payOpt.premiumHint' | translate: { amount: price(period), plan: ('paywall.' + period) | translate } }}</p>
+      <button type="button" class="manual__row" *ngFor="let m of manual" (click)="paidOutside(m)" [attr.data-pw]="'premium-' + m.id">
+        <ion-icon [name]="manualIcons[m.id]"></ion-icon>
+        <span><strong>{{ ('payOpt.' + m.id) | translate }}</strong><small>{{ m.detail }}</small></span>
+        <ion-icon name="chevron-forward"></ion-icon>
+      </button>
+    </section>
+
+    <!-- Premium bought from a seller: type the license key -->
+    <section class="license" *ngIf="isAuthenticated" data-pw="license">
+      <h3><ion-icon name="key-outline"></ion-icon> {{ 'paywall.licenseTitle' | translate }}</h3>
+      <p>{{ 'paywall.licenseHint' | translate }}</p>
+      <div class="license__row">
+        <input type="text" [(ngModel)]="licenseKey" placeholder="SPLS-XXXX-XXXX-XXXX-XXXX" autocapitalize="characters"
+          autocomplete="off" spellcheck="false" maxlength="40" data-pw="license-input" />
+        <ion-button (click)="onRedeem()" [disabled]="redeeming || !licenseKey.trim()" data-pw="license-go">
+          {{ 'paywall.licenseGo' | translate }}
+        </ion-button>
+      </div>
+    </section>
+
     <button type="button" class="link" (click)="close()" *ngIf="currentPlan === 'free'" data-pw="free">{{ 'paywall.continueFree' | translate }}</button>
-    <p class="free-forever" *ngIf="currentPlan === 'free'">{{ 'paywall.freeForever' | translate }}</p>
+    <p class="free-forever" *ngIf="currentPlan === 'free' || trial[segment]">{{ 'paywall.freeForever' | translate }}</p>
 
     <!-- comparison -->
     <button type="button" class="compare-toggle" (click)="showCompare = !showCompare" data-pw="compare">

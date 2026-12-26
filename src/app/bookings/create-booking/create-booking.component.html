@@ -85,6 +85,30 @@
 
       <p class="cb-total">{{ 'createBooking.guestsTotal' | translate: { count: guestNumber } }}</p>
 
+      <!-- Rooms and beds the host still has free on these dates -->
+      <div class="cb-capacity" *ngIf="hasCapacity" data-pw="capacity">
+        <ion-icon name="bed-outline"></ion-icon>
+        <span *ngIf="occ && occLoaded">
+          {{ 'capacity.freeNow' | translate: { rooms: free.rooms ?? '—', beds: free.beds ?? '—' } }}
+        </span>
+        <span *ngIf="!occ && occLoaded">{{ 'capacity.unknown' | translate }}</span>
+      </div>
+      <div class="cb-guests" *ngIf="countsRooms">
+        <div class="cb-guests-text">
+          <ion-icon name="key-outline"></ion-icon>
+          <strong>{{ 'capacity.roomsWanted' | translate }}</strong>
+        </div>
+        <div class="cb-stepper">
+          <button type="button" class="cb-step" (click)="changeRooms(-1)" [disabled]="rooms <= 1" aria-label="-">
+            <ion-icon name="remove-outline"></ion-icon>
+          </button>
+          <span class="cb-count-input" data-pw="rooms-count">{{ rooms }}</span>
+          <button type="button" class="cb-step" (click)="changeRooms(1)" aria-label="+">
+            <ion-icon name="add-outline"></ion-icon>
+          </button>
+        </div>
+      </div>
+
       <!-- Nights and estimated total -->
       <div class="cb-summary" *ngIf="nights > 0">
         <span>{{ (nights === 1 ? 'createBooking.nightsOne' : 'createBooking.nightsMany') | translate: { count: nights } }}</span>

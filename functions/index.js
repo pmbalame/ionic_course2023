@@ -26,6 +26,9 @@ const { getAuth } = require('firebase-admin/auth');
 const { getStorage } = require('firebase-admin/storage');
 const Busboy = require('busboy');
 const pricing = require('./pricing');
+const capacity = require('./capacity');
+const basicphone = require('./basicphone');
+const licenses = require('./licenses');
 const functions = require('firebase-functions/v1');
 const { defineSecret } = require('firebase-functions/params');
 
@@ -42,6 +45,10 @@ const E2PAYMENTS_CLIENT_ID = defineSecret('E2PAYMENTS_CLIENT_ID');
 const E2PAYMENTS_CLIENT_SECRET = defineSecret('E2PAYMENTS_CLIENT_SECRET');
 const E2PAYMENTS_MPESA_WALLET = defineSecret('E2PAYMENTS_MPESA_WALLET');
 const E2PAYMENTS_EMOLA_WALLET = defineSecret('E2PAYMENTS_EMOLA_WALLET');
+// SMS / USSD for phones without internet (answer "none" to the ones you do not use yet)
+const BASICPHONE_TOKEN = defineSecret('BASICPHONE_TOKEN');
+const SMS_SEND_URL = defineSecret('SMS_SEND_URL');
+const SMS_SEND_KEY = defineSecret('SMS_SEND_KEY');
 
 // Where PaySuite may send the customer back after paying: local tests, this project's
 // Firebase Hosting site, and the entities' own domains (checked in safeReturnUrl).
@@ -93,7 +100,9 @@ function computeAmount(booking, offer) {
     return 0;
   }
   const nights = Math.max(1, Math.ceil((to.getTime() - from.getTime()) / 86400000));
-  return Math.round(pricePerNight * nights * 100) / 100;
+  // When the host counts rooms, the price is per room.
+  const rooms = (Number(offer.rooms) || 0) > 0 ? Math.max(1, Math.floor(Number(booking.rooms) || 1)) : 1;
+  return Math.round(pricePerNight * nights * rooms * 100) / 100;
 }
 
 /*
@@ -212,6 +221,9 @@ async function loadPayableBooking(uid, bookingId) {
   }
   if (booking.paymentStatus === 'paid') {
     throw new HttpError(409, 'Esta reserva já foi paga.');
+  }
+  if (booking.blocked === 'full') {
+    throw new HttpError(409, 'Já não há quartos ou camas livres nessas datas.');
   }
   if (booking.blocked) {
     throw new HttpError(409, 'Esta reserva excede o limite anual do plano grátis e não pode ser paga.');
@@ -543,7 +555,92 @@ function e2Reason(json) {
   return typeof text === 'string' ? text.slice(0, 160) : '';
 }
 
-/** M-Pesa / e-Mola: prompt on the customer's phone, waits for the PIN. */
+/**
+ * Charges a booking by M-Pesa / e-Mola: a prompt appears on the customer's phone (also on
+ * basic phones) and waits for the PIN. Used by the app (payMobile) and by SMS/USSD.
+ * Throws HttpError when it fails; returns { reference, amount } when paid.
+ */
+async function chargeMobile(uid, bookingId, method, msisdn) {
+  const { booking, fullAmount, discount, amount } = await loadPayableBooking(uid, bookingId);
+  // Mobile wallets charge whole meticais.
+  const charge = Math.round(amount);
+
+  let lockRef = db().ref(`paymentLocks/${bookingId}`);
+  const lock = await lockRef.transaction(cur => (cur && Date.now() - Number(cur) < E2_LOCK_MS ? undefined : Date.now()));
+  if (!lock.committed) {
+    throw new HttpError(409, 'Já existe um pagamento em curso para esta reserva. Confirme no telemóvel ou aguarde alguns minutos.');
+  }
+  try {
+    const reference = newReference(bookingId);
+    const record = {
+      uid,
+      bookingId,
+      provider: 'e2payments',
+      method,
+      // only the last 3 digits are kept, the full number is not needed afterwards
+      phoneEnd: msisdn.slice(-3),
+      amount: charge,
+      fullAmount,
+      discountPercent: discount,
+      status: 'pending',
+      snapshot: { placeId: booking.placeId, bookedFrom: booking.bookedFrom, bookedTo: booking.bookedTo },
+      createdAt: ServerValue.TIMESTAMP
+    };
+    await db().ref(`payments/${reference}`).set(record);
+    await db().ref(`bookings/${bookingId}`).update({ paymentStatus: 'pending', paymentReference: reference });
+
+    const wallet = (method === 'emola' ? E2PAYMENTS_EMOLA_WALLET : E2PAYMENTS_MPESA_WALLET).value().trim().replace(/^#/, '');
+    const token = await e2AccessToken();
+
+    let response;
+    let json = null;
+    try {
+      response = await fetch(`${E2_API}/v1/c2b/${E2_PATHS[method]}/${encodeURIComponent(wallet)}`, {
+        method: 'POST',
+        headers: { Authorization: token, 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          client_id: E2PAYMENTS_CLIENT_ID.value().trim(),
+          amount: String(charge),
+          phone: msisdn,
+          reference: reference.slice(0, 20)
+        }),
+        signal: AbortSignal.timeout(E2_WAIT_MS)
+      });
+      json = await response.json().catch(() => null);
+    } catch (e) {
+      // No answer in time: we do not know if the customer paid. Keep it pending and flagged,
+      // an admin checks it in the e2Payments panel with the reference.
+      console.error('[payMobile] no answer from e2Payments', reference, e && e.name);
+      await db().ref(`payments/${reference}`).update({ flag: 'no_answer' });
+      throw new HttpError(504, `Não recebemos a confirmação a tempo. Se o valor foi descontado, contacte o suporte com a referência ${reference}.`);
+    }
+
+    if (response.status === 200 || response.status === 201) {
+      const result = await confirmPaid(reference, record, charge, {
+        e2Id: (json && (json.id || json.transaction_id || (json.response && json.response.transaction_id))) || null
+      });
+      if (result === 'paid' || result === 'already') {
+        return { reference, amount: charge };
+      }
+      throw new HttpError(409, `Pagamento recebido, mas a reserva mudou entretanto. O suporte vai rever (referência ${reference}).`);
+    }
+
+    if (response.status === 401 || response.status === 403) {
+      e2Token = null;
+      console.error('[payMobile] e2Payments refused our credentials or wallet', response.status, e2Reason(json));
+      await markFailed(reference, record, { failReason: 'config' });
+      throw new HttpError(502, 'O serviço de pagamentos não está bem configurado. Contacte o suporte.');
+    }
+
+    console.warn('[payMobile] payment refused', reference, response.status, e2Reason(json));
+    await markFailed(reference, record, { failReason: e2Reason(json) || `http_${response.status}` });
+    throw new HttpError(402, 'O pagamento não foi concluído (saldo insuficiente, PIN errado, pedido recusado ou tempo esgotado). Tente novamente.');
+  } finally {
+    await lockRef.remove().catch(() => undefined);
+  }
+}
+
+/** M-Pesa / e-Mola from the app: prompt on the customer's phone, waits for the PIN. */
 exports.payMobile = functions
   .region(REGION)
   .runWith({
@@ -564,8 +661,6 @@ exports.payMobile = functions
     if (!e2Configured(method)) {
       return fail(res, 503, 'Este método de pagamento ainda não está disponível. Escolha pagar depois / no local.');
     }
-
-    let lockRef = null;
     try {
       const uid = await callerUid(req);
       const msisdn = normalizePhone(phone, method);
@@ -574,87 +669,10 @@ exports.payMobile = functions
           ? 'Número M-Pesa inválido (deve começar por 84 ou 85, 9 dígitos).'
           : 'Número e-Mola inválido (deve começar por 86 ou 87, 9 dígitos).');
       }
-      const { booking, fullAmount, discount, amount } = await loadPayableBooking(uid, bookingId);
-      // Mobile wallets charge whole meticais.
-      const charge = Math.round(amount);
-
-      lockRef = db().ref(`paymentLocks/${bookingId}`);
-      const lock = await lockRef.transaction(cur => (cur && Date.now() - Number(cur) < E2_LOCK_MS ? undefined : Date.now()));
-      if (!lock.committed) {
-        lockRef = null; // not ours: leave it
-        return fail(res, 409, 'Já existe um pagamento em curso para esta reserva. Confirme no telemóvel ou aguarde alguns minutos.');
-      }
-
-      const reference = newReference(bookingId);
-      const record = {
-        uid,
-        bookingId,
-        provider: 'e2payments',
-        method,
-        // only the last 3 digits are kept, the full number is not needed afterwards
-        phoneEnd: msisdn.slice(-3),
-        amount: charge,
-        fullAmount,
-        discountPercent: discount,
-        status: 'pending',
-        snapshot: { placeId: booking.placeId, bookedFrom: booking.bookedFrom, bookedTo: booking.bookedTo },
-        createdAt: ServerValue.TIMESTAMP
-      };
-      await db().ref(`payments/${reference}`).set(record);
-      await db().ref(`bookings/${bookingId}`).update({ paymentStatus: 'pending', paymentReference: reference });
-
-      const wallet = (method === 'emola' ? E2PAYMENTS_EMOLA_WALLET : E2PAYMENTS_MPESA_WALLET).value().trim().replace(/^#/, '');
-      const token = await e2AccessToken();
-
-      let response;
-      let json = null;
-      try {
-        response = await fetch(`${E2_API}/v1/c2b/${E2_PATHS[method]}/${encodeURIComponent(wallet)}`, {
-          method: 'POST',
-          headers: { Authorization: token, 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({
-            client_id: E2PAYMENTS_CLIENT_ID.value().trim(),
-            amount: String(charge),
-            phone: msisdn,
-            reference: reference.slice(0, 20)
-          }),
-          signal: AbortSignal.timeout(E2_WAIT_MS)
-        });
-        json = await response.json().catch(() => null);
-      } catch (e) {
-        // No answer in time: we do not know if the customer paid. Keep it pending and flagged,
-        // an admin checks it in the e2Payments panel with the reference.
-        console.error('[payMobile] no answer from e2Payments', reference, e && e.name);
-        await db().ref(`payments/${reference}`).update({ flag: 'no_answer' });
-        return fail(res, 504, `Não recebemos a confirmação a tempo. Se o valor foi descontado, contacte o suporte com a referência ${reference}.`);
-      }
-
-      if (response.status === 200 || response.status === 201) {
-        const result = await confirmPaid(reference, record, charge, {
-          e2Id: (json && (json.id || json.transaction_id || (json.response && json.response.transaction_id))) || null
-        });
-        if (result === 'paid' || result === 'already') {
-          return res.json({ status: 'success', paid: true, reference, amount: charge });
-        }
-        return fail(res, 409, `Pagamento recebido, mas a reserva mudou entretanto. O suporte vai rever (referência ${reference}).`);
-      }
-
-      if (response.status === 401 || response.status === 403) {
-        e2Token = null;
-        console.error('[payMobile] e2Payments refused our credentials or wallet', response.status, e2Reason(json));
-        await markFailed(reference, record, { failReason: 'config' });
-        return fail(res, 502, 'O serviço de pagamentos não está bem configurado. Contacte o suporte.');
-      }
-
-      console.warn('[payMobile] payment refused', reference, response.status, e2Reason(json));
-      await markFailed(reference, record, { failReason: e2Reason(json) || `http_${response.status}` });
-      return fail(res, 402, 'O pagamento não foi concluído (saldo insuficiente, PIN errado, pedido recusado ou tempo esgotado). Tente novamente.');
+      const paid = await chargeMobile(uid, bookingId, method, msisdn);
+      return res.json({ status: 'success', paid: true, ...paid });
     } catch (err) {
       return sendError(res, err, 'payMobile');
-    } finally {
-      if (lockRef) {
-        await lockRef.remove().catch(() => undefined);
-      }
     }
   });
 
@@ -954,11 +972,387 @@ exports.onBookingCreated = functions
         blocked = 'limit-entity';
       }
     }
+    // Rooms and beds: take them now, or block the booking when they are gone.
+    if (!blocked && booking.placeId) {
+      const taken = await takeCapacity(booking);
+      if (taken && !taken.ok) {
+        blocked = 'full';
+      } else if (taken) {
+        // What was taken, so a cancellation gives back exactly that.
+        await snap.ref.update({ capacityCounted: true, roomsTaken: taken.rooms });
+      }
+    }
     if (blocked) {
       await snap.ref.update({ blocked, blockedAt: ServerValue.TIMESTAMP });
     }
     // The server is the clock: createdAt as the server saw it.
     await snap.ref.update({ serverCreatedAt: ServerValue.TIMESTAMP });
+    return null;
+  });
+
+/**
+ * Adds the booking's rooms and guests to occupancy/{placeId} in ONE transaction, so two
+ * bookings at the same moment cannot both take the last room.
+ * Returns null (offer has no rooms/beds set) or { ok, rooms }.
+ */
+async function takeCapacity(booking) {
+  const offer = (await db().ref(`offered-places/${booking.placeId}`).get()).val();
+  if (!capacity.controlled(offer)) return null;
+  const nights = capacity.nightsOf(booking.bookedFrom, booking.bookedTo);
+  const rooms = bookingRooms(booking, offer);
+  const guests = Math.max(1, Number(booking.guestNumber) || 1);
+  let ok = false;
+  await db().ref(`occupancy/${booking.placeId}`).transaction(occ => {
+    ok = capacity.fits(offer, occ, nights, rooms, guests);
+    if (!ok) return; // abort: nothing changes
+    return capacity.dropBefore(capacity.addUse(occ, nights, rooms, guests, 1), capacity.dayKey(new Date(Date.now() - 86400000)));
+  });
+  return { ok, rooms };
+}
+
+/** Rooms a booking takes: what it asked for, at least 1 when the offer counts rooms. */
+function bookingRooms(booking, offer) {
+  return (Number(offer && offer.rooms) || 0) > 0 ? Math.max(1, Math.floor(Number(booking.rooms) || 1)) : 0;
+}
+
+/** A cancelled (deleted) booking gives its rooms and beds back. */
+exports.onBookingDeleted = functions
+  .region(REGION)
+  .database.ref('/bookings/{bookingId}')
+  .onDelete(async snap => {
+    const booking = snap.val() || {};
+    if (!booking.capacityCounted || !booking.placeId) return null;
+    const nights = capacity.nightsOf(booking.bookedFrom, booking.bookedTo);
+    const guests = Math.max(1, Number(booking.guestNumber) || 1);
+    await db().ref(`occupancy/${booking.placeId}`).transaction(occ =>
+      capacity.addUse(occ, nights, Number(booking.roomsTaken) || 0, guests, -1));
+    return null;
+  });
+
+/**
+ * 90 days of Premium for free, once: only when the account has never had a plan.
+ * After that it simply goes back to the free plan (with ads), which never ends.
+ */
+async function grantTrial(id, kind) {
+  const until = pricing.extendUntil('', pricing.TRIAL_DAYS);
+  const res = await db().ref(`subscriptions/${id}`).transaction(cur => {
+    if (cur) return; // already has (or had) a plan: no trial
+    return { plan: 'premium', kind, until, trial: true, createdAt: new Date().toISOString() };
+  });
+  return res.committed;
+}
+
+/** Every new account (client) starts with the trial. */
+exports.onUserCreated = functions
+  .region(REGION)
+  .auth.user()
+  .onCreate(async user => {
+    await grantTrial(user.uid, 'client');
+    return null;
+  });
+
+/** A new entity starts with the trial too: one entity trial per owner. */
+exports.onEntityCreated = functions
+  .region(REGION)
+  .database.ref('/entities/{entityId}')
+  .onCreate(async (snap, context) => {
+    const owner = (snap.val() || {}).ownerUid;
+    if (!owner) return null;
+    const first = await db().ref(`trials/${owner}/entity`).transaction(cur => (cur ? undefined : context.params.entityId));
+    if (first.committed) await grantTrial(context.params.entityId, 'entity');
+    return null;
+  });
+
+/* ------------------------------------------------------------------ */
+/* 4a) Premium by license key (paid to the seller outside the app)      */
+/* ------------------------------------------------------------------ */
+const LICENSE_TRIES_PER_HOUR = 10;
+
+async function isAdminUid(uid) {
+  return (await db().ref(`roles/${uid}`).get()).val() === 'admin';
+}
+
+/**
+ * Admin: create keys ({ action: 'create', kind, days, count, note } -> { keys }),
+ * or list them ({ action: 'list' } -> { licenses }: never the keys themselves, only the last 4 characters).
+ */
+exports.licenseAdmin = functions
+  .region(REGION)
+  .https.onRequest(async (req, res) => {
+    if (cors(req, res)) return;
+    if (req.method !== 'POST') return fail(res, 405, 'Use POST.');
+    try {
+      const uid = await callerUid(req);
+      if (!(await isAdminUid(uid))) return fail(res, 403, 'Só administradores.');
+      const body = req.body || {};
+      if (body.action === 'list') {
+        const all = (await db().ref('licenseKeys').orderByChild('createdAt').limitToLast(200).get()).val() || {};
+        const list = Object.values(all).map(k => ({
+          kind: k.kind, days: k.days, note: k.note || '', last4: k.last4, createdAt: k.createdAt,
+          usedAt: k.usedAt || null, subjectId: k.subjectId || null, revoked: !!k.revoked
+        })).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+        return res.json({ status: 'success', licenses: list });
+      }
+      if (body.action !== 'create') return fail(res, 400, 'Acção inválida.');
+      const spec = licenses.checkCreate(body);
+      if (typeof spec === 'string') return fail(res, 400, spec);
+      const keys = [];
+      const updates = {};
+      const createdAt = new Date().toISOString();
+      for (let i = 0; i < spec.count; i++) {
+        const key = licenses.makeKey();
+        keys.push(key);
+        updates[licenses.hashKey(key)] = { kind: spec.kind, days: spec.days, note: spec.note, last4: key.slice(-4), createdAt, createdBy: uid };
+      }
+      await db().ref('licenseKeys').update(updates);
+      return res.json({ status: 'success', keys, kind: spec.kind, days: spec.days });
+    } catch (err) {
+      return sendError(res, err, 'licenseAdmin');
+    }
+  });
+
+/** Customer: { key } -> Premium for the key's days (client: the caller; entity: the entity he owns). */
+exports.redeemLicense = functions
+  .region(REGION)
+  .https.onRequest(async (req, res) => {
+    if (cors(req, res)) return;
+    if (req.method !== 'POST') return fail(res, 405, 'Use POST.');
+    try {
+      const uid = await callerUid(req);
+      // a few tries per hour, so keys cannot be guessed
+      const hour = new Date().toISOString().slice(0, 13).replace(/\D/g, '');
+      const tries = await db().ref(`licenseTries/${uid}/${hour}`).transaction(n => (Number(n) || 0) + 1);
+      if (tries.snapshot.val() > LICENSE_TRIES_PER_HOUR) return fail(res, 429, 'Demasiadas tentativas. Tente de novo dentro de uma hora.');
+
+      const key = licenses.normKey((req.body || {}).key);
+      if (!key) return fail(res, 400, 'Chave inválida. Confira as letras e os números (ex.: SPLS-7K4Q-X9TD-2MRB-H6WF).');
+      const ref = db().ref(`licenseKeys/${licenses.hashKey(key)}`);
+      const found = (await ref.get()).val();
+      if (!found || found.revoked) return fail(res, 404, 'Chave desconhecida. Confira a chave ou contacte o vendedor.');
+      if (found.usedAt) return fail(res, 409, 'Esta chave já foi usada.');
+      const subjectId = found.kind === 'entity' ? await ownedEntityId(uid) : uid;
+      if (!subjectId) return fail(res, 409, 'Esta chave é para entidades: crie primeiro a sua entidade em «A minha entidade».');
+
+      // use it exactly once, even if two people type it at the same moment
+      const useId = crypto.randomBytes(8).toString('hex');
+      const tx = await ref.transaction(cur => {
+        if (!cur) return cur; // first run has no data yet: the database retries with the real value
+        if (cur.usedAt || cur.revoked) return; // abort
+        return { ...cur, usedAt: new Date().toISOString(), usedBy: uid, subjectId, useId };
+      });
+      const after = tx.snapshot.val();
+      if (!tx.committed || !after || after.useId !== useId) return fail(res, 409, 'Esta chave já foi usada.');
+
+      let until = '';
+      await db().ref(`subscriptions/${subjectId}`).transaction(cur => {
+        const running = cur && cur.plan === 'premium' && cur.until && new Date(cur.until).getTime() > Date.now();
+        until = pricing.extendUntil(running ? cur.until : '', found.days);
+        return { ...(cur || {}), plan: 'premium', kind: found.kind, until, trial: false, updatedAt: new Date().toISOString(), lastLicense: found.last4 };
+      });
+      return res.json({ status: 'success', kind: found.kind, days: found.days, until });
+    } catch (err) {
+      return sendError(res, err, 'redeemLicense');
+    }
+  });
+
+/* ------------------------------------------------------------------ */
+/* 4a') Paid outside the app (cash, the host's own M-Pesa number, bank) */
+/* ------------------------------------------------------------------ */
+const MANUAL_METHODS = ['cash', 'mpesa', 'emola', 'mkesh', 'bank', 'other'];
+
+/**
+ * The host (owner of the booking's entity, or of the offer) or an admin says the money arrived:
+ * { bookingId, method, note? } -> booking paid. { bookingId, reject: true } -> back to 'unpaid'.
+ * Only the server may set 'paid' (database rules), so the customer cannot mark it alone.
+ */
+exports.confirmManualPayment = functions
+  .region(REGION)
+  .https.onRequest(async (req, res) => {
+    if (cors(req, res)) return;
+    if (req.method !== 'POST') return fail(res, 405, 'Use POST.');
+    try {
+      const uid = await callerUid(req);
+      const { bookingId, method, note, reject } = req.body || {};
+      if (typeof bookingId !== 'string' || !/^[\w-]{1,64}$/.test(bookingId)) return fail(res, 400, 'Reserva inválida.');
+      const ref = db().ref(`bookings/${bookingId}`);
+      const booking = (await ref.get()).val();
+      if (!booking) return fail(res, 404, 'Reserva não encontrada.');
+      const place = (await db().ref(`offered-places/${booking.placeId}`).get()).val() || {};
+      const entityId = booking.entityId || place.entityId;
+      const entityOwner = entityId ? (await db().ref(`entities/${entityId}/ownerUid`).get()).val() : null;
+      const allowed = uid === place.userId || (entityOwner && uid === entityOwner) || (await isAdminUid(uid));
+      if (!allowed) return fail(res, 403, 'Só o anfitrião desta oferta pode confirmar o pagamento.');
+      if (booking.paymentStatus === 'paid') return fail(res, 409, 'Esta reserva já está paga.');
+      if (reject) {
+        await ref.update({ paymentStatus: 'unpaid', manualMethod: null, manualRejectedAt: new Date().toISOString() });
+        return res.json({ status: 'success', paymentStatus: 'unpaid' });
+      }
+      const m = MANUAL_METHODS.includes(method) ? method : booking.manualMethod;
+      if (!MANUAL_METHODS.includes(m)) return fail(res, 400, 'Forma de pagamento inválida.');
+      const reference = `MAN-${bookingId.slice(-6).toUpperCase()}-${Date.now().toString(36).toUpperCase()}`;
+      await db().ref(`payments/${reference}`).set({
+        bookingId, userId: booking.userId, entityId: entityId || null, amount: computeAmount(booking, place),
+        method: m, manual: true, confirmedBy: uid, note: String(note || '').slice(0, 200),
+        status: 'paid', createdAt: ServerValue.TIMESTAMP, paidAt: ServerValue.TIMESTAMP
+      });
+      await ref.update({ paymentStatus: 'paid', paidAt: ServerValue.TIMESTAMP, paymentReference: reference, manualMethod: m });
+      return res.json({ status: 'success', paymentStatus: 'paid', reference });
+    } catch (err) {
+      return sendError(res, err, 'confirmManualPayment');
+    }
+  });
+
+/* ------------------------------------------------------------------ */
+/* 4b) Phones without internet: SMS and USSD (logic in basicphone.js)   */
+/* ------------------------------------------------------------------ */
+const PHONE_MAX_PER_HOUR = 30;
+
+function phoneStore() {
+  return basicphone.firebaseStore({
+    db, ServerValue, salt: PROJECT_ID, freeClientBookings: FREE_CLIENT_BOOKINGS_PER_YEAR, isPremium
+  });
+}
+
+/** The gateway must call us with ?token=<BASICPHONE_TOKEN>. */
+function gatewayAllowed(req) {
+  const want = String(BASICPHONE_TOKEN.value() || '').trim();
+  const got = String(req.query.token || req.get('x-stayplus-token') || '');
+  if (!want || want === 'none' || got.length !== want.length) return false;
+  return crypto.timingSafeEqual(Buffer.from(got), Buffer.from(want));
+}
+
+/** At most 30 messages / USSD steps per phone per hour. */
+async function phoneRateOk(phone) {
+  const hour = new Date().toISOString().slice(0, 13).replace(/\D/g, '');
+  const res = await db().ref(`phoneRate/${basicphone.phoneUid(phone, PROJECT_ID)}/${hour}`).transaction(n => (Number(n) || 0) + 1);
+  return res.snapshot.val() <= PHONE_MAX_PER_HOUR;
+}
+
+/** First field that is set: gateways name them differently. */
+function pick(body, names) {
+  for (const n of names) if (body && body[n] !== undefined && body[n] !== null && body[n] !== '') return String(body[n]);
+  return '';
+}
+
+/**
+ * Sends one SMS (confirmations after a payment). SMS_SEND_URL is either
+ *   africastalking:<username>   (SMS_SEND_KEY = API key), or
+ *   https://your-gateway/send   (gets JSON { to, message } with "Authorization: Bearer SMS_SEND_KEY").
+ */
+async function sendSms(to, message) {
+  const url = String(SMS_SEND_URL.value() || '').trim();
+  const key = String(SMS_SEND_KEY.value() || '').trim();
+  if (!url || url === 'none') return false;
+  const phone = '+' + basicphone.cleanPhone(to);
+  try {
+    if (url.startsWith('africastalking:')) {
+      const r = await fetch('https://api.africastalking.com/version1/messaging', {
+        method: 'POST',
+        headers: { apiKey: key, Accept: 'application/json', 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({ username: url.slice(15), to: phone, message }).toString(),
+        signal: AbortSignal.timeout(15000)
+      });
+      return r.ok;
+    }
+    if (!url.startsWith('https://')) return false;
+    const r = await fetch(url, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ to: phone, message }),
+      signal: AbortSignal.timeout(15000)
+    });
+    return r.ok;
+  } catch (e) {
+    console.warn('[sendSms] not sent', e && e.name);
+    return false;
+  }
+}
+
+/**
+ * Incoming SMS. The answer goes back in the response (plain text; ?format=twiml or ?format=json
+ * for gateways that need it). With ?send=1 it is sent with sendSms instead (e.g. Africa's Talking).
+ */
+exports.smsIncoming = functions
+  .region(REGION)
+  .runWith({ secrets: [BASICPHONE_TOKEN, SMS_SEND_URL, SMS_SEND_KEY] })
+  .https.onRequest(async (req, res) => {
+    if (!gatewayAllowed(req)) return res.status(403).send('forbidden');
+    const body = { ...(req.query || {}), ...(req.body || {}) };
+    const phone = pick(body, ['from', 'From', 'phoneNumber', 'msisdn', 'sender', 'phone']);
+    const text = pick(body, ['text', 'Text', 'message', 'Body', 'body', 'content']).slice(0, 320);
+    let reply = '';
+    try {
+      reply = (await phoneRateOk(phone))
+        ? await basicphone.handleSms(phoneStore(), phone, text)
+        : 'Muitas mensagens. Tente de novo dentro de uma hora.';
+    } catch (err) {
+      console.error('[smsIncoming]', err);
+      reply = 'Erro no servico Stay+. Tente de novo mais tarde.';
+    }
+    reply = reply.slice(0, 459); // three SMS at most
+    if (req.query.send === '1') {
+      await sendSms(phone, reply);
+      return res.status(200).send('');
+    }
+    if (req.query.format === 'twiml') {
+      const esc = reply.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      return res.type('text/xml').send(`<?xml version="1.0" encoding="UTF-8"?><Response><Message>${esc}</Message></Response>`);
+    }
+    if (req.query.format === 'json') return res.json({ to: phone, reply });
+    return res.type('text/plain').send(reply);
+  });
+
+/** USSD menu (Africa's Talking style: sessionId, phoneNumber, text -> "CON ..." / "END ..."). */
+exports.ussd = functions
+  .region(REGION)
+  .runWith({ secrets: [BASICPHONE_TOKEN] })
+  .https.onRequest(async (req, res) => {
+    if (!gatewayAllowed(req)) return res.status(403).send('forbidden');
+    const body = { ...(req.query || {}), ...(req.body || {}) };
+    const phone = pick(body, ['phoneNumber', 'msisdn', 'from', 'phone']);
+    const text = pick(body, ['text', 'input', 'ussdString']).slice(0, 200);
+    let reply;
+    try {
+      reply = (await phoneRateOk(phone))
+        ? await basicphone.handleUssd(phoneStore(), phone, text)
+        : 'END Muitos pedidos. Tente de novo dentro de uma hora.';
+    } catch (err) {
+      console.error('[ussd]', err);
+      reply = 'END Erro no servico Stay+. Tente mais tarde.';
+    }
+    return res.type('text/plain').send(reply.slice(0, 182));
+  });
+
+/** A payment asked by SMS/USSD: runs the M-Pesa / e-Mola prompt and texts the result. */
+exports.onPhonePayJob = functions
+  .region(REGION)
+  .runWith({
+    secrets: [E2PAYMENTS_CLIENT_ID, E2PAYMENTS_CLIENT_SECRET, E2PAYMENTS_MPESA_WALLET, E2PAYMENTS_EMOLA_WALLET, SMS_SEND_URL, SMS_SEND_KEY],
+    timeoutSeconds: 240
+  })
+  .database.ref('/phonePayJobs/{jobId}')
+  .onCreate(async snap => {
+    const job = snap.val() || {};
+    let message;
+    try {
+      if (!e2Configured(job.method)) throw new HttpError(503, 'Pagamento por telemovel ainda nao disponivel. Pague no local.');
+      const paid = await chargeMobile(job.uid, job.bookingId, job.method, job.msisdn);
+      message = `Stay+: pagamento de ${paid.amount} MT recebido. Reserva ${job.ref} confirmada. Ref ${paid.reference}`;
+    } catch (err) {
+      message = `Stay+: reserva ${job.ref} nao paga. ${err instanceof HttpError ? err.message : 'Tente de novo.'}`;
+      if (!(err instanceof HttpError)) console.error('[onPhonePayJob]', err);
+    }
+    await sendSms(job.phone, message.slice(0, 300));
+    await snap.ref.remove();
+    return null;
+  });
+
+/** New offers get their SMS code at once (offers made before get one when first listed). */
+exports.onOfferCreated = functions
+  .region(REGION)
+  .database.ref('/offered-places/{placeId}')
+  .onCreate(async (snap, context) => {
+    await phoneStore().codeFor(context.params.placeId, snap.val() || {});
     return null;
   });
 

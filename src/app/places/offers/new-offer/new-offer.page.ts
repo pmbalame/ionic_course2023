@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { switchMap } from 'rxjs/operators';
 
+import { BED_TYPES, ROOM_TYPES } from '../../room-types';
 import { PlacesService } from '../../places.service';
 import { PlaceLocation } from '../../location.model';
 import { EntityService } from '../../../shared/saas/entity.service';
@@ -46,6 +47,8 @@ function addDays(day: string, days: number): string {
   styleUrls: ['./new-offer.page.scss'],
 })
 export class NewOfferPage implements OnInit {
+  readonly roomTypes = ROOM_TYPES;
+  readonly bedTypes = BED_TYPES;
   form!: FormGroup;
   submitted = false;
   today = isoDay(new Date());
@@ -88,6 +91,11 @@ export class NewOfferPage implements OnInit {
         validators: [Validators.required, Validators.min(1)]
       }),
       rentalType: new FormControl('short_stay', { validators: [Validators.required] }),
+      // Rooms and beds (empty = not controlled)
+      rooms: new FormControl<number | null>(null, { validators: [Validators.min(0), Validators.max(10000)] }),
+      beds: new FormControl<number | null>(null, { validators: [Validators.min(0), Validators.max(20000)] }),
+      roomType: new FormControl<string>(''),
+      bedType: new FormControl<string>(''),
       dateFrom: new FormControl(this.today, { validators: [Validators.required] }),
       dateTo: new FormControl(addDays(this.today, 30), { validators: [Validators.required] }),
       location: new FormControl<PlaceLocation | null>(null, { validators: [Validators.required] }),
@@ -180,7 +188,11 @@ export class NewOfferPage implements OnInit {
               uploadRes.imageUrl,
               v.rentalType,
               entity.id,
-              currencyOf(entity)
+              currencyOf(entity),
+              Math.floor(+v.rooms || 0),
+              Math.floor(+v.beds || 0),
+              v.roomType || '',
+              v.bedType || ''
             )
           )
         )

@@ -60,6 +60,10 @@
                   <ion-icon name="time-outline"></ion-icon>
                   {{ 'checkout.pending' | translate }}
                 </p>
+                <p *ngIf="booking.paymentStatus === 'awaiting'" class="awaiting" data-pw="awaiting">
+                  <ion-icon name="hourglass-outline"></ion-icon>
+                  {{ 'payOpt.awaiting' | translate: { method: ('payOpt.' + booking.manualMethod) | translate } }}
+                </p>
                 <p *ngIf="$any(booking).paymentStatus === 'failed'">
                   <ion-icon name="alert-circle-outline"></ion-icon>
                   {{ 'checkout.failed' | translate }}
@@ -88,7 +92,7 @@
                 {{ 'checkout.paid' | translate }}
               </ion-badge>
               <ion-badge slot="end" color="medium" *ngIf="booking.blocked">{{ 'bookings.blocked' | translate }}</ion-badge>
-              <ion-button slot="end" size="small" *ngIf="$any(booking).paymentStatus !== 'paid' && !booking.blocked"
+              <ion-button slot="end" size="small" *ngIf="booking.paymentStatus !== 'paid' && booking.paymentStatus !== 'awaiting' && !booking.blocked"
                 (click)="pay(booking.id)">
                 {{ 'checkout.payNow' | translate }}
               </ion-button>

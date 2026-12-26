@@ -36,6 +36,18 @@ export interface PurchaseResult {
   extra?: number;
 }
 
+/** A license key as the admin list shows it. */
+export interface LicenseRow {
+  kind: SubscriberKind;
+  days: number;
+  note: string;
+  last4: string;
+  createdAt: string;
+  usedAt: string | null;
+  subjectId: string | null;
+  revoked: boolean;
+}
+
 interface Dated {
   createdAt?: string;
   bookedFrom?: string;
@@ -263,6 +275,22 @@ export class PlanService {
     return res;
   }
 
+  /** Premium by license key (bought from a seller). Refreshes the plan when it worked. */
+  async redeemLicense(key: string): Promise<{ kind: SubscriberKind; days: number; until: string }> {
+    const res = await this.callFunction<{ kind: SubscriberKind; days: number; until: string }>('redeemLicense', { key });
+    await this.refresh();
+    return res;
+  }
+
+  /** Admin: create license keys, or list them (the list never has the keys, only the last 4 characters). */
+  createLicenses(kind: SubscriberKind, days: number, count: number, note: string): Promise<{ keys: string[] }> {
+    return this.callFunction('licenseAdmin', { action: 'create', kind, days, count, note });
+  }
+
+  listLicenses(): Promise<{ licenses: LicenseRow[] }> {
+    return this.callFunction('licenseAdmin', { action: 'list' });
+  }
+
   /** Rewarded ad, step 1: the server notes the start. */
   adStart(): Promise<{ nonce: string; watchSeconds: number; leftToday: number }> {
     return this.callFunction('adReward', { action: 'start' });
@@ -271,6 +299,12 @@ export class PlanService {
   /** Rewarded ad, step 2: after watching, +1 booking. */
   adClaim(nonce: string): Promise<{ granted: number; extra: number; leftToday: number }> {
     return this.callFunction('adReward', { action: 'claim', nonce });
+  }
+
+  /** Is the running Premium the free 90-day trial? */
+  async isTrial(id: string): Promise<boolean> {
+    const sub = await this.getSubscription(id);
+    return activePlan(sub) === 'premium' && !!sub?.trial;
   }
 
   /** End of the current Premium ('' = none or no end). */

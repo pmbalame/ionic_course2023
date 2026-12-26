@@ -175,6 +175,7 @@ export class EntityService {
       currency: values.currency ?? currencyOf(current),
       services: values.services ?? current?.services ?? {},
       domains: current?.domains ?? [],
+      payOptions: values.payOptions ?? current?.payOptions ?? {},
       ratingAvg: current?.ratingAvg ?? 0,
       ratingCount: current?.ratingCount ?? 0,
       createdAt: current?.createdAt ?? now,

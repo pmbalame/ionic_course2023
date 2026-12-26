@@ -19,6 +19,7 @@ interface BookingData {
   placeTitle: string;
   userId: string;
   paymentStatus?: string;
+  manualMethod?: string;
   includeMeals?: boolean;
   includeEvents?: boolean;
   includeHistoricTours?: boolean;
@@ -55,6 +56,8 @@ export interface BookingMeta {
   promoId?: string;
   /** Currency of the booked place. */
   currency?: string;
+  /** Rooms asked for (0 when the place does not count rooms). */
+  rooms?: number;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -124,7 +127,9 @@ export class BookingService {
             // promotion won in a raffle / premium discount (checked again by the payment function)
             discountPercent: meta.discountPercent || 0,
             promoId: meta.promoId || '',
-            currency: meta.currency || 'MZN'
+            currency: meta.currency || 'MZN',
+            rooms: meta.rooms || 0,
+            channel: 'app'
           }
         );
       }),
@@ -223,7 +228,8 @@ export class BookingService {
                 bookingData[key].entityId || '',
                 Number(bookingData[key].discountPercent) || 0,
                 bookingData[key].blocked || '',
-                bookingData[key].currency || 'MZN'
+                bookingData[key].currency || 'MZN',
+                bookingData[key].manualMethod || ''
               )
             );
           }

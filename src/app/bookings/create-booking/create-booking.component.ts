@@ -13,6 +13,8 @@ import { applyDiscount, Promotion, PromotionService, totalDiscount } from '../..
 import { firstValueFrom } from 'rxjs';
 import { EntityService } from '../../shared/saas/entity.service';
 import { ServiceId, servicesMap } from '../../shared/saas/entity.model';
+import { controlled, freeFor, nightsOf, Occupancy } from '../../shared/saas/capacity.logic';
+import { OccupancyService } from '../../shared/saas/occupancy.service';
 
 /** Used when a place has no "maxGuests" field (groups are welcome). */
 const DEFAULT_MAX_GUESTS = 50;
@@ -69,8 +71,43 @@ export class CreateBookingComponent implements OnInit {
     private auth: AuthService,
     private plans: PlanService,
     private promotions: PromotionService,
-    private entities: EntityService
+    private entities: EntityService,
+    private occupancy: OccupancyService
   ) {}
+
+  /* ---------------------------- rooms and beds ---------------------------- */
+
+  /** Nights already taken (null = could not be read, e.g. offline). */
+  occ: Occupancy | null = null;
+  occLoaded = false;
+  /** Rooms the guest wants (only when the place counts rooms). */
+  rooms = 1;
+
+  /** Does the host control rooms / beds for this place? */
+  get hasCapacity(): boolean {
+    return controlled(this.selectedPlace);
+  }
+
+  get countsRooms(): boolean {
+    return (Number(this.selectedPlace && this.selectedPlace.rooms) || 0) > 0;
+  }
+
+  /** Free rooms and beds on every night of the chosen dates (null = not controlled). */
+  get free(): { rooms: number | null; beds: number | null } {
+    return freeFor(this.selectedPlace, this.occ, nightsOf(this.dateFrom, this.dateTo));
+  }
+
+  changeRooms(step: number) {
+    const max = this.free.rooms ?? (Number(this.selectedPlace?.rooms) || 1);
+    this.rooms = Math.min(Math.max(1, this.rooms + step), Math.max(1, max));
+  }
+
+  private async loadOccupancy() {
+    if (this.hasCapacity && this.selectedPlace?.id) {
+      this.occ = await this.occupancy.load(this.selectedPlace.id);
+    }
+    this.occLoaded = true;
+  }
 
   /** Services of the provider (meals, events, ratings... can be switched off). */
   on: Record<ServiceId, boolean> = servicesMap(null);
@@ -101,6 +138,7 @@ export class CreateBookingComponent implements OnInit {
 
   ngOnInit() {
     this.loadDiscounts();
+    this.loadOccupancy();
     const place = this.selectedPlace || {};
     const maxGuests = Number(place.maxGuests);
     this.maxGuests = maxGuests >= 1 ? Math.floor(maxGuests) : DEFAULT_MAX_GUESTS;
@@ -156,7 +194,8 @@ export class CreateBookingComponent implements OnInit {
   /** Price per night x nights (the server calculates the real amount again). */
   get estimatedTotal(): number {
     const price = Number(this.selectedPlace && this.selectedPlace.price);
-    return price > 0 ? price * this.nights : 0;
+    // per room when the host counts rooms (same rule as the server)
+    return price > 0 ? price * this.nights * (this.countsRooms ? this.rooms : 1) : 0;
   }
 
   onFromChange(value: string) {
@@ -228,6 +267,19 @@ export class CreateBookingComponent implements OnInit {
     if (this.guestNumber > this.maxGuests) {
       return 'createBooking.hintGuests';
     }
+    // Rooms and beds (only when they could be read; offline the server checks later)
+    if (this.hasCapacity && this.occ) {
+      const f = this.free;
+      if ((f.rooms !== null && f.rooms < 1) || (f.beds !== null && f.beds < 1)) {
+        return 'capacity.full';
+      }
+      if (f.rooms !== null && this.countsRooms && this.rooms > f.rooms) {
+        return 'capacity.noRooms';
+      }
+      if (f.beds !== null && this.guestNumber > f.beds) {
+        return 'capacity.noBeds';
+      }
+    }
     return '';
   }
 
@@ -276,7 +328,7 @@ export class CreateBookingComponent implements OnInit {
           includeHistoricTours: this.includeHistoricTours
         },
         { ...this.guests },
-        { entityId, discountPercent: this.discountPercent, promoId: promo ? promo.id : '', currency: this.selectedPlace.currency || 'MZN' }
+        { entityId, discountPercent: this.discountPercent, promoId: promo ? promo.id : '', currency: this.selectedPlace.currency || 'MZN', rooms: this.countsRooms ? this.rooms : 0 }
       )
       .pipe(
         // the ID / passport number is stored privately, outside bookings/
@@ -326,7 +378,7 @@ export class CreateBookingComponent implements OnInit {
     await this.modalCtrl.dismiss({ bookingId }, 'booked');
 
     if (payNow) {
-      this.paysuite.startPayment(bookingId, this.selectedPlace.currency || 'MZN');
+      this.paysuite.startPayment(bookingId, this.selectedPlace.currency || 'MZN', this.selectedPlace.entityId || '');
     } else {
       await this.router.navigateByUrl('/bookings');
       if (!this.on.ratings) {

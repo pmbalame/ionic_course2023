@@ -559,7 +559,8 @@
     "discount": "Desconto aplicado: {{percent}}%",
     "blocked": "Bloqueada",
     "blocked_limit-client": "Excede o seu limite anual de reservas do plano grátis. Passe ao Premium para a manter.",
-    "blocked_limit-entity": "A entidade atingiu o limite anual do plano grátis. Contacte-a pelo chat."
+    "blocked_limit-entity": "A entidade atingiu o limite anual do plano grátis. Contacte-a pelo chat.",
+    "blocked_full": "Já não havia quartos ou camas livres nessas datas. Escolha outras datas."
   },
   "saas": {
     "poweredBy": "Powered by",
@@ -630,7 +631,8 @@
       "education": "Educação",
       "faith": "Comunidade de fé",
       "authorities": "Autoridades",
-      "historic": "Património histórico"
+      "historic": "Património histórico",
+      "sms": "SMS e USSD (telemóveis sem internet)"
     },
     "currency": "Moeda",
     "currencyHint": "Os preços das suas ofertas são mostrados nesta moeda. Pagamentos M-Pesa / e-Mola só em meticais (MZN); noutras moedas o cliente paga no local.",
@@ -894,7 +896,22 @@
     "place_place": "Detalhe do alojamento",
     "place_bookings": "Reservas",
     "place_content": "Conteúdos",
-    "domainsHint": "Domínios próprios: adicione cada um em Firebase Console > Hosting > Adicionar domínio personalizado e em Authentication > Definições > Domínios autorizados, e envie os registos DNS à entidade."
+    "domainsHint": "Domínios próprios: adicione cada um em Firebase Console > Hosting > Adicionar domínio personalizado e em Authentication > Definições > Domínios autorizados, e envie os registos DNS à entidade.",
+    "licTitle": "Chaves de licença",
+    "licHint": "Para quem paga fora da app: crie uma chave, entregue-a ao cliente e ele introduz-a em Planos. Cada chave só funciona uma vez.",
+    "licKind": "Para",
+    "licDays": "Duração",
+    "licDaysN": "{{n}} dias (~{{months}} meses)",
+    "licCount": "Quantidade",
+    "licNote": "Nota (cliente, recibo…)",
+    "licCreate": "Criar chaves",
+    "licShownOnce": "Copie agora: as chaves só aparecem esta vez.",
+    "licCopy": "Copiar todas",
+    "licCopied": "Copiadas",
+    "licKey": "Chave",
+    "licState": "Estado",
+    "licUsed": "Usada em",
+    "licFree": "Por usar"
   },
   "checkout": {
     "payNow": "Pagar agora",
@@ -986,10 +1003,15 @@
     "houseAdText": "Praias, lodges e casas de hóspedes de confiança, pagos com M-Pesa ou e-Mola.",
     "rowApi": "API Power BI · Primavera · DHIS2",
     "featureLocked": "{{name}} faz parte do Premium.",
-    "freeForever": "Sem prazo: o plano grátis nunca expira. Inclui pesquisa, reservas dentro do limite, Saúde, Autoridades e Serviços Locais.",
+    "freeForever": "As contas novas começam com 90 dias de Premium grátis. Depois, o plano grátis nunca expira: inclui pesquisa, reservas dentro do limite, Saúde, Autoridades e Serviços Locais.",
     "rowGuides": "Guias: eventos, emprego, educação, fé, património, realojamento",
     "rowEssentials": "Saúde, Autoridades e Serviços Locais",
-    "rowReports": "Relatórios completos"
+    "rowReports": "Relatórios completos",
+    "trialUntil": "Premium grátis (teste de 90 dias) até {{date}}",
+    "licenseTitle": "Tem uma chave de licença?",
+    "licenseHint": "Pagou ao vendedor (M-Pesa, transferência ou em dinheiro)? Introduza aqui a chave que recebeu para activar o Premium.",
+    "licenseGo": "Activar",
+    "licenseOk": "Premium activado por {{days}} dias, até {{date}}."
   },
   "integrations": {
     "title": "Integrações",
@@ -1097,5 +1119,89 @@
       "historic": "Património Histórico",
       "relocation": "O Pacote de Realojamento"
     }
+  },
+  "capacity": {
+    "section": "Quartos e camas",
+    "hint": "Cada oferta é um tipo de quarto (ex.: 10 quartos duplos). Indique quantos quartos e camas tem: a Stay+ não deixa reservar mais do que está livre em cada noite. Tem outro tipo de quarto? Publique outra oferta.",
+    "rooms": "Quartos",
+    "beds": "Camas",
+    "err": "Número inválido.",
+    "short": "{{rooms}} quartos · {{beds}} camas",
+    "freeNow": "Livres nestas datas: {{rooms}} quartos · {{beds}} camas",
+    "unknown": "Sem internet: a disponibilidade é confirmada quando a reserva chegar ao servidor.",
+    "roomsWanted": "Quartos",
+    "full": "Já não há lugar nessas datas. Escolha outras datas.",
+    "noRooms": "Não há tantos quartos livres nessas datas.",
+    "noBeds": "Não há camas livres para tantas pessoas nessas datas.",
+    "title": "Ocupação",
+    "notSet": "Quartos e camas por definir",
+    "notSetHint": "Indique quantos quartos e camas tem para a Stay+ controlar a ocupação e evitar reservas a mais.",
+    "freeTonight": "{{n}} livres hoje",
+    "nextNights": "Próximas {{n}} noites",
+    "fullShort": "Cheio",
+    "freeShort": "{{rooms}} q · {{beds}} c livres",
+    "edit": "Editar oferta, quartos e camas",
+    "roomType": "Tipo de quarto",
+    "bedType": "Tipo de cama",
+    "notSaid": "Não indicar"
+  },
+  "basicPhone": {
+    "detailHint": "Sem smartphone? Envie SMS «VER {{code}}» para ver, ou «RESERVAR {{code}} dia noites pessoas» para reservar (ex.: RESERVAR {{code}} 05/01 2 3). Também pelo menu USSD."
+  },
+  "roomType": {
+    "single": "Quarto individual",
+    "double": "Quarto duplo",
+    "twin": "Quarto twin (2 camas)",
+    "triple": "Quarto triplo",
+    "family": "Quarto familiar",
+    "suite": "Suite",
+    "studio": "Estúdio",
+    "apartment": "Apartamento",
+    "dormitory": "Dormitório",
+    "house": "Casa inteira"
+  },
+  "bedType": {
+    "single": "Cama de solteiro",
+    "double": "Cama de casal",
+    "queen": "Cama queen",
+    "king": "Cama king",
+    "bunk": "Beliche",
+    "sofa": "Sofá-cama"
+  },
+  "payOpt": {
+    "title": "Outras formas de pagamento",
+    "hint": "Além do M-Pesa e e-Mola automáticos, o cliente pode pagar-lhe directamente. Ele marca «Já paguei» e a reserva fica à espera da sua confirmação (em «As minhas ofertas» › oferta).",
+    "cash": "Dinheiro à chegada",
+    "mpesa": "M-Pesa (o seu número)",
+    "emola": "e-Mola (o seu número)",
+    "mkesh": "mKesh (o seu número)",
+    "bank": "Transferência / depósito bancário",
+    "other": "Outra forma",
+    "bankPh": "Banco, NIB / conta, titular",
+    "otherPh": "Ex.: POS no local, PayPal, Western Union…",
+    "direct": "directo",
+    "howCash": "Pague no local, à chegada. A reserva fica marcada e o anfitrião confirma quando receber.<br><br>Referência da reserva: <b>{{ref}}</b>",
+    "howOther": "Pague para:<br><b>{{detail}}</b><br><br>Use a referência <b>{{ref}}</b> na descrição. Depois de pagar toque em «Já paguei»: o anfitrião confirma quando receber.",
+    "iPaid": "Já paguei",
+    "willPayCash": "Pago à chegada",
+    "sentTitle": "Obrigado!",
+    "sentMessage": "O anfitrião vai confirmar o pagamento. Vê o estado em «As minhas reservas».",
+    "awaiting": "{{method}}: à espera da confirmação do anfitrião",
+    "toConfirm": "Pagamentos por confirmar",
+    "received": "Recebido",
+    "notReceived": "Não recebi",
+    "confirmTitle": "Confirmar pagamento",
+    "confirmMessage": "Recebeu o pagamento de {{name}} ({{method}})? A reserva fica paga.",
+    "rejectTitle": "Pagamento não recebido",
+    "rejectMessage": "A reserva de {{name}} volta a «por pagar» e o cliente pode pagar de novo.",
+    "confirmed": "Pagamento confirmado.",
+    "rejected": "Reserva marcada como não paga.",
+    "premiumTitle": "Outras formas de pagar o Premium",
+    "premiumHint": "Pague {{amount}} MT ({{plan}}) por uma destas formas e envie a referência: a equipa Stay+ activa o Premium ou envia-lhe uma chave de licença.",
+    "premiumHow": "Pague <b>{{amount}} MT</b> ({{plan}}) para:<br><b>{{detail}}</b><br><br>Escreva abaixo a referência do pagamento (ex.: código da M-Pesa).",
+    "refPlaceholder": "Referência do pagamento",
+    "premiumSent": "Pedido enviado. Vamos confirmar o pagamento e activar o Premium.",
+    "adminTitle": "Formas de pagamento da Stay+",
+    "adminHint": "Para quem não paga pela app: aparecem na página de planos. O cliente envia a referência e o pedido chega abaixo (aprove ou envie uma chave)."
   }
 }
