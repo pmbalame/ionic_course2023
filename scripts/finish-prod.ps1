@@ -63,14 +63,28 @@ if ($dbUrl) { node scripts/setup-prod.js --apply --db $dbUrl } else { node scrip
 if ($LASTEXITCODE -ne 0) { Fail 'setup-prod.js falhou (veja a mensagem acima).' }
 
 # ---------------------------------------------------------------- 3
-Step 3 'Segredos das funções (só pede os que faltam; responda none se ainda não tiver)'
+Step 3 'Segredos das funções (só pede os que faltam; Enter vazio = none, ainda não tem)'
 $secrets = 'E2PAYMENTS_CLIENT_ID', 'E2PAYMENTS_CLIENT_SECRET', 'E2PAYMENTS_MPESA_WALLET', 'E2PAYMENTS_EMOLA_WALLET',
            'PAYSUITE_TOKEN', 'PAYSUITE_WEBHOOK_SECRET', 'BASICPHONE_TOKEN', 'SMS_SEND_URL', 'SMS_SEND_KEY'
 foreach ($s in $secrets) {
   if (FbOk "functions:secrets:describe $s --project $P") { Ok "$s (já existe)"; continue }
-  Write-Host "  -> $s" -ForegroundColor Yellow
-  & $Fb functions:secrets:set $s --project $P
-  if ($LASTEXITCODE -ne 0) {
+  # Asks here (typing hidden): an empty answer becomes "none" (Firebase refuses an empty secret).
+  $secure = Read-Host "  -> $s (Enter = none)" -AsSecureString
+  $bstr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+  try { $value = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($bstr) } finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($bstr) }
+  if ([string]::IsNullOrWhiteSpace($value)) { $value = 'none' }
+  # Passed through a temporary file (not the command line) and deleted right after.
+  $tmp = [IO.Path]::GetTempFileName()
+  try {
+    [IO.File]::WriteAllText($tmp, $value.Trim())
+    & $Fb functions:secrets:set $s --project $P --data-file $tmp
+    $setOk = $LASTEXITCODE -eq 0
+  } finally {
+    Remove-Item $tmp -Force -ErrorAction SilentlyContinue
+    $value = $null
+  }
+  if ($setOk) { Ok $s }
+  if (-not $setOk) {
     Fail "Não consegui gravar $s. Se a mensagem falar de billing/Blaze, active o plano Blaze em $console/usage/details e corra de novo."
   }
 }
