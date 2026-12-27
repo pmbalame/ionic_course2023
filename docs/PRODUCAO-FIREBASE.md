@@ -169,19 +169,12 @@ registador de domínios; vai precisar de acesso à zona DNS.
 4. Espere até a consola mostrar **Ligado** (de minutos a 24 h) e `https://stayplus.com` abrir o site
    com cadeado.
 5. **Authentication → Definições → Domínios autorizados → Adicionar** `stayplus.com`.
-6. Ligue o redireccionamento: em `src/app/shared/brand.ts` mude
-   `REDIRECT_TO_SITE_DOMAIN = false` para `true`, e publique:
-
-```bash
-npx ng build --configuration production
-```
-
-```bash
-firebase deploy --project stayplus-afba1 --only hosting
-```
-
-**Não ligue o passo 6 antes do passo 4**: se `stayplus.com` ainda não abrir o site,
-os visitantes eram enviados para um endereço que não funciona.
+O redireccionamento **já está ligado e liga-se sozinho**: a app só envia os visitantes para
+`stayplus.com` depois de confirmar que esse domínio serve mesmo este site (lê
+`https://stayplus.com/stayplus-site.json`, um marcador que só este site publica).
+Enquanto o domínio não estiver ligado (ou se pertencer a outra pessoa), nada muda e os endereços
+do Firebase continuam a funcionar. Não é preciso publicar nada de novo quando o domínio ficar ligado.
+Para desligar de vez: `REDIRECT_TO_SITE_DOMAIN = false` em `src/app/shared/brand.ts`.
 
 O domínio fica escrito em dois sítios, com o mesmo valor: `SITE_DOMAIN` em
 `src/app/shared/brand.ts` e em `functions/index.js`. A entrada com Google/Facebook continua a usar

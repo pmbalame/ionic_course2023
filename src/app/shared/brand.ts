@@ -12,7 +12,8 @@ export const PRODUCTION_PROJECT = 'stayplus-afba1';
  */
 export const SITE_DOMAIN = 'stayplus.com';
 /**
- * Turn on (true) only when https://stayplus.com already opens the site with a
- * valid certificate. Until then the Firebase addresses keep working.
+ * true: send visitors to https://<SITE_DOMAIN> as soon as that domain serves this site
+ * (the app checks it first, see src/main.ts), so it is safe to leave on before the
+ * domain is connected. false: never redirect.
  */
-export const REDIRECT_TO_SITE_DOMAIN = false;
+export const REDIRECT_TO_SITE_DOMAIN = true;

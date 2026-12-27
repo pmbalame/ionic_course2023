@@ -22,6 +22,7 @@
             "assets": [
               "src/favicon.ico",
               "src/sw.js",
+              "src/stayplus-site.json",
               "src/manifest.webmanifest",
               "src/assets",
               {
@@ -114,6 +115,7 @@
             "assets": [
               "src/favicon.ico",
               "src/sw.js",
+              "src/stayplus-site.json",
               "src/manifest.webmanifest",
               "src/assets",
               "src/assets/svg",
