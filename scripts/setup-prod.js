@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 /**
- * Connects the app to the PRODUCTION Firebase project (default: stayplus).
+ * Connects the app to the PRODUCTION Firebase project (the "prod" alias in .firebaserc).
  *
  *   node scripts/setup-prod.js            -> only shows what it would do (nothing changes)
  *   node scripts/setup-prod.js --apply    -> does it
  *
  * Options:
- *   --project <id>   production project ID (default: stayplus, as in .firebaserc "prod")
+ *   --project <id>   production project ID (default: the "prod" alias in .firebaserc)
  *   --db <url>       database address, if it is not https://<id>-default-rtdb.firebaseio.com
- *                    (e.g. Europe: https://stayplus-default-rtdb.europe-west1.firebasedatabase.app)
+ *                    (e.g. Europe: https://<id>-default-rtdb.europe-west1.firebasedatabase.app)
  *
  * What --apply does:
  *   1. Finds the web app and the Android app (com.stayplus.app) in the project,
@@ -28,7 +28,11 @@ const ROOT = path.join(__dirname, '..');
 const args = process.argv.slice(2);
 const opt = (name, def) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : def; };
 const APPLY = args.includes('--apply');
-const PROJECT = opt('--project', 'stayplus');
+const PROD_ALIAS = (() => {
+  try { return JSON.parse(fs.readFileSync(path.join(ROOT, '.firebaserc'), 'utf8')).projects.prod; } catch { return ''; }
+})();
+const PROJECT = opt('--project', PROD_ALIAS);
+if (!PROJECT) { console.error('Indique o projecto: --project <id> (ou o alias "prod" em .firebaserc).'); process.exit(1); }
 const PACKAGE = 'com.stayplus.app';
 const ENV_FILE = path.join(ROOT, 'src/environments/environment.prod.ts');
 const GS_FILE = path.join(ROOT, 'android/app/google-services.json');
@@ -138,7 +142,7 @@ function writeGoogleServices(appId) {
   const androidId = findOrCreate('ANDROID', 'Stay+ Android', `--package-name ${PACKAGE}`);
 
   if (!APPLY) {
-    console.log(`\nNada foi alterado. Para fazer: node scripts/setup-prod.js --apply${PROJECT !== 'stayplus' ? ' --project ' + PROJECT : ''}`);
+    console.log(`\nNada foi alterado. Para fazer: node scripts/setup-prod.js --apply${PROJECT !== PROD_ALIAS ? ' --project ' + PROJECT : ''}`);
     return;
   }
 

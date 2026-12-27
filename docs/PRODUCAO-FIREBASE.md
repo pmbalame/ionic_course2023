@@ -4,7 +4,7 @@ Há dois projectos Firebase:
 
 | | Teste | Produção |
 |---|---|---|
-| ID do projecto | `ioniccourse2023` | `stayplus` |
+| ID do projecto | `ioniccourse2023` | `stayplus-afba1` |
 | Alias (`.firebaserc`) | `default` | `prod` |
 | Configuração da app | `src/environments/environment.ts` | `src/environments/environment.prod.ts` |
 | Usado por | `ng serve`, `ionic serve` | `ng build --configuration production`, APK/AAB e iPhone |
@@ -17,9 +17,9 @@ Os passos 1 a 3 são na consola: https://console.firebase.google.com
 
 ## 1. Criar o projecto (consola)
 
-1. **Adicionar projecto** → nome "Stay+", ID **`stayplus`**.
-   Se o ID estiver ocupado (ex.: fica `stayplus-pm`), use esse ID em todos os comandos abaixo
-   e mude `"prod"` em `.firebaserc`.
+1. **Adicionar projecto** → nome "Stay+". O ID ficou **`stayplus-afba1`** (o `stayplus` estava ocupado);
+   já está em `.firebaserc` (alias `prod`) e em todos os comandos abaixo. Consola:
+   https://console.firebase.google.com/project/stayplus-afba1/overview
 2. Google Analytics: opcional.
 3. **Mudar para o plano Blaze** (ícone ⚙ → Utilização e faturação). As Cloud Functions só funcionam no Blaze.
    Defina um alerta de orçamento (ex.: 10 USD por mês). No início o custo é normalmente zero.
@@ -27,7 +27,7 @@ Os passos 1 a 3 são na consola: https://console.firebase.google.com
 ## 2. Criar a base de dados (consola)
 
 **Build → Realtime Database → Criar base de dados**
-- Localização: **Estados Unidos (us-central1)**: o endereço fica `https://stayplus-default-rtdb.firebaseio.com`.
+- Localização: **Estados Unidos (us-central1)**: o endereço fica `https://stayplus-afba1-default-rtdb.firebaseio.com`.
   Bélgica (europe-west1) também serve, mas tem outro endereço: guarde-o para o passo 4 (`--db`).
 - Modo: **bloqueado**. As regras certas são publicadas no passo 6.
 
@@ -39,7 +39,7 @@ Os passos 1 a 3 são na consola: https://console.firebase.google.com
 - **Facebook** e **X** (opcional): precisam do ID e da chave da app em developers.facebook.com / developer.x.com.
   Copie o "URI de redireccionamento OAuth" que a consola mostra para a app do Facebook/X.
 
-Em **Authentication → Definições → Domínios autorizados** ficam `stayplus.web.app` e `stayplus.firebaseapp.com`.
+Em **Authentication → Definições → Domínios autorizados** ficam `stayplus-afba1.web.app` e `stayplus-afba1.firebaseapp.com`.
 Junte depois os domínios próprios das entidades (ex.: `reservas.thamolelodge.co.mz`).
 
 ## 4. Ligar a app ao projecto (um comando)
@@ -67,7 +67,7 @@ O script:
 - guarda os ficheiros antigos (de teste) como `.bak`.
 
 Não apaga nada no Firebase nem toca nos dados.
-Base de dados na Europa? Junte `--db https://stayplus-default-rtdb.europe-west1.firebasedatabase.app`.
+Base de dados na Europa? Junte `--db https://stayplus-afba1-default-rtdb.europe-west1.firebasedatabase.app`.
 
 **Entrar com Google no Android:** a consola precisa da impressão digital SHA-1 da chave que assina o APK.
 
@@ -85,7 +85,7 @@ Depois corra de novo `node scripts/setup-prod.js --apply` para trazer o `google-
 Cada comando pede o valor. Responda `none` aos que ainda não tem: essa função fica desligada.
 
 ```bash
-firebase functions:secrets:set E2PAYMENTS_CLIENT_ID --project stayplus
+firebase functions:secrets:set E2PAYMENTS_CLIENT_ID --project stayplus-afba1
 ```
 
 Faça o mesmo para cada segredo:
@@ -111,18 +111,18 @@ npx ng build --configuration production
 ```
 
 ```bash
-firebase deploy --project stayplus --only database,functions,hosting
+firebase deploy --project stayplus-afba1 --only database,functions,hosting
 ```
 
 A primeira publicação das funções demora alguns minutos e pode pedir para activar APIs: responda **sim**.
-No fim, o site fica em **https://stayplus.web.app**.
+No fim, o site fica em **https://stayplus-afba1.web.app**.
 
 ## 7. Ficar administrador
 
-1. Abra https://stayplus.web.app e crie a sua conta.
+1. Abra https://stayplus-afba1.web.app e crie a sua conta.
 2. Consola → **Authentication → Utilizadores**: copie o seu **UID**.
 3. **Realtime Database → Dados**: no topo, **+**, chave `roles`, dentro dela a chave = o seu UID, valor `"admin"`.
-4. Saia e entre de novo: o menu mostra a área de administração em https://stayplus.web.app/admin.
+4. Saia e entre de novo: o menu mostra a área de administração em https://stayplus-afba1.web.app/admin.
 
 ## 8. Apps para as lojas
 
@@ -146,7 +146,7 @@ iPhone: no Mac, junte `GoogleService-Info.plist` (consola → app iOS) em `ios/A
 - [ ] Reservar como convidado → entrar → voltar à oferta → reservar.
 - [ ] Um pagamento real pequeno de M-Pesa (ex.: 10 MT) chega ao fim como "pago".
 - [ ] Dentro do limite do plano grátis, os anúncios aparecem; com Premium, não.
-- [ ] https://stayplus.web.app/admin abre para si e não abre para uma conta normal.
+- [ ] https://stayplus-afba1.web.app/admin abre para si e não abre para uma conta normal.
 
 ## Voltar ao projecto de teste
 
@@ -162,7 +162,7 @@ cp android/app/google-services.json.bak android/app/google-services.json
 ```
 
 Os comandos `firebase` sem `--project` usam o projecto de teste (`default`).
-**Use sempre `--project stayplus` para mexer na produção.**
+**Use sempre `--project stayplus-afba1` para mexer na produção.**
 
 ## Segurança
 

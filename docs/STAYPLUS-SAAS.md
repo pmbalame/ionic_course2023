@@ -307,26 +307,26 @@ Toda a configuração Firebase da app está num só sítio:
 |---|---|
 | Empresa | **PM - Digital Solutions** ("Stay+ · Powered by PM - Digital Solutions": páginas, menu, admin e relatórios) |
 | Produto / marca | **Stay+** |
-| Projecto Firebase (ID) | **`stayplus`** |
-| Base de dados (Realtime Database) | **`stayplus-default-rtdb`** → `https://stayplus-default-rtdb.firebaseio.com` |
-| Site (Hosting) | `https://stayplus.web.app` |
-| Funções | `https://us-central1-stayplus.cloudfunctions.net` |
+| Projecto Firebase (ID) | **`stayplus-afba1`** |
+| Base de dados (Realtime Database) | **`stayplus-afba1-default-rtdb`** → `https://stayplus-afba1-default-rtdb.firebaseio.com` |
+| Site (Hosting) | `https://stayplus-afba1.web.app` |
+| Funções | `https://us-central1-stayplus-afba1.cloudfunctions.net` |
 
 O nome da empresa e do projecto estão em `src/app/shared/brand.ts`.
 
 Passos:
-1. Firebase console → *Adicionar projecto* → nome **Stay+**, e confirme que o ID fica **`stayplus`**
+1. Firebase console → *Adicionar projecto* → nome **Stay+**; o ID ficou **`stayplus-afba1`** (o `stayplus` estava ocupado)
    (o ID não se muda depois; se já estiver ocupado o Firebase propõe outro, ex. `stayplus-pm` —
    use esse e troque-o em `.firebaserc` e `brand.ts`).
-2. *Realtime Database* → *Criar base de dados* (fica `stayplus-default-rtdb`).
+2. *Realtime Database* → *Criar base de dados* (fica `stayplus-afba1-default-rtdb`).
    Se quiser os dados em África/Europa escolha a região `europe-west1`; o endereço passa a
-   `https://stayplus-default-rtdb.europe-west1.firebasedatabase.app` (use-o em `environment.prod.ts`
+   `https://stayplus-afba1-default-rtdb.europe-west1.firebasedatabase.app` (use-o em `environment.prod.ts`
    e no `reset-data.js --db`).
 3. Registe uma app Web e copie o bloco `firebaseConfig` para `environment.prod.ts` (campo `firebase`).
 4. Deploy:
 
 ```
-firebase use prod             # alias já criado em .firebaserc -> stayplus
+firebase use prod             # alias já criado em .firebaserc -> stayplus-afba1
 python3 scripts/build-rules.py
 firebase deploy --only database,functions,hosting
 ```
@@ -359,14 +359,14 @@ Edite `scripts/build-rules.py` (legível) e gere o `database.rules.json` com `py
 ## Web (site) e iOS
 
 **Web** — é a mesma app, publicada no Firebase Hosting (`firebase deploy --only hosting`):
-- abre em qualquer navegador (telemóvel ou computador) em `https://stayplus.web.app`;
+- abre em qualquer navegador (telemóvel ou computador) em `https://stayplus-afba1.web.app`;
 - pode ser **instalada no ecrã inicial** (Android: menu → *Instalar app*; iPhone/Safari: Partilhar →
   *Adicionar ao ecrã principal*) — `src/manifest.webmanifest`;
 - depois da primeira visita **abre sem internet** (`src/sw.js`, só na versão web; as apps Android/iOS
   não precisam dele). Os dados feitos sem rede sincronizam como na app;
 - a fotografia usa a câmara/galeria do navegador; a localização pede permissão (só funciona em https);
 - login Google/Facebook no site: em Firebase → Authentication → *Authorized domains* acrescente
-  cada domínio próprio de entidade (o `stayplus.web.app` já está autorizado).
+  cada domínio próprio de entidade (o `stayplus-afba1.web.app` já está autorizado).
 
 **iOS** — o projecto Xcode já está na pasta `ios/` (Capacitor 6, `com.stayplus.app`, versão 1.4.4,
 ícones e ecrã inicial, textos de permissão da câmara, fotografias e localização, só vertical no iPhone).
