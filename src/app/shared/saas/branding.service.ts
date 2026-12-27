@@ -4,6 +4,7 @@ import { distinctUntilChanged, map } from 'rxjs/operators';
 
 import { environment } from '../../../environments/environment';
 import { Entity, isStayplusHost, ServiceId, servicesMap } from './entity.model';
+import { SITE_URL } from '../config';
 import { EntityTheme, resolveTheme, STAYPLUS_THEME, themeVars } from './theme';
 import { EntityService } from './entity.service';
 
@@ -135,7 +136,7 @@ export class BrandingService {
 
   /** Link that opens the app dedicated to an entity. */
   tenantLink(slug: string): string {
-    return `${window.location.origin}/places/tabs/discover?entity=${encodeURIComponent(slug)}`;
+    return `${SITE_URL}/places/tabs/discover?entity=${encodeURIComponent(slug)}`;
   }
 
   /** Applies a theme to the whole app (CSS variables). Anything invalid falls back to the default. */

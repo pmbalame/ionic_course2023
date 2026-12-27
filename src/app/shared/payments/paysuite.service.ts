@@ -7,7 +7,7 @@ import { filter, map, switchMap, take } from 'rxjs/operators';
 import { AuthService } from '../../auth/auth.service';
 import { NetworkStatusService } from '../offline/network-status.service';
 import { SyncService } from '../offline/sync.service';
-import { FUNCTIONS_BASE, RTDB_BASE } from '../config';
+import { FUNCTIONS_BASE, LINK_ORIGIN, RTDB_BASE } from '../config';
 import { MANUAL_ICONS, ManualMethod, manualMethods, PayOptions } from './pay-options';
 
 /**
@@ -292,7 +292,7 @@ export class PaysuiteService {
       switchMap(token =>
         this.http.post<{ status: string; checkoutUrl: string; reference: string; amount: number }>(
           `${FUNCTIONS_BASE}/createPayment`,
-          { bookingId, method, returnUrl: `${window.location.origin}/bookings` },
+          { bookingId, method, returnUrl: `${LINK_ORIGIN}/bookings` },
           { headers: new HttpHeaders({ Authorization: `Bearer ${token}` }) }
         )
       ),

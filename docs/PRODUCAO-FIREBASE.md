@@ -127,7 +127,7 @@ firebase deploy --project stayplus-afba1 --only database,functions,hosting
 ```
 
 A primeira publicação das funções demora alguns minutos e pode pedir para activar APIs: responda **sim**.
-No fim, o site fica em **https://stayplus-afba1.web.app**.
+No fim, o site fica em **https://stayplus-afba1.web.app**; depois de ligar o domínio, em **https://stayplus.com** (secção «Domínio stayplus.com»).
 
 ## 7. Ficar administrador
 
@@ -150,6 +150,45 @@ npx cap sync android
 
 Depois, no Android Studio: **Build → Generate Signed Bundle** (AAB para a Play Store).
 iPhone: no Mac, junte `GoogleService-Info.plist` (consola → app iOS) em `ios/App/App/` e siga o guia iOS.
+
+## Domínio stayplus.com (o único endereço público)
+
+O Stay+ corre só em **https://stayplus.com**. Os endereços do Firebase
+(`stayplus-afba1.web.app`, `stayplus-afba1.firebaseapp.com`) e `www.stayplus.com` passam a
+enviar para lá, mantendo a página pedida. As apps Android/iOS e os links que elas partilham
+usam também `stayplus.com`.
+
+**Antes de tudo: o domínio tem de ser seu.** Compre-o (ou confirme que já o tem) num
+registador de domínios; vai precisar de acesso à zona DNS.
+
+1. Consola → **Hosting → Adicionar domínio personalizado** → `stayplus.com`.
+   O Firebase mostra um registo **TXT** (prova de que o domínio é seu) e depois registos **A**.
+2. No registador, em DNS, crie exactamente esses registos. Apague outros registos **A/AAAA**
+   antigos de `stayplus.com` (de um site anterior), senão o certificado não é emitido.
+3. Repita para `www.stayplus.com` e escolha **Redireccionar para stayplus.com**.
+4. Espere até a consola mostrar **Ligado** (de minutos a 24 h) e `https://stayplus.com` abrir o site
+   com cadeado.
+5. **Authentication → Definições → Domínios autorizados → Adicionar** `stayplus.com`.
+6. Ligue o redireccionamento: em `src/app/shared/brand.ts` mude
+   `REDIRECT_TO_SITE_DOMAIN = false` para `true`, e publique:
+
+```bash
+npx ng build --configuration production
+```
+
+```bash
+firebase deploy --project stayplus-afba1 --only hosting
+```
+
+**Não ligue o passo 6 antes do passo 4**: se `stayplus.com` ainda não abrir o site,
+os visitantes eram enviados para um endereço que não funciona.
+
+O domínio fica escrito em dois sítios, com o mesmo valor: `SITE_DOMAIN` em
+`src/app/shared/brand.ts` e em `functions/index.js`. A entrada com Google/Facebook continua a usar
+as páginas do Firebase (`/__/auth/…`), que não são redireccionadas.
+
+Os domínios próprios das entidades (Premium, ex.: `reservas.thamolelodge.co.mz`) continuam a
+funcionar: mostram a app dessa entidade.
 
 ## 9. Verificar antes de abrir ao público
 

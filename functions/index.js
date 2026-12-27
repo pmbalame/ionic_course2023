@@ -53,9 +53,12 @@ const SMS_SEND_KEY = defineSecret('SMS_SEND_KEY');
 // Where PaySuite may send the customer back after paying: local tests, this project's
 // Firebase Hosting site, and the entities' own domains (checked in safeReturnUrl).
 const PROJECT_ID = process.env.GCLOUD_PROJECT || process.env.GCP_PROJECT || '';
+// Public address of Stay+ (same as SITE_DOMAIN in src/app/shared/brand.ts).
+const SITE_DOMAIN = 'stayplus.com';
 const ALLOWED_RETURN_ORIGINS = [
   'http://localhost:8100',
   'http://localhost:8101',
+  `https://${SITE_DOMAIN}`,
   `https://${PROJECT_ID}.web.app`,
   `https://${PROJECT_ID}.firebaseapp.com`
 ];

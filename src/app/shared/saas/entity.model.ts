@@ -4,6 +4,7 @@
  * (it lives in subscriptions/{entityId}, written only by an admin or the server).
  */
 import { EntityTheme } from './theme';
+import { SITE_DOMAIN } from '../brand';
 
 // Themes live in theme.ts; re-exported here so old imports keep working.
 export type { EntityTheme } from './theme';
@@ -148,5 +149,6 @@ export function domainKey(domain: string): string {
 /** Addresses that are Stay+ itself (never an entity domain). */
 export function isStayplusHost(host: string, projectId: string): boolean {
   return host === 'localhost' || host === '127.0.0.1' || host.endsWith('.local')
-    || host === `${projectId}.web.app` || host === `${projectId}.firebaseapp.com`;
+    || host === `${projectId}.web.app` || host === `${projectId}.firebaseapp.com`
+    || host === SITE_DOMAIN || host === `www.${SITE_DOMAIN}`;
 }
