@@ -1,4 +1,4 @@
-# Stay+ — finishes the PRODUCTION setup in one go (Windows PowerShell).
+﻿# Stay+ — finishes the PRODUCTION setup in one go (Windows PowerShell).
 #
 #   powershell -ExecutionPolicy Bypass -File scripts\finish-prod.ps1
 #
@@ -14,8 +14,24 @@
 #   6. Deploy                            (database rules, functions, site)
 # It deletes nothing and never touches the database data. Safe to run again.
 
-$ErrorActionPreference = 'Stop'
+# Not 'Stop': the Firebase CLI writes its progress to stderr, which Windows PowerShell 5.1
+# would treat as an error. Every step checks $LASTEXITCODE instead.
+$ErrorActionPreference = 'Continue'
 Set-Location (Join-Path $PSScriptRoot '..')
+$OnWindows = $env:OS -eq 'Windows_NT'
+# The .cmd launcher avoids PowerShell's firebase.ps1 wrapper (same reason as above).
+$Fb = if ($OnWindows -and (Get-Command firebase.cmd -ErrorAction SilentlyContinue)) { 'firebase.cmd' } else { 'firebase' }
+
+# Runs a firebase command quietly and returns its JSON answer (or $null).
+function FbJson([string]$cmdline) {
+  $out = if ($OnWindows) { cmd /c "$Fb $cmdline --json 2>nul" } else { bash -c "$Fb $cmdline --json 2>/dev/null" }
+  try { return ($out | Out-String | ConvertFrom-Json) } catch { return $null }
+}
+# Runs a firebase command quietly; returns $true if it worked.
+function FbOk([string]$cmdline) {
+  if ($OnWindows) { cmd /c "$Fb $cmdline >nul 2>nul" } else { bash -c "$Fb $cmdline >/dev/null 2>&1" }
+  return ($LASTEXITCODE -eq 0)
+}
 
 function Step($n, $text) { Write-Host "`n[$n/6] $text" -ForegroundColor Cyan }
 function Fail($text) { Write-Host "`nX $text`n" -ForegroundColor Red; exit 1 }
@@ -28,12 +44,12 @@ Write-Host "Stay+ produção: projecto $P" -ForegroundColor Yellow
 
 # ---------------------------------------------------------------- 1
 Step 1 'Firebase CLI, sessão, projecto e base de dados'
-if (-not (Get-Command firebase -ErrorAction SilentlyContinue)) { Fail 'Instale o Firebase CLI: npm install -g firebase-tools  e depois: firebase login' }
-$list = firebase projects:list --json 2>$null | Out-String | ConvertFrom-Json
+if (-not (Get-Command $Fb -ErrorAction SilentlyContinue)) { Fail 'Instale o Firebase CLI: npm install -g firebase-tools  e depois: firebase login' }
+$list = FbJson 'projects:list'
 if (-not $list -or $list.status -ne 'success') { Fail 'Sem sessão. Corra: firebase login' }
 if (-not ($list.result | Where-Object { $_.projectId -eq $P })) { Fail "O projecto $P não aparece nesta conta. Entre com a conta certa: firebase logout ; firebase login" }
 Ok "projecto $P"
-$db = firebase database:instances:list --project $P --json 2>$null | Out-String | ConvertFrom-Json
+$db = FbJson "database:instances:list --project $P"
 if (-not $db -or $db.status -ne 'success' -or -not $db.result) {
   Fail "A Realtime Database ainda não existe. Crie-a em $console/database (região us-central1, modo bloqueado) e corra de novo."
 }
@@ -51,10 +67,9 @@ Step 3 'Segredos das funções (só pede os que faltam; responda none se ainda n
 $secrets = 'E2PAYMENTS_CLIENT_ID', 'E2PAYMENTS_CLIENT_SECRET', 'E2PAYMENTS_MPESA_WALLET', 'E2PAYMENTS_EMOLA_WALLET',
            'PAYSUITE_TOKEN', 'PAYSUITE_WEBHOOK_SECRET', 'BASICPHONE_TOKEN', 'SMS_SEND_URL', 'SMS_SEND_KEY'
 foreach ($s in $secrets) {
-  firebase functions:secrets:describe $s --project $P *> $null
-  if ($LASTEXITCODE -eq 0) { Ok "$s (já existe)"; continue }
+  if (FbOk "functions:secrets:describe $s --project $P") { Ok "$s (já existe)"; continue }
   Write-Host "  -> $s" -ForegroundColor Yellow
-  firebase functions:secrets:set $s --project $P
+  & $Fb functions:secrets:set $s --project $P
   if ($LASTEXITCODE -ne 0) {
     Fail "Não consegui gravar $s. Se a mensagem falar de billing/Blaze, active o plano Blaze em $console/usage/details e corra de novo."
   }
@@ -70,8 +85,10 @@ Ok 'database.rules.json'
 
 # ---------------------------------------------------------------- 5
 Step 5 'Build de produção do site'
-npm install --no-audit --no-fund | Out-Null
-Push-Location functions; npm install --no-audit --no-fund | Out-Null; Pop-Location
+npm install --no-audit --no-fund --loglevel=error
+if ($LASTEXITCODE -ne 0) { Fail 'npm install falhou.' }
+Push-Location functions; npm install --no-audit --no-fund --loglevel=error; $fnOk = $LASTEXITCODE -eq 0; Pop-Location
+if (-not $fnOk) { Fail 'npm install (functions) falhou.' }
 npx ng build --configuration production
 if ($LASTEXITCODE -ne 0) { Fail 'O build falhou (veja o erro acima).' }
 $cfg = Get-Content src/environments/environment.prod.ts -Raw
@@ -80,7 +97,7 @@ Ok "www/ (aponta para $P)"
 
 # ---------------------------------------------------------------- 6
 Step 6 'Publicar regras, funções e site'
-firebase deploy --project $P --only database,functions,hosting
+& $Fb deploy --project $P --only database,functions,hosting
 if ($LASTEXITCODE -ne 0) {
   Fail "A publicação falhou. Causas comuns: plano Blaze não activo ($console/usage/details) ou APIs a activar (corra de novo e responda sim)."
 }
