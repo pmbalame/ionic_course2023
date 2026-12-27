@@ -42,6 +42,18 @@ Os passos 1 a 3 são na consola: https://console.firebase.google.com
 Em **Authentication → Definições → Domínios autorizados** ficam `stayplus-afba1.web.app` e `stayplus-afba1.firebaseapp.com`.
 Junte depois os domínios próprios das entidades (ex.: `reservas.thamolelodge.co.mz`).
 
+## Atalho (Windows): passos 4 a 6 num só comando
+
+Depois dos passos 1 a 3 na consola, na pasta do projecto (PowerShell):
+
+```bash
+powershell -ExecutionPolicy Bypass -File scripts\finish-prod.ps1
+```
+
+Verifica cada passo e pára com uma mensagem clara se faltar algo na consola
+(ex.: a base de dados ou o plano Blaze). Pede só os segredos que ainda não existem.
+Pode correr de novo sem problema. No fim, mostra como ficar administrador (passo 7).
+
 ## 4. Ligar a app ao projecto (um comando)
 
 ```bash

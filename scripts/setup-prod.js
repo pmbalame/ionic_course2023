@@ -150,6 +150,7 @@ function writeGoogleServices(appId) {
   writeEnv(webConfig(webId));
   writeGoogleServices(androidId);
 
+  if (process.env.STAYPLUS_FINISH) return;  // finish-prod.ps1 does the next steps itself
   console.log(`
 Feito. Próximos passos (docs/PRODUCAO-FIREBASE.md, passos 4 a 7):
   1. Segredos das funções:   firebase functions:secrets:set E2PAYMENTS_CLIENT_ID --project ${PROJECT}   (e os outros)
