@@ -67,7 +67,9 @@ Step 3 'Segredos das funções (só pede os que faltam; Enter vazio = none, aind
 $secrets = 'E2PAYMENTS_CLIENT_ID', 'E2PAYMENTS_CLIENT_SECRET', 'E2PAYMENTS_MPESA_WALLET', 'E2PAYMENTS_EMOLA_WALLET',
            'PAYSUITE_TOKEN', 'PAYSUITE_WEBHOOK_SECRET', 'BASICPHONE_TOKEN', 'SMS_SEND_URL', 'SMS_SEND_KEY'
 foreach ($s in $secrets) {
-  if (FbOk "functions:secrets:describe $s --project $P") { Ok "$s (já existe)"; continue }
+  # "access" works only when the secret has a value (a secret created without one, e.g. after an
+  # interrupted run, must be asked again). The value goes to nul, never to the screen.
+  if (FbOk "functions:secrets:access $s --project $P") { Ok "$s (já tem valor)"; continue }
   # Asks here (typing hidden): an empty answer becomes "none" (Firebase refuses an empty secret).
   $secure = Read-Host "  -> $s (Enter = none)" -AsSecureString
   $bstr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
