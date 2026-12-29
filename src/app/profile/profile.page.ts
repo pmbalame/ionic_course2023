@@ -62,6 +62,7 @@ const ALL_METHODS: PayMethod[] = PAY_GROUPS.reduce(
   [] as PayMethod[]
 );
 
+import { cleanOrganization, emptyOrganization, isOrganization, Organization } from '../shared/profile/organization';
 @Component({
   selector: 'app-profile',
   templateUrl: './profile.page.html',
@@ -301,6 +302,7 @@ export class ProfilePage implements OnInit, OnDestroy {
 
     this.profileSub = this.authService.userProfile.subscribe(profile => {
       this.profile = profile ? { ...profile } : {};
+      this.org = this.copyOrg(this.profile['organization']);
       this.isLoading = false;
       if (this.profile.country && this.countries.length) {
         this.loadProvincesForSavedCountry();
@@ -383,9 +385,29 @@ export class ProfilePage implements OnInit, OnDestroy {
     await modal.present();
   }
 
+  /** Organisation + legal representative (every type except a private guest). */
+  org: Organization = emptyOrganization();
+
+  get isOrg(): boolean {
+    return isOrganization(this.profile.profileType);
+  }
+
+  private copyOrg(o: Partial<Organization> | undefined): Organization {
+    const e = emptyOrganization();
+    return { ...e, ...(o || {}), representative: { ...e.representative, ...(o?.representative || {}) } };
+  }
+
   saveProfile() {
     if (!this.userId || !this.token) {
       return;
+    }
+    if (this.isOrg) {
+      const org = cleanOrganization(this.org);
+      if (typeof org === 'string') {
+        this.showAlert(this.translate.instant(org));
+        return;
+      }
+      this.profile['organization'] = org;
     }
     const problem = this.validatePayment();
     if (problem) {

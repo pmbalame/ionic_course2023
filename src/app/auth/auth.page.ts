@@ -7,6 +7,7 @@ import { AuthResponseData, AuthService, AuthErrorResponse } from './auth.service
 import { LanguagePickerComponent, LanguageOption } from '../shared/language-picker/language-picker.component';
 
 import { PROFILE_TYPES } from '../shared/profile/profile-types';
+import { cleanOrganization, emptyOrganization, isOrganization } from '../shared/profile/organization';
 @Component({
   selector: 'app-auth',
   templateUrl: './auth.page.html',
@@ -38,7 +39,9 @@ export class AuthPage implements OnInit {
     confirmPassword: '',
     profileType: '',
     fullName: '',
-    ageRange: ''
+    ageRange: '',
+    /** Company/institution data, for every type except a private guest. */
+    org: emptyOrganization()
   };
 
   ageRangeOptions = ['18-24', '25-34', '35-44', '45-54', '55-64', '65+'];
@@ -228,7 +231,17 @@ export class AuthPage implements OnInit {
   }
 
   onSignup() {
-    if (!this.signupData.fullName || !this.signupData.ageRange) {
+    const asOrg = this.isOrgSignup;
+    // An organisation's "full name" is its legal representative's; age range is for private guests.
+    if (asOrg) {
+      this.signupData.fullName = this.signupData.org.representative.name;
+    }
+    const org = asOrg ? cleanOrganization({ ...this.signupData.org, email: this.signupData.org.email || this.signupData.email }) : null;
+    if (typeof org === 'string') {
+      this.showAlert(this.translate.instant(org));
+      return;
+    }
+    if (!this.signupData.fullName || (!asOrg && !this.signupData.ageRange)) {
       this.showAlert(this.translate.instant('auth.fillAllFields'));
       return;
     }
@@ -244,7 +257,7 @@ export class AuthPage implements OnInit {
         // "complete your profile" flow, once the user is logged in.
         this.authService.saveUserProfile(resData.localId, resData.idToken, {
           fullName: this.signupData.fullName,
-          ageRange: this.signupData.ageRange,
+          ...(org ? { organization: org, phone: org.representative.phone } : { ageRange: this.signupData.ageRange }),
           profileType: this.signupData.profileType,
           email: this.signupData.email
         }).subscribe();
@@ -269,6 +282,11 @@ export class AuthPage implements OnInit {
         this.showAlert(message);
       }
     );
+  }
+
+  /** Step 2 asks for the organisation and its legal representative instead of personal data. */
+  get isOrgSignup(): boolean {
+    return isOrganization(this.signupData.profileType);
   }
 
   onContinueAsGuest() {

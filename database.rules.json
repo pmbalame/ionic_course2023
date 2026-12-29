@@ -16,6 +16,9 @@
         ".write": "(auth != null && auth.uid === $uid) || (auth != null && root.child('roles').child(auth.uid).val() === 'admin')",
         "profileType": {
           ".validate": "newData.isString() && newData.val().matches(/^(guest|host|organizer|employer|provider|health|school|faith|institution)?$/)"
+        },
+        "organization": {
+          ".validate": "newData.child('name').isString() && newData.child('name').val().length >= 2 && newData.child('name').val().length <= 200 && newData.child('representative/name').isString() && newData.child('representative/name').val().length >= 2 && newData.child('representative/phone').isString() && newData.child('phone').isString()"
         }
       }
     },

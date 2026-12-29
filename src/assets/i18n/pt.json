@@ -1492,5 +1492,33 @@
     "termsLink": "termos de utilização e privacidade",
     "termsRequired": "Aceite os termos de utilização para criar a entidade",
     "reviewHint": "Depois de criada, a entidade fica em análise pela Stay+ antes de aparecer ao público."
+  },
+  "org": {
+    "title": "Empresa / instituição",
+    "name": "Nome da empresa ou instituição",
+    "nuit": "NUIT",
+    "phone": "Telefone da empresa",
+    "email": "E-mail da empresa",
+    "city": "Cidade",
+    "address": "Endereço",
+    "repTitle": "Representante legal",
+    "repName": "Nome completo do representante legal",
+    "repRole": "Cargo",
+    "repRoleHint": "Ex.: Director-geral, Gerente, Proprietário",
+    "repPhone": "Telefone do representante",
+    "repEmail": "E-mail do representante",
+    "repShort": "Representante",
+    "privacy": "Estes dados são privados: só a sua conta e a administração do Stay+ os vêem, para validar a entidade.",
+    "missing": "Sem dados da empresa e do representante legal",
+    "err": {
+      "name": "Indique o nome da empresa ou instituição.",
+      "phone": "Indique um telefone válido da empresa.",
+      "repName": "Indique o nome completo do representante legal.",
+      "repRole": "Indique o cargo do representante legal.",
+      "repPhone": "Indique um telefone válido do representante legal.",
+      "email": "Um dos e-mails não é válido.",
+      "nuit": "O NUIT deve ter só algarismos."
+    },
+    "stepTitle": "Empresa e representante legal"
   }
 }

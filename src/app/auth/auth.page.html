@@ -146,8 +146,41 @@
 
           <!-- STEP 2: Basic personal info -->
           <div *ngIf="currentStep === 2">
-            <h2 class="step-title">{{ 'auth.step2Title' | translate }}</h2>
-            <ion-list>
+            <h2 class="step-title">{{ (isOrgSignup ? 'org.stepTitle' : 'auth.step2Title') | translate }}</h2>
+            <!-- Hotel, lodge, organizer, company, institution...: organisation + legal representative -->
+            <ion-list *ngIf="isOrgSignup" data-pw="signup-org">
+              <ion-list-header><ion-label>{{ 'org.title' | translate }}</ion-label></ion-list-header>
+              <ion-item>
+                <ion-input [label]="('org.name' | translate) + ' *'" labelPlacement="floating" [(ngModel)]="signupData.org.name" name="orgName" data-pw="org-name"></ion-input>
+              </ion-item>
+              <ion-item>
+                <ion-input [label]="'org.nuit' | translate" labelPlacement="floating" inputmode="numeric" [(ngModel)]="signupData.org.nuit" name="orgNuit"></ion-input>
+              </ion-item>
+              <ion-item>
+                <ion-input [label]="('org.phone' | translate) + ' *'" labelPlacement="floating" type="tel" [(ngModel)]="signupData.org.phone" name="orgPhone" data-pw="org-phone"></ion-input>
+              </ion-item>
+              <ion-item>
+                <ion-input [label]="'org.email' | translate" labelPlacement="floating" type="email" [(ngModel)]="signupData.org.email" name="orgEmail" [placeholder]="signupData.email"></ion-input>
+              </ion-item>
+              <ion-item>
+                <ion-input [label]="'org.city' | translate" labelPlacement="floating" [(ngModel)]="signupData.org.city" name="orgCity"></ion-input>
+              </ion-item>
+              <ion-list-header><ion-label>{{ 'org.repTitle' | translate }}</ion-label></ion-list-header>
+              <ion-item>
+                <ion-input [label]="('org.repName' | translate) + ' *'" labelPlacement="floating" [(ngModel)]="signupData.org.representative.name" name="repName" data-pw="rep-name"></ion-input>
+              </ion-item>
+              <ion-item>
+                <ion-input [label]="('org.repRole' | translate) + ' *'" labelPlacement="floating" [(ngModel)]="signupData.org.representative.role" name="repRole" [placeholder]="'org.repRoleHint' | translate" data-pw="rep-role"></ion-input>
+              </ion-item>
+              <ion-item>
+                <ion-input [label]="('org.repPhone' | translate) + ' *'" labelPlacement="floating" type="tel" [(ngModel)]="signupData.org.representative.phone" name="repPhone" data-pw="rep-phone"></ion-input>
+              </ion-item>
+              <ion-item>
+                <ion-input [label]="'org.repEmail' | translate" labelPlacement="floating" type="email" [(ngModel)]="signupData.org.representative.email" name="repEmail"></ion-input>
+              </ion-item>
+              <ion-note class="org-note">{{ 'org.privacy' | translate }}</ion-note>
+            </ion-list>
+            <ion-list *ngIf="!isOrgSignup">
               <ion-item>
                 <ion-label position="floating">{{ 'auth.fullName' | translate }} *</ion-label>
                 <ion-input type="text" [(ngModel)]="signupData.fullName" name="fullName"></ion-input>

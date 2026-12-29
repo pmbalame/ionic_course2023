@@ -111,6 +111,11 @@
           <ion-icon *ngIf="statuses[e.id]?.verified" name="shield-checkmark" color="success"></ion-icon>
         </strong>
         <small>{{ e.city || '—' }} · {{ e.email || '—' }} · {{ e.whatsapp || e.phone || '—' }}</small>
+        <small *ngIf="orgs[e.ownerUid] as o" data-pw="gov-org">
+          {{ o.name }}<ng-container *ngIf="o.nuit"> · NUIT {{ o.nuit }}</ng-container> ·
+          {{ 'org.repShort' | translate }}: {{ o.representative.name }} ({{ o.representative.role }}) · {{ o.representative.phone }}<ng-container *ngIf="o.representative.email"> · {{ o.representative.email }}</ng-container>
+        </small>
+        <small *ngIf="!orgs[e.ownerUid]" class="bad">{{ 'org.missing' | translate }}</small>
         <small>{{ 'governance.offers' | translate }}: {{ offerCount[e.id] || 0 }} · {{ e.createdAt | date:'dd/MM/yyyy' }} · {{ 'governance.terms' | translate }}: {{ e.termsVersion || '—' }}</small>
         <small *ngIf="statusId(e) === 'suspended' && statuses[e.id]?.reason" class="bad">{{ 'governance.reason' | translate }}: {{ statuses[e.id]?.reason }}</small>
       </div>

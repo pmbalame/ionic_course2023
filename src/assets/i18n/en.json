@@ -1485,5 +1485,33 @@
     "termsLink": "terms of use and privacy",
     "termsRequired": "Accept the terms of use to create the entity",
     "reviewHint": "Once created, the entity is reviewed by Stay+ before it goes public."
+  },
+  "org": {
+    "title": "Company / institution",
+    "name": "Company or institution name",
+    "nuit": "Tax number (NUIT)",
+    "phone": "Company phone",
+    "email": "Company email",
+    "city": "City",
+    "address": "Address",
+    "repTitle": "Legal representative",
+    "repName": "Legal representative's full name",
+    "repRole": "Position",
+    "repRoleHint": "E.g. Managing director, Manager, Owner",
+    "repPhone": "Representative's phone",
+    "repEmail": "Representative's email",
+    "repShort": "Representative",
+    "privacy": "This data is private: only your account and Stay+ administration see it, to validate the entity.",
+    "missing": "No company or legal representative data",
+    "err": {
+      "name": "Enter the company or institution name.",
+      "phone": "Enter a valid company phone.",
+      "repName": "Enter the legal representative's full name.",
+      "repRole": "Enter the legal representative's position.",
+      "repPhone": "Enter a valid phone for the legal representative.",
+      "email": "One of the emails is not valid.",
+      "nuit": "The tax number must contain digits only."
+    },
+    "stepTitle": "Company and legal representative"
   }
 }

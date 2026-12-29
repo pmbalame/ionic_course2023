@@ -19,6 +19,7 @@ interface CityRow { name: string; entities: number; approved: number; offers: nu
  * Stay+ global governance: entities by status and city, approvals, suspensions, the
  * verified badge, clients' complaints, the approval setting and the audit log.
  */
+import { Organization } from '../../shared/profile/organization';
 @Component({
   selector: 'app-admin-governance',
   templateUrl: './admin-governance.page.html',
@@ -27,6 +28,8 @@ interface CityRow { name: string; entities: number; approved: number; offers: nu
 export class AdminGovernancePage {
   isLoading = true;
   entities: Entity[] = [];
+  /** Owner uid -> organisation registered at sign-up (legal representative, NUIT, contacts). */
+  orgs: Record<string, Organization> = {};
   statuses: Record<string, EntityStatus | undefined> = {};
   complaints: Complaint[] = [];
   audit: AuditEntry[] = [];
@@ -53,7 +56,7 @@ export class AdminGovernancePage {
 
   async load() {
     this.isLoading = true;
-    const [entities, statuses, complaints, audit, requireApproval, offers, occ, events] = await Promise.all([
+    const [entities, statuses, complaints, audit, requireApproval, offers, occ, events, users] = await Promise.all([
       this.entityService.listEntities(),
       this.governance.statuses(true).then(s => s || {}),
       this.governance.complaints().catch(() => []),
@@ -61,9 +64,13 @@ export class AdminGovernancePage {
       this.governance.requireApproval(),
       firstValueFrom(this.http.get<Record<string, OfferLite> | null>(`${RTDB_BASE}/offered-places.json`)).catch(() => null),
       firstValueFrom(this.http.get<Record<string, Occupancy> | null>(`${RTDB_BASE}/occupancy.json`)).catch(() => null),
-      firstValueFrom(this.http.get<Record<string, { city?: string; date?: string }> | null>(`${RTDB_BASE}/events.json`)).catch(() => null)
+      firstValueFrom(this.http.get<Record<string, { city?: string; date?: string }> | null>(`${RTDB_BASE}/events.json`)).catch(() => null),
+      // Organisation + legal representative of each owner (admins only can read users/).
+      firstValueFrom(this.http.get<Record<string, { organization?: Organization }> | null>(`${RTDB_BASE}/users.json`)).catch(() => null)
     ]);
     this.entities = entities;
+    this.orgs = {};
+    Object.entries(users || {}).forEach(([uid, u]) => u?.organization && (this.orgs[uid] = u.organization));
     this.statuses = statuses;
     this.complaints = complaints;
     this.audit = audit;

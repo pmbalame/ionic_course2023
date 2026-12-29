@@ -16,6 +16,10 @@ import { PlanService } from '../shared/saas/plan.service';
 import { cleanPayOptions, PayOptions } from '../shared/payments/pay-options';
 import { ENTITY_PLANS, LimitCheck } from '../shared/saas/plans';
 import { GovernanceService } from '../shared/saas/governance.service';
+import { AuthService } from '../auth/auth.service';
+import { Organization } from '../shared/profile/organization';
+import { firstValueFrom } from 'rxjs';
+import { filter, take } from 'rxjs/operators';
 import { EntityStatus, statusOf } from '../shared/saas/governance';
 
 /** Max side of the stored logo, in pixels. Small, so it travels fast and works offline. */
@@ -100,7 +104,8 @@ export class EntityPage implements OnInit, OnDestroy {
     private loadingCtrl: LoadingController,
     private toastCtrl: ToastController,
     private alertCtrl: AlertController,
-    private governance: GovernanceService
+    private governance: GovernanceService,
+    private auth: AuthService
   ) {}
 
   /** Loads the entity (or starts the setup). */
@@ -138,8 +143,31 @@ export class EntityPage implements OnInit, OnDestroy {
       }
     } else {
       this.tab = 'brand';
+      this.prefillFromOrganization();
     }
     this.isLoading = false;
+  }
+
+  /** New entity: starts with the organisation registered at sign-up (name, contacts, city). */
+  private async prefillFromOrganization() {
+    const profile = await Promise.race([
+      firstValueFrom(this.auth.userProfile.pipe(filter(p => !!p), take(1))),
+      new Promise<null>(r => setTimeout(() => r(null), 3000))
+    ]).catch(() => null);
+    const o = profile?.['organization'] as Organization | undefined;
+    if (!o || this.entity) {
+      return;
+    }
+    const f = this.form;
+    f.name = f.name || o.name;
+    f.phone = f.phone || o.phone;
+    f.whatsapp = f.whatsapp || o.phone;
+    f.email = f.email || o.email || '';
+    f.city = f.city || o.city || '';
+    f.address = f.address || o.address || '';
+    if (!this.slugEdited && f.name) {
+      f.slug = slugify(f.name);
+    }
   }
 
   /** Restores the saved colours when leaving. */

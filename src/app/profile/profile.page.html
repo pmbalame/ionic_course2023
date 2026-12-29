@@ -23,7 +23,8 @@
         <ng-template #initialTpl><span>{{ initial }}</span></ng-template>
       </div>
       <div class="hero-text">
-        <div class="hero-name">{{ profile.fullName || ('profile.title' | translate) }}</div>
+        <div class="hero-name">{{ (isOrg && org.name) || profile.fullName || ('profile.title' | translate) }}</div>
+        <div class="hero-sub" *ngIf="isOrg && org.representative.name">{{ org.representative.name }} · {{ org.representative.role }}</div>
         <div class="hero-sub" *ngIf="profile.country">
           {{ profile.city ? profile.city + ', ' : '' }}{{ profile.country }}
         </div>
@@ -41,6 +42,27 @@
         </ion-select>
       </ion-item>
       <p class="type-hint">{{ ('profileType.hint_' + (profile.profileType || 'guest')) | translate }}</p>
+    </ion-list>
+
+    <!-- Organisation and legal representative (hotel, lodge, company, institution...) -->
+    <ion-list class="card" *ngIf="isOrg" data-pw="profile-org">
+      <ion-list-header>{{ 'org.title' | translate }}</ion-list-header>
+      <div class="fields">
+        <ion-item class="field field--wide"><ion-input [label]="('org.name' | translate) + ' *'" labelPlacement="stacked" [(ngModel)]="org.name" name="orgName"></ion-input></ion-item>
+        <ion-item class="field"><ion-input [label]="'org.nuit' | translate" labelPlacement="stacked" inputmode="numeric" [(ngModel)]="org.nuit" name="orgNuit"></ion-input></ion-item>
+        <ion-item class="field"><ion-input [label]="('org.phone' | translate) + ' *'" labelPlacement="stacked" type="tel" [(ngModel)]="org.phone" name="orgPhone"></ion-input></ion-item>
+        <ion-item class="field"><ion-input [label]="'org.email' | translate" labelPlacement="stacked" type="email" [(ngModel)]="org.email" name="orgEmail"></ion-input></ion-item>
+        <ion-item class="field"><ion-input [label]="'org.city' | translate" labelPlacement="stacked" [(ngModel)]="org.city" name="orgCity"></ion-input></ion-item>
+        <ion-item class="field field--wide"><ion-input [label]="'org.address' | translate" labelPlacement="stacked" [(ngModel)]="org.address" name="orgAddress"></ion-input></ion-item>
+      </div>
+      <ion-list-header>{{ 'org.repTitle' | translate }}</ion-list-header>
+      <div class="fields">
+        <ion-item class="field field--wide"><ion-input [label]="('org.repName' | translate) + ' *'" labelPlacement="stacked" [(ngModel)]="org.representative.name" name="repName"></ion-input></ion-item>
+        <ion-item class="field"><ion-input [label]="('org.repRole' | translate) + ' *'" labelPlacement="stacked" [(ngModel)]="org.representative.role" name="repRole" [placeholder]="'org.repRoleHint' | translate"></ion-input></ion-item>
+        <ion-item class="field"><ion-input [label]="('org.repPhone' | translate) + ' *'" labelPlacement="stacked" type="tel" [(ngModel)]="org.representative.phone" name="repPhone"></ion-input></ion-item>
+        <ion-item class="field field--wide"><ion-input [label]="'org.repEmail' | translate" labelPlacement="stacked" type="email" [(ngModel)]="org.representative.email" name="repEmail"></ion-input></ion-item>
+      </div>
+      <p class="type-hint">{{ 'org.privacy' | translate }}</p>
     </ion-list>
 
     <!-- Personal details -->

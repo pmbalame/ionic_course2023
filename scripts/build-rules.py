@@ -35,7 +35,11 @@ rules = {
  ".read": False, ".write": False,
  "roles": {".read": ADMIN, ".write": ADMIN, "$uid": {".read": f"{AUTH} && auth.uid === $uid"}},
  "users": {".read": ADMIN, "$uid": {".read": f"({AUTH} && auth.uid === $uid) || {ADMIN}", ".write": f"({AUTH} && auth.uid === $uid) || {ADMIN}",
-   "profileType": {".validate": "newData.isString() && newData.val().matches(/^(" + "|".join(PROFILE_TYPES) + ")?$/)"}}},
+   "profileType": {".validate": "newData.isString() && newData.val().matches(/^(" + "|".join(PROFILE_TYPES) + ")?$/)"},
+   # Company/institution behind a non-guest account (src/app/shared/profile/organization.ts).
+   "organization": {".validate": "newData.child('name').isString() && newData.child('name').val().length >= 2 && newData.child('name').val().length <= 200"
+                                 " && newData.child('representative/name').isString() && newData.child('representative/name').val().length >= 2"
+                                 " && newData.child('representative/phone').isString() && newData.child('phone').isString()"}}},
  "offered-places": {
    ".read": True, ".indexOn": ["userId", "entityId"],
    "$placeId": {
