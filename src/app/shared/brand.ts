@@ -8,9 +8,9 @@ export const PRODUCTION_PROJECT = 'stayplus-afba1';
  * The one public address of Stay+ (production). The Firebase addresses
  * (<project>.web.app / .firebaseapp.com) and www.<domain> send visitors here.
  * Connect it first: Firebase console -> Hosting -> Add custom domain
- * (docs/PRODUCAO-FIREBASE.md, "Domínio stayplus.com"). Same value in functions/index.js.
+ * (docs/PRODUCAO-FIREBASE.md, "Domínio stayinplus.com"). Same value in functions/index.js.
  */
-export const SITE_DOMAIN = 'stayplus.com';
+export const SITE_DOMAIN = 'stayinplus.com';
 /**
  * true: send visitors to https://<SITE_DOMAIN> as soon as that domain serves this site
  * (the app checks it first, see src/main.ts), so it is safe to leave on before the

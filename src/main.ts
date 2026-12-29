@@ -12,9 +12,9 @@ if (environment.production) {
   enableProdMode();
 }
 
-// Stay+ runs only on https://stayplus.com. The Firebase addresses and www. send visitors there,
-// keeping the page they asked for, but ONLY once stayplus.com really serves this site: the app
-// first reads https://stayplus.com/stayplus-site.json (a marker only this site publishes).
+// Stay+ runs only on https://stayinplus.com. The Firebase addresses and www. send visitors there,
+// keeping the page they asked for, but ONLY once stayinplus.com really serves this site: the app
+// first reads https://stayinplus.com/stayplus-site.json (a marker only this site publishes).
 // Until the domain is connected nothing happens, so the Firebase addresses keep working.
 // (Sign-in pages under /__/auth are Firebase's own and never redirected.)
 const SITE_OK_KEY = 'stayplus-site-verified';

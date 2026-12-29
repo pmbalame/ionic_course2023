@@ -127,7 +127,7 @@ firebase deploy --project stayplus-afba1 --only database,functions,hosting
 ```
 
 A primeira publicação das funções demora alguns minutos e pode pedir para activar APIs: responda **sim**.
-No fim, o site fica em **https://stayplus-afba1.web.app**; depois de ligar o domínio, em **https://stayplus.com** (secção «Domínio stayplus.com»).
+No fim, o site fica em **https://stayplus-afba1.web.app**; depois de ligar o domínio, em **https://stayinplus.com** (secção «Domínio stayinplus.com»).
 
 ## 7. Ficar administrador
 
@@ -157,27 +157,27 @@ Cada entidade nova fica **em análise** até um administrador a aprovar em **Adm
 (só as aprovadas aparecem e recebem reservas). Para desligar a aprovação, use o interruptor
 «Aprovar entidades novas» no mesmo painel. Detalhes em `docs/STAYPLUS-SAAS.md` (Governação).
 
-## Domínio stayplus.com (o único endereço público)
+## Domínio stayinplus.com (o único endereço público)
 
-O Stay+ corre só em **https://stayplus.com**. Os endereços do Firebase
-(`stayplus-afba1.web.app`, `stayplus-afba1.firebaseapp.com`) e `www.stayplus.com` passam a
+O Stay+ corre só em **https://stayinplus.com**. Os endereços do Firebase
+(`stayplus-afba1.web.app`, `stayplus-afba1.firebaseapp.com`) e `www.stayinplus.com` passam a
 enviar para lá, mantendo a página pedida. As apps Android/iOS e os links que elas partilham
-usam também `stayplus.com`.
+usam também `stayinplus.com`.
 
 **Antes de tudo: o domínio tem de ser seu.** Compre-o (ou confirme que já o tem) num
 registador de domínios; vai precisar de acesso à zona DNS.
 
-1. Consola → **Hosting → Adicionar domínio personalizado** → `stayplus.com`.
+1. Consola → **Hosting → Adicionar domínio personalizado** → `stayinplus.com`.
    O Firebase mostra um registo **TXT** (prova de que o domínio é seu) e depois registos **A**.
 2. No registador, em DNS, crie exactamente esses registos. Apague outros registos **A/AAAA**
-   antigos de `stayplus.com` (de um site anterior), senão o certificado não é emitido.
-3. Repita para `www.stayplus.com` e escolha **Redireccionar para stayplus.com**.
-4. Espere até a consola mostrar **Ligado** (de minutos a 24 h) e `https://stayplus.com` abrir o site
+   antigos de `stayinplus.com` (de um site anterior), senão o certificado não é emitido.
+3. Repita para `www.stayinplus.com` e escolha **Redireccionar para stayinplus.com**.
+4. Espere até a consola mostrar **Ligado** (de minutos a 24 h) e `https://stayinplus.com` abrir o site
    com cadeado.
-5. **Authentication → Definições → Domínios autorizados → Adicionar** `stayplus.com`.
+5. **Authentication → Definições → Domínios autorizados → Adicionar** `stayinplus.com`.
 O redireccionamento **já está ligado e liga-se sozinho**: a app só envia os visitantes para
-`stayplus.com` depois de confirmar que esse domínio serve mesmo este site (lê
-`https://stayplus.com/stayplus-site.json`, um marcador que só este site publica).
+`stayinplus.com` depois de confirmar que esse domínio serve mesmo este site (lê
+`https://stayinplus.com/stayplus-site.json`, um marcador que só este site publica).
 Enquanto o domínio não estiver ligado (ou se pertencer a outra pessoa), nada muda e os endereços
 do Firebase continuam a funcionar. Não é preciso publicar nada de novo quando o domínio ficar ligado.
 Para desligar de vez: `REDIRECT_TO_SITE_DOMAIN = false` em `src/app/shared/brand.ts`.

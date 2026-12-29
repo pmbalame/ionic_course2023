@@ -14,7 +14,7 @@ export const RTDB_HOST = RTDB_BASE.replace(/^https?:\/\//, '');
 /** Cloud Functions address, e.g. https://us-central1-<project>.cloudfunctions.net */
 export const FUNCTIONS_BASE = `https://${environment.functionsRegion}-${environment.firebase.projectId}.cloudfunctions.net`;
 
-/** Public address of Stay+: https://stayplus.com in production, this machine when testing. */
+/** Public address of Stay+: https://stayinplus.com in production, this machine when testing. */
 export const SITE_URL = environment.production ? `https://${SITE_DOMAIN}` : window.location.origin;
 
 /** Start of links the app makes: the site being used on the web (it can be an entity's own
