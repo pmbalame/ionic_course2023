@@ -1065,12 +1065,17 @@ exports.onEntityCreated = functions
     const id = context.params.entityId;
     // Governance: a new entity waits for an administrator (unless approval is switched off).
     const requireApproval = (await db().ref('governance/settings/requireApproval').get()).val() !== false;
-    const status = requireApproval ? 'pending' : 'approved';
+    // An owner with a suspended entity cannot get round it with a new one: that one waits for an admin too.
+    const mine = (await db().ref('entities').orderByChild('ownerUid').equalTo(owner).get()).val() || {};
+    const statuses = await Promise.all(Object.keys(mine).filter(k => k !== id)
+      .map(k => db().ref(`entityStatus/${k}/status`).get().then(s => s.val())));
+    const ownerSuspended = statuses.includes('suspended');
+    const status = requireApproval || ownerSuspended ? 'pending' : 'approved';
     await db().ref(`entityStatus/${id}`).transaction(cur => cur || {
       status, verified: false, name: entity.name || '', city: entity.city || '',
       updatedAt: new Date().toISOString(), updatedBy: 'system'
     });
-    await audit('entity.created', `entity:${id}`, `${entity.name || ''} (${entity.city || '-'}) -> ${status}`);
+    await audit('entity.created', `entity:${id}`, `${entity.name || ''} (${entity.city || '-'}) -> ${status}${ownerSuspended ? ' (owner has a suspended entity)' : ''}`);
     const first = await db().ref(`trials/${owner}/entity`).transaction(cur => (cur ? undefined : id));
     if (first.committed) await grantTrial(id, 'entity');
     return null;

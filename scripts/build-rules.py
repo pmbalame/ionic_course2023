@@ -72,7 +72,9 @@ rules = {
  "entities": {
    ".read": True, ".indexOn": ["ownerUid", "slug"],
    "$entityId": {
-     ".write": f"{ADMIN} || ({AUTH} && ((!data.exists() && newData.child('ownerUid').val() === auth.uid) || data.child('ownerUid').val() === auth.uid))",
+     # Central control: the owner edits its own entity but never deletes it or hands it to someone
+     # else (a deleted entity could come back without its suspension). Only Stay+ admins do that.
+     ".write": f"{ADMIN} || ({AUTH} && ((!data.exists() && newData.child('ownerUid').val() === auth.uid) || (data.child('ownerUid').val() === auth.uid && newData.exists() && newData.child('ownerUid').val() === auth.uid)))",
      ".validate": "!newData.exists() || (newData.hasChildren(['ownerUid', 'name', 'slug']) && (!newData.child('currency').exists() || newData.child('currency').val().matches(/^[A-Z]{3}$/)) && newData.child('name').isString() && newData.child('name').val().length >= 2 && newData.child('name').val().length <= 80 && newData.child('slug').isString() && newData.child('slug').val().matches(/^[a-z0-9-]{1,40}$/) && (!newData.child('logo').exists() || (newData.child('logo').isString() && newData.child('logo').val().length < 400000)) && (!data.exists() || newData.child('ownerUid').val() === data.child('ownerUid').val()) && (data.exists() || (newData.child('termsVersion').isString() && newData.child('termsAcceptedAt').isString())))",
      "payOptions": PAY_OPTIONS
    }

@@ -192,6 +192,16 @@ Lógica em `src/app/shared/saas/diet.ts` (testada).
 Todas as entidades (Thamole Lodge e as outras) vivem no **mesmo** projecto Firebase; a Stay+ global
 decide quem aparece ao público. Painel: **Admin → Governação** (`/admin/saas/governance`).
 
+**Só os administradores do Stay+ gerem as instâncias.** Um administrador é uma conta com
+`roles/{uid} = "admin"` (só outro administrador a pode atribuir). Só os administradores podem:
+aprovar, suspender e verificar entidades; ligar/desligar a aprovação obrigatória; mudar planos,
+licenças, destaques e anúncios; ler denúncias, o registo de auditoria e os dados dos utilizadores
+(empresa e representante legal); **apagar** uma entidade. O dono de uma entidade só edita os dados
+da sua própria entidade: não a apaga, não a passa a outra conta e não altera o seu estado. Uma
+entidade nova de um dono que já tem outra suspensa fica sempre em análise.
+A área `/admin` exige o papel de administrador (guard `adminGuard`) e as regras da base de dados
+repetem estas permissões, por isso não dependem só da app.
+
 | O quê | Onde |
 |---|---|
 | Estado de cada entidade: `pending` (em análise), `approved`, `suspended`, selo `verified` | `entityStatus/{entityId}` (público; só admins e o servidor escrevem) |
