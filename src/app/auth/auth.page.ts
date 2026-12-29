@@ -302,7 +302,7 @@ export class AuthPage implements OnInit {
     const c = (code || '').split(' ')[0];
     const t = (k: string) => this.translate.instant(k);
     if (c === 'OPERATION_NOT_ALLOWED' || c === 'CONFIGURATION_NOT_FOUND' || c === 'ADMIN_ONLY_OPERATION') {
-      return t('auth.signInMethodOff');
+      return `${t('auth.signInMethodOff')} (${c})`;
     }
     if (c === 'WEAK_PASSWORD') { return t('auth.passwordMinLength'); }
     if (c === 'INVALID_EMAIL' || c === 'MISSING_EMAIL') { return t('auth.emailInvalid'); }
