@@ -1520,5 +1520,18 @@
       "nuit": "O NUIT deve ter só algarismos."
     },
     "stepTitle": "Empresa e representante legal"
+  },
+  "privacy": {
+    "title": "Política de privacidade",
+    "accountSection": "Privacidade e conta",
+    "deleteHint": "Apagar a conta remove o acesso, o perfil e os dados da empresa. Reservas e pagamentos já feitos podem ser guardados quando a lei obriga. As suas entidades deixam de aparecer ao público.",
+    "deleteButton": "Apagar a minha conta",
+    "deleteTitle": "Apagar a conta?",
+    "deleteConfirm": "Esta acção não pode ser desfeita. Para confirmar, escreva {{word}}.",
+    "confirmWord": "APAGAR",
+    "wordMismatch": "A palavra não corresponde. A conta não foi apagada.",
+    "loginAgain": "Por segurança, saia e entre de novo na conta e volte a tentar apagar.",
+    "deleteFailed": "Não foi possível apagar a conta.",
+    "deleted": "A sua conta foi apagada."
   }
 }

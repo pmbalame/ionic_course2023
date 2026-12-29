@@ -281,6 +281,19 @@
       </div>
     </ion-list>
 
+    <!-- Privacy and account deletion (Google Play requires deletion inside the app) -->
+    <ion-list class="card danger-zone" data-pw="delete-account-card">
+      <ion-list-header>{{ 'privacy.accountSection' | translate }}</ion-list-header>
+      <p class="type-hint">
+        <a routerLink="/privacy">{{ 'privacy.title' | translate }}</a> ·
+        <a routerLink="/terms">{{ 'governance.termsTitle' | translate }}</a>
+      </p>
+      <p class="type-hint">{{ 'privacy.deleteHint' | translate }}</p>
+      <ion-button fill="outline" color="danger" expand="block" (click)="deleteAccount()" data-pw="delete-account">
+        <ion-icon name="trash-outline" slot="start"></ion-icon>{{ 'privacy.deleteButton' | translate }}
+      </ion-button>
+    </ion-list>
+
   </div>
 </ion-content>
 

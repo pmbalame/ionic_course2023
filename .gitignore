@@ -91,3 +91,8 @@ release/
 
 # Backups written by scripts/setup-prod.js
 *.bak
+
+# Android release signing (Google Play upload key): never commit
+android/keystore.properties
+*.jks
+*.keystore

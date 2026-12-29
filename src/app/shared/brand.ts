@@ -17,3 +17,8 @@ export const SITE_DOMAIN = 'stayinplus.com';
  * domain is connected. false: never redirect.
  */
 export const REDIRECT_TO_SITE_DOMAIN = true;
+
+/** Contact for privacy requests (privacy policy, account deletion without the app). */
+export const PRIVACY_EMAIL = 'privacidade@stayinplus.com';
+/** Version of the privacy policy shown at /privacy. */
+export const PRIVACY_VERSION = '2026-12';

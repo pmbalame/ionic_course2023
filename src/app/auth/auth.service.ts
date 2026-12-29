@@ -455,6 +455,35 @@ export class AuthService implements OnDestroy {
     );
   }
 
+  /**
+   * Deletes the signed-in account (Google Play requires it in the app).
+   * The sign-in account goes first; the server (onAuthUserDeleted) then removes the profile and
+   * private data and takes the user's entities off the public list. The profile is also removed
+   * here, in case the server is not deployed yet. Returns an error code, or null when done:
+   * 'CREDENTIAL_TOO_OLD_LOGIN_AGAIN' means the person must sign in again first.
+   */
+  async deleteAccount(): Promise<string | null> {
+    const user = this._user.value;
+    if (!user?.token) {
+      return 'NOT_SIGNED_IN';
+    }
+    try {
+      await new Promise((resolve, reject) => this.http.post(
+        `https://identitytoolkit.googleapis.com/v1/accounts:delete?key=${environment.firebaseAPIKey}`,
+        { idToken: user.token }
+      ).subscribe({ next: resolve, error: reject }));
+    } catch (e: any) {
+      return e?.error?.error?.message || (e?.status === 0 ? 'NETWORK' : 'UNKNOWN');
+    }
+    for (const node of ['users', 'paymentProofs']) {
+      await new Promise(r => this.http.delete(`${RTDB_BASE}/${node}/${user.id}.json?auth=${user.token}`)
+        .subscribe({ next: r, error: r }));
+    }
+    localStorage.removeItem('sd_health_profile'); // the health profile only ever lived on this device
+    this.logout();
+    return null;
+  }
+
   logout() {
     if (this.refreshTimer) clearTimeout(this.refreshTimer);
     this._user.next(null);

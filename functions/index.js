@@ -1054,6 +1054,28 @@ exports.onUserCreated = functions
     return null;
   });
 
+/**
+ * Account deleted (in the app, or by an admin in the console after an emailed request):
+ * removes the person's private data and takes their entities off the public list. Bookings
+ * and payments stay for the other party and the law; entities stay for the admins to close.
+ */
+exports.onAuthUserDeleted = functions
+  .region(REGION)
+  .auth.user()
+  .onDelete(async user => {
+    const uid = user.uid;
+    await Promise.all(['users', 'paymentProofs', 'clientUsage', 'adRewards', 'roles']
+      .map(n => db().ref(`${n}/${uid}`).remove()));
+    const mine = (await db().ref('entities').orderByChild('ownerUid').equalTo(uid).get()).val() || {};
+    for (const id of Object.keys(mine)) {
+      await db().ref(`entityStatus/${id}`).update({
+        status: 'suspended', reason: 'Conta do responsável apagada', updatedAt: new Date().toISOString(), updatedBy: 'system'
+      });
+    }
+    await audit('account.deleted', `user:${uid}`, Object.keys(mine).length ? `entities suspended: ${Object.keys(mine).join(', ')}` : '');
+    return null;
+  });
+
 /** A new entity starts with the trial too: one entity trial per owner. */
 exports.onEntityCreated = functions
   .region(REGION)

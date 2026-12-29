@@ -1513,5 +1513,18 @@
       "nuit": "The tax number must contain digits only."
     },
     "stepTitle": "Company and legal representative"
+  },
+  "privacy": {
+    "title": "Privacy policy",
+    "accountSection": "Privacy and account",
+    "deleteHint": "Deleting your account removes your sign-in, profile and company data. Bookings and payments already made may be kept where the law requires. Your entities stop being shown to the public.",
+    "deleteButton": "Delete my account",
+    "deleteTitle": "Delete your account?",
+    "deleteConfirm": "This cannot be undone. To confirm, type {{word}}.",
+    "confirmWord": "DELETE",
+    "wordMismatch": "The word does not match. Your account was not deleted.",
+    "loginAgain": "For security, sign out, sign in again and then delete your account.",
+    "deleteFailed": "Could not delete the account.",
+    "deleted": "Your account has been deleted."
   }
 }

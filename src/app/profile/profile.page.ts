@@ -397,6 +397,40 @@ export class ProfilePage implements OnInit, OnDestroy {
     return { ...e, ...(o || {}), representative: { ...e.representative, ...(o?.representative || {}) } };
   }
 
+  /** Deletes the account after the person types the confirmation word. */
+  async deleteAccount() {
+    const t = (k: string) => this.translate.instant(k) as string;
+    const word = t('privacy.confirmWord');
+    const a = await this.alertCtrl.create({
+      header: t('privacy.deleteTitle'),
+      message: this.translate.instant('privacy.deleteConfirm', { word }) as string,
+      inputs: [{ name: 'word', type: 'text', placeholder: word }],
+      buttons: [{ text: t('common.cancel'), role: 'cancel' }, { text: t('privacy.deleteButton'), role: 'destructive' }]
+    });
+    await a.present();
+    const res = await a.onDidDismiss();
+    if (res.role !== 'destructive') {
+      return;
+    }
+    if (String(res.data?.values?.word || '').trim().toUpperCase() !== word.toUpperCase()) {
+      this.showAlert(t('privacy.wordMismatch'));
+      return;
+    }
+    this.isSaving = true;
+    const err = await this.authService.deleteAccount();
+    this.isSaving = false;
+    if (err === 'CREDENTIAL_TOO_OLD_LOGIN_AGAIN' || err === 'TOKEN_EXPIRED' || err === 'INVALID_ID_TOKEN') {
+      this.showAlert(t('privacy.loginAgain'));
+      return;
+    }
+    if (err) {
+      this.showAlert(`${t('privacy.deleteFailed')} (${err})`);
+      return;
+    }
+    this.showAlert(t('privacy.deleted'));
+    this.router.navigateByUrl('/places/tabs/discover');
+  }
+
   saveProfile() {
     if (!this.userId || !this.token) {
       return;

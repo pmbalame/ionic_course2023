@@ -47,6 +47,7 @@ const routes: Routes = [
     data: { service: 'raffles' }
   },
   { path: 'terms', loadChildren: () => import('./terms/terms.page').then(m => m.TermsPageModule) },
+  { path: 'privacy', loadChildren: () => import('./terms/privacy.page').then(m => m.PrivacyPageModule) },
   { path: 'plans', loadChildren: () => import('./plans/plans.module').then(m => m.PlansPageModule) },
   {
     path: 'meal-plan',
