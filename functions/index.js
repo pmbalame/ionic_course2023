@@ -1059,12 +1059,56 @@ exports.onEntityCreated = functions
   .region(REGION)
   .database.ref('/entities/{entityId}')
   .onCreate(async (snap, context) => {
-    const owner = (snap.val() || {}).ownerUid;
+    const entity = snap.val() || {};
+    const owner = entity.ownerUid;
     if (!owner) return null;
-    const first = await db().ref(`trials/${owner}/entity`).transaction(cur => (cur ? undefined : context.params.entityId));
-    if (first.committed) await grantTrial(context.params.entityId, 'entity');
+    const id = context.params.entityId;
+    // Governance: a new entity waits for an administrator (unless approval is switched off).
+    const requireApproval = (await db().ref('governance/settings/requireApproval').get()).val() !== false;
+    const status = requireApproval ? 'pending' : 'approved';
+    await db().ref(`entityStatus/${id}`).transaction(cur => cur || {
+      status, verified: false, name: entity.name || '', city: entity.city || '',
+      updatedAt: new Date().toISOString(), updatedBy: 'system'
+    });
+    await audit('entity.created', `entity:${id}`, `${entity.name || ''} (${entity.city || '-'}) -> ${status}`);
+    const first = await db().ref(`trials/${owner}/entity`).transaction(cur => (cur ? undefined : id));
+    if (first.committed) await grantTrial(id, 'entity');
     return null;
   });
+
+/** Keeps the public name and city of entityStatus in step with the entity (Discover's area filter). */
+exports.onEntityUpdated = functions
+  .region(REGION)
+  .database.ref('/entities/{entityId}')
+  .onUpdate(async (change, context) => {
+    const before = change.before.val() || {};
+    const after = change.after.val() || {};
+    if (before.name === after.name && before.city === after.city) return null;
+    const ref = db().ref(`entityStatus/${context.params.entityId}`);
+    if ((await ref.child('status').get()).exists()) {
+      await ref.update({ name: after.name || '', city: after.city || '' });
+    }
+    return null;
+  });
+
+/** An entity was deleted: its public status goes too. */
+exports.onEntityDeleted = functions
+  .region(REGION)
+  .database.ref('/entities/{entityId}')
+  .onDelete(async (snap, context) => {
+    await db().ref(`entityStatus/${context.params.entityId}`).remove();
+    await audit('entity.deleted', `entity:${context.params.entityId}`, (snap.val() || {}).name || '');
+    return null;
+  });
+
+/** Append-only audit entry written by the server (by = 'system'). */
+async function audit(action, target, details) {
+  try {
+    await db().ref('auditLog').push({ at: new Date().toISOString(), by: 'system', action, target, details: String(details || '').slice(0, 300) });
+  } catch (e) {
+    console.error('audit', e);
+  }
+}
 
 /* ------------------------------------------------------------------ */
 /* 4a) Premium by license key (paid to the seller outside the app)      */

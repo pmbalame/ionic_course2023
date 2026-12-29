@@ -165,6 +165,56 @@ estão em `CONTENT_SCHEMAS` (`src/app/shared/profile/profile-types.ts`); as regr
 em `scripts/build-rules.py`) só deixam escrever o **dono** do item (`ownerUid`) com o tipo certo, ou um
 administrador. O administrador continua a poder apagar qualquer publicação.
 
+## Reserva + refeições para doenças crónicas (a inovação central)
+
+Quem tem diabetes, hipertensão, doença renal ou doença celíaca reserva **só onde a sua dieta está coberta**.
+
+1. **Cliente:** em *Perfil de saúde* indica as condições (fica só no telemóvel). A app traduz em
+   necessidades de dieta: diabetes → *Diabéticos*; hipertensão/coração → *Baixo sódio*;
+   celíaca → *Sem glúten*; renal → *Doença renal*; vegetariano/vegano; halal.
+2. **Descobrir → «A minha dieta»** mostra só os sítios com pratos que servem **todas** as necessidades
+   ao mesmo tempo (ex.: diabético **e** baixo sódio), com pelo menos 2 pratos. Cada oferta mostra
+   «Dieta coberta · N pratos» ou «Dieta não coberta».
+3. **Página da oferta:** caixa «Refeições e a sua dieta» com os pratos por dieta.
+4. **Reservar** com refeições: a reserva leva só as necessidades escolhidas (`dietNeeds`, ex.
+   `["diabetic","lowSodium"]`), nunca o perfil de saúde; a seguir abre o plano de refeições
+   (`/meal-plan/<reserva>`) com os pratos seguros marcados.
+5. **Anfitrião:** *As minhas ofertas → oferta → Editar o menu* (`/places/tabs/offers/menu/<oferta>`):
+   cada prato com as dietas a que serve. Ao guardar, a oferta recebe um resumo público
+   (`offered-places/<id>/diets`, ex. `{"diabetic+lowSodium": 3, "none": 2}`). Na mesma página da
+   oferta vê os **hóspedes com dieta** das próximas reservas.
+6. Um cliente pode denunciar «A dieta anunciada não foi cumprida» (ver Governação).
+
+Lógica em `src/app/shared/saas/diet.ts` (testada).
+
+## Governação da plataforma (Stay+ global)
+
+Todas as entidades (Thamole Lodge e as outras) vivem no **mesmo** projecto Firebase; a Stay+ global
+decide quem aparece ao público. Painel: **Admin → Governação** (`/admin/saas/governance`).
+
+| O quê | Onde |
+|---|---|
+| Estado de cada entidade: `pending` (em análise), `approved`, `suspended`, selo `verified` | `entityStatus/{entityId}` (público; só admins e o servidor escrevem) |
+| Aprovar entidades novas (ligado por omissão) | `governance/settings/requireApproval` |
+| Denúncias dos clientes | `complaints/{id}` (só admins lêem) |
+| Registo de quem fez o quê (aprovações, suspensões, planos, Premium, denúncias) | `auditLog/{id}` (só acrescentar; ninguém edita) |
+| Termos aceites ao criar a entidade | `entities/{id}/termsVersion`, `termsAcceptedAt`; página `/terms` |
+
+- O servidor (`onEntityCreated`) marca cada entidade nova como **em análise** (ou aprovada, se a
+  aprovação estiver desligada) e escreve no registo; `onEntityUpdated` mantém nome e cidade.
+- **Só entidades aprovadas** aparecem em Descobrir e no SMS/USSD; a base de dados **recusa reservas**
+  novas de ofertas de entidades não aprovadas, e uma entidade suspensa não pode criar ofertas.
+- O dono vê o estado em *A minha entidade* (em análise / aprovada / suspensa com o motivo).
+- O painel mostra números (em análise, aprovadas, suspensas, verificadas, denúncias abertas),
+  a lista para aprovar, **por cidade** (entidades, ofertas, quartos livres hoje, ofertas com menu de
+  dieta, eventos) e o registo.
+
+**Depois de publicar esta versão:** as entidades que já existiam ficam *em análise* (não têm estado).
+Entre em Governação → «Aprovar todas» (ou uma a uma).
+
+Descobrir também tem **Perto de mim** (ordena pela distância), **cidade**, **quartos livres hoje** e
+**eventos da zona**. Lógica em `src/app/shared/saas/governance.ts` (testada).
+
 ## Quartos, camas e ocupação
 
 Cada oferta é **um tipo de quarto** (ex.: 10 quartos duplos com cama queen). O anfitrião indica o número

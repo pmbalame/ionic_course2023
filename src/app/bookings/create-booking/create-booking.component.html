@@ -135,6 +135,26 @@
         <ion-toggle [(ngModel)]="includeMeals" name="includeMeals"></ion-toggle>
       </ion-item>
 
+      <!-- Booking + meals: the guest's diet -->
+      <div class="cb-diet" *ngIf="on.meals && includeMeals" [class.cb-diet--ok]="needs.length && diet.ok" [class.cb-diet--no]="needs.length && !diet.ok" data-pw="booking-diet">
+        <ng-container *ngIf="needs.length; else noDiet">
+          <p>
+            <ion-icon [name]="diet.ok ? 'checkmark-circle' : 'alert-circle'"></ion-icon>
+            <span *ngIf="diet.ok">{{ 'diet.coveredLong' | translate: { n: diet.dishes } }}</span>
+            <span *ngIf="!diet.ok">{{ (diet.dishes ? 'diet.fewDishes' : 'diet.notCoveredLong') | translate: { n: diet.dishes } }}</span>
+          </p>
+          <ion-item lines="none" class="cb-toggle">
+            <ion-label class="ion-text-wrap">{{ 'diet.share' | translate }}
+              <small><span *ngFor="let n of needs; let last = last">{{ dietInfo[n].emoji }} {{ ('diet.flag.' + n) | translate }}{{ last ? '' : ', ' }}</span></small>
+            </ion-label>
+            <ion-toggle [(ngModel)]="shareDiet" name="shareDiet"></ion-toggle>
+          </ion-item>
+        </ng-container>
+        <ng-template #noDiet>
+          <p class="muted">{{ 'diet.noProfile' | translate }}</p>
+        </ng-template>
+      </div>
+
       <ion-item lines="none" class="cb-toggle" *ngIf="on.events">
         <ion-icon name="calendar-outline" slot="start" color="primary"></ion-icon>
         <ion-label>{{ 'createBooking.includeEvents' | translate }}</ion-label>

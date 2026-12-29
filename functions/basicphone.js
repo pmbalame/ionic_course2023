@@ -325,6 +325,8 @@ function firebaseStore(deps) {
       if (cache && Date.now() - cachedAt < 60000) return cache;
       const all = (await db().ref('offered-places').get()).val() || {};
       const ents = await entities();
+      // governance: only offers of approved entities (or platform offers without an entity)
+      const statuses = (await db().ref('entityStatus').get()).val() || {};
       const todayKey = capacity.dayKey(new Date());
       const out = [];
       for (const [id, o] of Object.entries(all)) {
@@ -332,6 +334,7 @@ function firebaseStore(deps) {
         // still bookable, and the entity did not switch SMS off
         if (!o || !(Number(o.price) > 0) || capacity.dayKey(o.availableTo) < todayKey) continue;
         if (ent.services && ent.services.sms === false) continue;
+        if (o.entityId && (statuses[o.entityId] || {}).status !== 'approved') continue;
         out.push({
           ...o, id,
           smsCode: await codeFor(id, o),

@@ -151,6 +151,12 @@ npx cap sync android
 Depois, no Android Studio: **Build → Generate Signed Bundle** (AAB para a Play Store).
 iPhone: no Mac, junte `GoogleService-Info.plist` (consola → app iOS) em `ios/App/App/` e siga o guia iOS.
 
+## Depois do primeiro deploy: aprovar as entidades
+
+Cada entidade nova fica **em análise** até um administrador a aprovar em **Admin → Governação**
+(só as aprovadas aparecem e recebem reservas). Para desligar a aprovação, use o interruptor
+«Aprovar entidades novas» no mesmo painel. Detalhes em `docs/STAYPLUS-SAAS.md` (Governação).
+
 ## Domínio stayplus.com (o único endereço público)
 
 O Stay+ corre só em **https://stayplus.com**. Os endereços do Firebase

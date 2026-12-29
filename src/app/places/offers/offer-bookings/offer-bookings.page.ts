@@ -6,6 +6,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
 
 import { AuthService } from '../../../auth/auth.service';
+import { DIET_INFO, dietsOffered, dishesFor } from '../../../shared/saas/diet';
 import { RTDB_BASE } from '../../../shared/config';
 import { PaysuiteService } from '../../../shared/payments/paysuite.service';
 
@@ -18,6 +19,8 @@ import { controlled, dayKey, Occupancy } from '../../../shared/saas/capacity.log
 interface NightRow { day: string; date: Date; rooms: number; guests: number; freeRooms: number | null; freeBeds: number | null; pct: number; }
 
 /** A booking paid outside the app that the host still has to confirm. */
+/** Upcoming guest whose booking carries diet needs (booking + meals). */
+interface DietGuest { id: string; name: string; from: string; to: string; guests: number; needs: string[]; }
 interface AwaitingRow { id: string; name: string; from: string; to: string; guests: number; method: string; }
 
 /** Host view of one offer: rooms and beds, taken and free, for the next nights. */
@@ -53,6 +56,13 @@ export class OfferBookingsPage implements OnInit {
     return controlled(this.place);
   }
 
+  /** Upcoming guests with diet needs, so the kitchen can plan. */
+  dietGuests: DietGuest[] = [];
+  dietEmoji = (f: string) => (DIET_INFO as Record<string, { emoji: string }>)[f]?.emoji || '';
+  get dietSummaryRows() {
+    return dietsOffered(this.place?.diets).map(f => ({ flag: f, dishes: dishesFor(this.place?.diets, [f]) }));
+  }
+
   get tonight(): NightRow | null {
     return this.nights[0] || null;
   }
@@ -84,6 +94,11 @@ export class OfferBookingsPage implements OnInit {
       const token = await firstValueFrom(this.auth.token);
       const q = `orderBy="entityId"&equalTo=${encodeURIComponent(JSON.stringify(entityId))}`;
       const all = await firstValueFrom(this.http.get<Record<string, any> | null>(`${RTDB_BASE}/bookings.json?auth=${token}&${q}`));
+      const today = new Date().toISOString().slice(0, 10);
+      this.dietGuests = Object.entries(all || {})
+        .filter(([, b]) => b && b.placeId === this.place!.id && Array.isArray(b.dietNeeds) && b.dietNeeds.length && String(b.bookedTo).slice(0, 10) >= today)
+        .map(([id, b]) => ({ id, name: `${b.firstName || ''} ${b.lastName || ''}`.trim(), from: b.bookedFrom, to: b.bookedTo, guests: Number(b.guestNumber) || 1, needs: b.dietNeeds }))
+        .sort((a, b) => String(a.from).localeCompare(String(b.from)));
       this.awaiting = Object.entries(all || {})
         .filter(([, b]) => b && b.placeId === this.place!.id && b.paymentStatus === 'awaiting')
         .map(([id, b]) => ({

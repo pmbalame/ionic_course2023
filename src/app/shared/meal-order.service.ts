@@ -4,11 +4,14 @@ import { firstValueFrom } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { AuthService } from '../auth/auth.service';
 import { RTDB_BASE } from './offline/rtdb-utils';
+import { dietSummary, DietSummary } from './saas/diet';
 export interface MenuItem {
   id: string; name: string; source: 'hotel' | 'restaurant';
   price: number; kcal: number; sodium: number; sugar: number;
   gi: string; city: string; safe?: boolean;
-  flags: { diabetic?: boolean; glutenFree?: boolean; lowSodium?: boolean; vegetarian?: boolean; halal?: boolean; };
+  flags: { diabetic?: boolean; glutenFree?: boolean; lowSodium?: boolean; renal?: boolean; vegetarian?: boolean; halal?: boolean; };
+  /** Short description: ingredients, how it is cooked (helps people with a diet). */
+  notes?: string;
 }
 export interface MealSlot {
   date: string; slot: 'breakfast' | 'lunch' | 'dinner';
@@ -40,6 +43,33 @@ export class MealOrderService {
   }
 
   /** The booking this meal plan belongs to (bookings/{id}). */
+  /**
+   * Host: saves the whole menu of an offer (menuItems/{placeId}) and its public diet summary
+   * on the offer (offered-places/{placeId}/diets), used by Discover's "my diet" filter.
+   */
+  async saveMenu(placeId: string, items: MenuItem[]): Promise<DietSummary> {
+    const token = await this.token();
+    if (!token) { throw new Error('not-authenticated'); }
+    const map: Record<string, Omit<MenuItem, 'id' | 'safe'>> = {};
+    items.forEach((item, i) => {
+      const { id, safe, ...data } = item;
+      const key = id && !id.startsWith('new-') ? id : `d${Date.now().toString(36)}${i}`;
+      map[key] = {
+        ...data,
+        name: (data.name || '').trim().slice(0, 80),
+        notes: (data.notes || '').trim().slice(0, 200),
+        price: Math.max(0, Number(data.price) || 0),
+        kcal: Math.max(0, Number(data.kcal) || 0),
+        sodium: Math.max(0, Number(data.sodium) || 0),
+        sugar: Math.max(0, Number(data.sugar) || 0)
+      };
+    });
+    await firstValueFrom(this.http.put(`${RTDB_BASE}/menuItems/${placeId}.json?auth=${token}`, map));
+    const diets = dietSummary(Object.values(map));
+    await firstValueFrom(this.http.patch(`${RTDB_BASE}/offered-places/${placeId}.json?auth=${token}`, { diets }));
+    return diets;
+  }
+
   async getBooking(bookingId: string): Promise<Record<string, unknown> | null> {
     if (!bookingId) { return null; }
     const token = await this.token();

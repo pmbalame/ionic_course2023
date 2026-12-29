@@ -6,6 +6,7 @@ import { take } from 'rxjs/operators';
 import { AuthService } from '../../auth/auth.service';
 import { RTDB_BASE } from '../offline/rtdb-utils';
 import { PlanId, SubscriberKind, Subscription } from './plans';
+import { GovernanceService } from './governance.service';
 
 /** premiumRequests/{id} */
 export interface PremiumRequest {
@@ -26,7 +27,7 @@ export interface PremiumRequest {
  */
 @Injectable({ providedIn: 'root' })
 export class SaasAdminService {
-  constructor(private http: HttpClient, private auth: AuthService) {}
+  constructor(private http: HttpClient, private auth: AuthService, private governance: GovernanceService) {}
 
   /** Auth token (throws when logged out). */
   private async token(): Promise<string> {
@@ -63,6 +64,7 @@ export class SaasAdminService {
         await firstValueFrom(this.http.delete(`${RTDB_BASE}/featuredEntities/${id}.json?auth=${token}`));
       }
     }
+    await this.governance.log('plan.set', `${kind}:${id}`, plan === 'premium' ? `premium até ${until}` : plan);
   }
 
   /** Premium requests, newest first. */
@@ -89,5 +91,6 @@ export class SaasAdminService {
         resolvedBy: uid
       })
     );
+    await this.governance.log(approve ? 'premium.approved' : 'premium.rejected', `${req.kind}:${req.subjectId}`, req.note || '');
   }
 }

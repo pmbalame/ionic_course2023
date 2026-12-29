@@ -333,3 +333,11 @@ span.cb-count-input {
   align-items: center;
   justify-content: center;
 }
+
+.cb-diet { margin: 4px 0 8px; padding: 8px 10px; border-radius: 12px; background: var(--ion-color-light); font-size: 14px; }
+.cb-diet p { display: flex; gap: 6px; align-items: flex-start; margin: 2px 0 4px; }
+.cb-diet ion-icon { font-size: 18px; flex-shrink: 0; }
+.cb-diet--ok { background: rgba(var(--ion-color-success-rgb), .1); ion-icon { color: var(--ion-color-success); } }
+.cb-diet--no { background: rgba(var(--ion-color-warning-rgb), .14); ion-icon { color: var(--ion-color-warning-shade); } }
+.cb-diet small { display: block; color: var(--ion-color-medium-shade); }
+.cb-diet .muted { color: var(--ion-color-medium-shade); }

@@ -1,0 +1,28 @@
+h2 { margin-top: 0; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-bottom: 10px; }
+.tile { text-align: left; border: 1px solid var(--ion-color-light-shade); border-radius: 12px; padding: 8px 10px; background: var(--ion-background-color, #fff); color: inherit; cursor: pointer; display: flex; flex-direction: column; }
+.tile small { color: var(--ion-color-medium-shade); }
+.tile strong { font-size: 22px; }
+.tile.warn strong { color: var(--ion-color-warning-shade); }
+.tile.ok strong { color: var(--ion-color-success-shade); }
+.tile.bad strong { color: var(--ion-color-danger); }
+.setting { --background: var(--ion-color-light); border-radius: 12px; margin-bottom: 10px; }
+.setting small { display: block; color: var(--ion-color-medium-shade); }
+ion-segment { margin-bottom: 10px; }
+.filters { display: flex; gap: 8px; align-items: center; }
+.filters ion-select { min-width: 140px; }
+.row { display: flex; gap: 10px; align-items: flex-start; padding: 10px 4px; border-bottom: 1px solid var(--ion-color-light-shade); flex-wrap: wrap; }
+.row img { width: 40px; height: 40px; object-fit: contain; border-radius: 8px; }
+.row__main { flex: 1 1 260px; display: flex; flex-direction: column; gap: 2px; }
+.row__main ion-badge { margin-left: 6px; vertical-align: middle; }
+.row__main small { color: var(--ion-color-medium-shade); }
+.row__main p { margin: 4px 0; }
+.row__actions { display: flex; flex-wrap: wrap; gap: 2px; align-items: center; }
+.complaint.done { opacity: .6; }
+.ok { color: var(--ion-color-success-shade) !important; }
+.bad { color: var(--ion-color-danger) !important; }
+table.cities { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.cities th, table.cities td { padding: 6px; border-bottom: 1px solid var(--ion-color-light-shade); text-align: left; }
+.audit { display: grid; grid-template-columns: 120px 150px 1fr; gap: 2px 10px; padding: 6px 0; border-bottom: 1px solid var(--ion-color-light-shade); font-size: 13px; }
+.audit .muted { color: var(--ion-color-medium-shade); grid-column: 2 / span 2; }
+@media (max-width: 600px) { .audit { grid-template-columns: 1fr; } .audit .muted { grid-column: 1; } }

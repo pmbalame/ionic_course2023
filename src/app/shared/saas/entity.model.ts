@@ -44,6 +44,9 @@ export interface Entity {
   /** Average of the ratings of its places (kept by the ratings service). */
   ratingAvg?: number;
   ratingCount?: number;
+  /** Terms of use accepted by the owner when the entity was created (governance.ts TERMS_VERSION). */
+  termsVersion?: string;
+  termsAcceptedAt?: string;
   createdAt: string;
   updatedAt?: string;
 }

@@ -14,6 +14,16 @@
   <ng-container *ngIf="!isLoading">
     <p class="intro" *ngIf="!entity">{{ 'entity.setupIntro' | translate }}</p>
 
+    <!-- Governance: review status given by Stay+ -->
+    <div class="review-status" *ngIf="entity" [ngClass]="'review-status--' + statusId" data-pw="entity-status">
+      <ion-icon [name]="statusId === 'approved' ? (status?.verified ? 'shield-checkmark' : 'checkmark-circle') : statusId === 'suspended' ? 'ban' : 'hourglass-outline'"></ion-icon>
+      <div>
+        <strong>{{ ('governance.status.' + statusId) | translate }}<span *ngIf="status?.verified"> · {{ 'governance.verified' | translate }}</span></strong>
+        <small>{{ ('governance.ownerHint.' + statusId) | translate }}</small>
+        <small *ngIf="statusId === 'suspended' && status?.reason">{{ 'governance.reason' | translate }}: {{ status?.reason }}</small>
+      </div>
+    </div>
+
     <!-- Live preview -->
     <div class="preview">
       <div class="preview__bar">
@@ -280,6 +290,16 @@
     </div>
 
     </ng-container>
+
+    <!-- Terms of use: accepted once, when the entity is created -->
+    <ion-item lines="none" class="terms" *ngIf="!entity" data-pw="entity-terms">
+      <ion-checkbox slot="start" [(ngModel)]="termsAccepted"></ion-checkbox>
+      <ion-label class="ion-text-wrap">
+        {{ 'governance.termsAccept' | translate }}
+        <a routerLink="/terms" target="_blank">{{ 'governance.termsLink' | translate }}</a>
+      </ion-label>
+    </ion-item>
+    <p class="terms-hint" *ngIf="!entity">{{ 'governance.reviewHint' | translate }}</p>
 
     <ion-button expand="block" class="save" (click)="save()" [disabled]="isSaving" *ngIf="tab === 'brand' || tab === 'services' || !entity">
       {{ (entity ? 'entity.save' : 'entity.create') | translate }}

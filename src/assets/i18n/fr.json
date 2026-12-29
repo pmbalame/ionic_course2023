@@ -367,7 +367,8 @@
     "close": "Close",
     "emptyList": "Nothing here yet.",
     "save": "Save",
-    "confirm": "Confirm"
+    "confirm": "Confirm",
+    "next": "Next"
   },
   "host": {
     "becomeHost": "Become a host",
@@ -1240,5 +1241,142 @@
     "login": "Sign in or sign up",
     "menu": "Guest",
     "returnHint": "Sign in or create an account to continue. We will take you back to the page you were on."
+  },
+  "area": {
+    "nearMe": "Near me",
+    "allCities": "All cities",
+    "noLocation": "Could not get your location. Turn location on and try again.",
+    "eventsNear": "Events in this area",
+    "freeRooms": "{{n}} rooms free",
+    "full": "Fully booked"
+  },
+  "diet": {
+    "title": "Meals and your diet",
+    "myDiet": "My diet",
+    "setDiet": "Set my diet",
+    "filterHint": "Showing only places with dishes for:",
+    "covered": "Diet covered · {{n}} dishes",
+    "notCovered": "Diet not covered",
+    "coveredLong": "Your diet is covered: {{n}} dishes meet all your needs.",
+    "fewDishes": "Only {{n}} dish meets all your needs. Check with the place before booking.",
+    "notCoveredLong": "No dishes for your diet yet. Talk to the place before booking.",
+    "noProfile": "Set your diet (diabetes, high blood pressure...) to see whether this place covers it.",
+    "dishes": "Dishes: {{n}}",
+    "share": "Send my diet needs to the kitchen",
+    "disclaimer": "Information given by the place; it does not replace your doctor's advice.",
+    "flag": {
+      "diabetic": "Diabetic",
+      "lowSodium": "Low sodium",
+      "glutenFree": "Gluten free",
+      "renal": "Kidney disease",
+      "vegetarian": "Vegetarian",
+      "halal": "Halal"
+    },
+    "for": {
+      "diabetic": "Type 1 and 2 diabetes",
+      "lowSodium": "High blood pressure and heart",
+      "glutenFree": "Coeliac disease",
+      "renal": "Low potassium, phosphorus and salt",
+      "vegetarian": "No meat or fish",
+      "halal": "Prepared under halal rules"
+    }
+  },
+  "dishMenu": {
+    "title": "Menu and diets",
+    "edit": "Edit the menu",
+    "intro": "Mark each dish with the diets it suits. People with a chronic disease (diabetes, high blood pressure, kidney or coeliac disease) find and book places by their diet.",
+    "tip": "With at least {{n}} dishes per diet, guests see their diet as covered.",
+    "dishName": "Dish name",
+    "notes": "Ingredients / how it is cooked",
+    "price": "Price",
+    "sodium": "Sodium (mg)",
+    "sugar": "Sugar (g)",
+    "add": "Add dish",
+    "save": "Save menu",
+    "saved": "Menu saved",
+    "saveError": "Could not save the menu",
+    "remove": "Delete",
+    "removeTitle": "Delete this dish?",
+    "nameMissing": "Give every dish a name",
+    "empty": "No dishes yet",
+    "noneYet": "No dishes marked by diet yet.",
+    "guestsWithDiet": "Guests with a diet (coming bookings)"
+  },
+  "complaints": {
+    "report": "Report this offer",
+    "title": "What is wrong?",
+    "detailsHint": "Tell us what happened (optional).",
+    "send": "Send",
+    "sent": "Thank you. Stay+ will review it.",
+    "error": "Could not send. Try again.",
+    "reason": {
+      "fake": "Fake or does not exist",
+      "wrongInfo": "Wrong photos or information",
+      "price": "Price differs from the ad",
+      "unsafe": "Unsafe or illegal place",
+      "diet": "The diet advertised was not provided",
+      "other": "Other reason"
+    },
+    "tab": "Complaints",
+    "open": "Open complaints",
+    "none": "No complaints",
+    "see": "See offer",
+    "resolve": "Resolve",
+    "resolveSuspend": "Resolve and suspend",
+    "resolveTitle": "Resolve the complaint",
+    "resolution": "What was done",
+    "resolved": "Resolved"
+  },
+  "governance": {
+    "title": "Platform governance",
+    "entities": "Entities",
+    "offers": "Offers",
+    "freeTonight": "Rooms free tonight",
+    "withDiet": "With a diet menu",
+    "events": "Events",
+    "status": {
+      "pending": "Under review",
+      "approved": "Approved",
+      "suspended": "Suspended"
+    },
+    "verified": "Verified",
+    "verify": "Verify",
+    "unverify": "Remove badge",
+    "approve": "Approve",
+    "approved": "Entity approved",
+    "approveAll": "Approve all",
+    "approveAllTitle": "Approve {{n}} entities under review?",
+    "suspend": "Suspend",
+    "suspended": "Entity suspended",
+    "suspendTitle": "Suspend {{name}}?",
+    "suspendHint": "Its offers are hidden and get no new bookings. Its data and existing bookings are kept.",
+    "reason": "Reason",
+    "reasonRequired": "Give the reason",
+    "backToReview": "Back to review",
+    "requireApproval": "Approve new entities",
+    "requireApprovalHint": "On: every new entity is under review until approved. Off: it shows at once.",
+    "tabPending": "Under review",
+    "tabAll": "All",
+    "tabCities": "By city",
+    "tabAudit": "Log",
+    "noPending": "No entity waiting",
+    "system": "System",
+    "terms": "Terms",
+    "ownerHint": {
+      "pending": "Stay+ is reviewing your entity. You can prepare your offers; they go public once approved.",
+      "approved": "Your offers are visible and can be booked.",
+      "suspended": "Your offers are hidden and get no new bookings. Contact support."
+    },
+    "publicHint": {
+      "pending": "This place is still under review by Stay+ and cannot be booked.",
+      "approved": "",
+      "suspended": "This place is suspended and cannot be booked."
+    },
+    "termsTitle": "Terms of use and privacy",
+    "termsVersion": "Version",
+    "termsAccept": "I have read and accept the",
+    "termsLink": "terms of use and privacy",
+    "termsRequired": "Accept the terms of use to create the entity",
+    "reviewHint": "Once created, the entity is reviewed by Stay+ before it goes public."
   }
 }

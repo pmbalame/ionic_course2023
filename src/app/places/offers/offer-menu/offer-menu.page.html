@@ -1,0 +1,56 @@
+<ion-header class="sp-float">
+  <ion-toolbar>
+    <ion-buttons slot="start"><ion-button (click)="back()"><ion-icon name="arrow-back" slot="icon-only"></ion-icon></ion-button></ion-buttons>
+    <ion-title>{{ 'dishMenu.title' | translate }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="ion-text-center" *ngIf="isLoading"><ion-spinner color="primary"></ion-spinner></div>
+
+  <ng-container *ngIf="!isLoading && place">
+    <h2 class="menu-place">{{ place.title }}</h2>
+    <p class="menu-intro">{{ 'dishMenu.intro' | translate }}</p>
+
+    <!-- What guests will see -->
+    <div class="menu-summary" data-pw="menu-summary">
+      <div class="menu-summary__row" *ngFor="let r of rows" [class.zero]="!r.dishes" [class.low]="r.dishes > 0 && r.dishes < minDishes">
+        <span>{{ info[r.flag].emoji }} {{ ('diet.flag.' + r.flag) | translate }}</span>
+        <small>{{ ('diet.for.' + r.flag) | translate }}</small>
+        <strong>{{ 'diet.dishes' | translate: { n: r.dishes } }}</strong>
+      </div>
+      <p class="menu-tip">{{ 'dishMenu.tip' | translate: { n: minDishes } }}</p>
+    </div>
+
+    <!-- Dishes -->
+    <div class="dish" *ngFor="let item of items; let i = index" data-pw="dish">
+      <div class="dish__head">
+        <ion-input [(ngModel)]="item.name" (ionInput)="dirty = true" [placeholder]="'dishMenu.dishName' | translate" maxlength="80" class="dish__name" data-pw="dish-name"></ion-input>
+        <ion-button fill="clear" color="danger" size="small" (click)="remove(item)" [attr.aria-label]="'dishMenu.remove' | translate">
+          <ion-icon name="trash-outline" slot="icon-only"></ion-icon>
+        </ion-button>
+      </div>
+      <ion-input [(ngModel)]="item.notes" (ionInput)="dirty = true" [placeholder]="'dishMenu.notes' | translate" maxlength="200" class="dish__notes"></ion-input>
+      <div class="dish__flags">
+        <ion-chip *ngFor="let f of flags" [outline]="!has(item, f)" [color]="has(item, f) ? 'success' : 'medium'" (click)="toggle(item, f)" [attr.data-flag]="f">
+          {{ info[f].emoji }} <ion-label>{{ ('diet.flag.' + f) | translate }}</ion-label>
+        </ion-chip>
+      </div>
+      <div class="dish__nums">
+        <label>{{ 'dishMenu.price' | translate }}<ion-input type="number" min="0" [(ngModel)]="item.price" (ionInput)="dirty = true"></ion-input></label>
+        <label>kcal<ion-input type="number" min="0" [(ngModel)]="item.kcal" (ionInput)="dirty = true"></ion-input></label>
+        <label>{{ 'dishMenu.sodium' | translate }}<ion-input type="number" min="0" [(ngModel)]="item.sodium" (ionInput)="dirty = true"></ion-input></label>
+        <label>{{ 'dishMenu.sugar' | translate }}<ion-input type="number" min="0" [(ngModel)]="item.sugar" (ionInput)="dirty = true"></ion-input></label>
+      </div>
+    </div>
+
+    <div class="sp-empty" *ngIf="!items.length"><ion-icon name="restaurant-outline"></ion-icon><p>{{ 'dishMenu.empty' | translate }}</p></div>
+
+    <ion-button expand="block" fill="outline" (click)="add()" data-pw="dish-add">
+      <ion-icon name="add" slot="start"></ion-icon>{{ 'dishMenu.add' | translate }}
+    </ion-button>
+    <ion-button expand="block" (click)="save()" [disabled]="isSaving || !dirty" data-pw="menu-save">
+      <ion-icon name="save-outline" slot="start"></ion-icon>{{ 'dishMenu.save' | translate }}
+    </ion-button>
+  </ng-container>
+</ion-content>

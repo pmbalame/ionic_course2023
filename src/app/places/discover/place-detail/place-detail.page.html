@@ -56,7 +56,10 @@
         <img [src]="entity.logo | entityLogo" [class.logo-placeholder]="!entity.logo" alt="logo" />
         <div class="provider__text">
           <small>{{ 'placeDetail.offeredBy' | translate }}</small>
-          <strong>{{ entity.name }}</strong>
+          <strong>{{ entity.name }}
+            <ion-icon *ngIf="status?.verified" name="shield-checkmark" color="success" class="verified-icon" data-pw="verified"></ion-icon>
+            <small *ngIf="status?.verified" class="verified-text">{{ 'governance.verified' | translate }}</small>
+          </strong>
           <app-rating-stars *ngIf="summary.count && on('ratings')" [value]="summary.average" [count]="summary.count" [size]="13"></app-rating-stars>
         </div>
         <ng-container *ngIf="!isOwner">
@@ -71,7 +74,30 @@
       </div>
 
       <ion-note class="owner-note" *ngIf="isOwner">{{ 'placeDetail.yourOffer' | translate }}</ion-note>
-      <ion-note class="owner-note" *ngIf="!isOwner && !isBookable">{{ 'placeDetail.notAvailable' | translate }}</ion-note>
+      <ion-note class="owner-note warn" *ngIf="!providerOk" data-pw="provider-status">{{ ('governance.publicHint.' + statusId) | translate }}</ion-note>
+      <ion-note class="owner-note" *ngIf="!isOwner && !isBookable && providerOk">{{ 'placeDetail.notAvailable' | translate }}</ion-note>
+
+      <!-- Booking + meals: is the guest's diet covered here? -->
+      <section class="diet-box" *ngIf="on('meals') && (totalDishes || needs.length)" [class.diet-box--ok]="needs.length && diet.ok" [class.diet-box--no]="needs.length && !diet.ok" data-pw="diet-box">
+        <h2><ion-icon name="restaurant-outline"></ion-icon> {{ 'diet.title' | translate }}</h2>
+        <p class="diet-verdict" *ngIf="needs.length">
+          <ion-icon [name]="diet.ok ? 'checkmark-circle' : 'alert-circle'"></ion-icon>
+          <span *ngIf="diet.ok">{{ 'diet.coveredLong' | translate: { n: diet.dishes } }}</span>
+          <span *ngIf="!diet.ok && diet.dishes > 0">{{ 'diet.fewDishes' | translate: { n: diet.dishes } }}</span>
+          <span *ngIf="!diet.ok && diet.dishes === 0">{{ 'diet.notCoveredLong' | translate }}</span>
+        </p>
+        <p class="diet-verdict muted" *ngIf="!needs.length">
+          {{ 'diet.noProfile' | translate }} <a routerLink="/health-profile">{{ 'diet.setDiet' | translate }}</a>
+        </p>
+        <div class="diet-rows">
+          <div class="diet-row" *ngFor="let r of dietRows" [class.mine]="r.mine" [class.zero]="!r.dishes">
+            <span>{{ dietInfo[r.flag].emoji }} {{ ('diet.flag.' + r.flag) | translate }}</span>
+            <small>{{ ('diet.for.' + r.flag) | translate }}</small>
+            <strong>{{ 'diet.dishes' | translate: { n: r.dishes } }}</strong>
+          </div>
+        </div>
+        <p class="diet-note">{{ 'diet.disclaimer' | translate }}</p>
+      </section>
 
       <ion-button *ngIf="isBookable" expand="block" class="book-button" (click)="onBookPlace()">
         <ion-icon name="calendar-number-outline" slot="start"></ion-icon>
@@ -79,6 +105,10 @@
       </ion-button>
 
       <app-ad-slot placement="place" [entityId]="place.entityId"></app-ad-slot>
+
+      <ion-button *ngIf="!isOwner" fill="clear" size="small" color="medium" class="report-btn" (click)="onReport()" data-pw="report">
+        <ion-icon name="flag-outline" slot="start"></ion-icon>{{ 'complaints.report' | translate }}
+      </ion-button>
 
       <!-- Ratings -->
       <section class="reviews" *ngIf="on('ratings')">

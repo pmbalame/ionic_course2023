@@ -23,6 +23,8 @@ export class Place {
     public smsCode: string = "",
     /** Kind of room and of bed (see room-types.ts); '' = not said. */
     public roomType: string = "",
-    public bedType: string = ""
+    public bedType: string = "",
+    /** Public summary of the menu's diets (diet.ts): {"diabetic+lowSodium": 3, "none": 2}. */
+    public diets: Record<string, number> = {}
   ) {}
 }

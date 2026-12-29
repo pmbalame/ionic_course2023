@@ -15,6 +15,8 @@ import { EntityService } from '../../shared/saas/entity.service';
 import { ServiceId, servicesMap } from '../../shared/saas/entity.model';
 import { controlled, freeFor, nightsOf, Occupancy } from '../../shared/saas/capacity.logic';
 import { OccupancyService } from '../../shared/saas/occupancy.service';
+import { HealthService } from '../../shared/health.service';
+import { coverage, Coverage, DIET_INFO, DietFlag, needsFromProfile } from '../../shared/saas/diet';
 
 /** Used when a place has no "maxGuests" field (groups are welcome). */
 const DEFAULT_MAX_GUESTS = 50;
@@ -72,8 +74,25 @@ export class CreateBookingComponent implements OnInit {
     private plans: PlanService,
     private promotions: PromotionService,
     private entities: EntityService,
-    private occupancy: OccupancyService
+    private occupancy: OccupancyService,
+    private health: HealthService
   ) {}
+
+  /* ------------------------- booking + meals (diet) ------------------------- */
+
+  /** The guest's diet needs (from the health profile on the phone). */
+  needs: DietFlag[] = [];
+  dietInfo = DIET_INFO;
+  /** Send the diet needs (only the flags) to the kitchen with the booking. */
+  shareDiet = true;
+  get diet(): Coverage {
+    return coverage(this.selectedPlace?.diets, this.needs);
+  }
+
+  private async loadDiet() {
+    await this.health.loadProfile();
+    this.needs = needsFromProfile(this.health.profile());
+  }
 
   /* ---------------------------- rooms and beds ---------------------------- */
 
@@ -138,6 +157,7 @@ export class CreateBookingComponent implements OnInit {
 
   ngOnInit() {
     this.loadDiscounts();
+    this.loadDiet();
     this.loadOccupancy();
     const place = this.selectedPlace || {};
     const maxGuests = Number(place.maxGuests);
@@ -328,7 +348,8 @@ export class CreateBookingComponent implements OnInit {
           includeHistoricTours: this.includeHistoricTours
         },
         { ...this.guests },
-        { entityId, discountPercent: this.discountPercent, promoId: promo ? promo.id : '', currency: this.selectedPlace.currency || 'MZN', rooms: this.countsRooms ? this.rooms : 0 }
+        { entityId, discountPercent: this.discountPercent, promoId: promo ? promo.id : '', currency: this.selectedPlace.currency || 'MZN', rooms: this.countsRooms ? this.rooms : 0,
+          dietNeeds: this.includeMeals && this.shareDiet ? this.needs : [] }
       )
       .pipe(
         // the ID / passport number is stored privately, outside bookings/
@@ -380,6 +401,11 @@ export class CreateBookingComponent implements OnInit {
     if (payNow) {
       this.paysuite.startPayment(bookingId, this.selectedPlace.currency || 'MZN', this.selectedPlace.entityId || '');
     } else {
+      // Booking + meals: choose the dishes that fit the guest's diet right away.
+      if (this.includeMeals && this.on.meals) {
+        await this.router.navigateByUrl(`/meal-plan/${bookingId}`);
+        return;
+      }
       await this.router.navigateByUrl('/bookings');
       if (!this.on.ratings) {
         return;

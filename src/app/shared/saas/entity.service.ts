@@ -6,6 +6,7 @@ import { distinctUntilChanged, take } from 'rxjs/operators';
 import { AuthService } from '../../auth/auth.service';
 import { RTDB_BASE } from '../offline/rtdb-utils';
 import { cleanDomain, currencyOf, domainKey, Entity, slugify, STAYPLUS_THEME } from './entity.model';
+import { TERMS_VERSION } from './governance';
 
 type EntityData = Omit<Entity, 'id'>;
 
@@ -143,7 +144,8 @@ export class EntityService {
 
   /**
    * Creates or updates the entity of the logged-in host.
-   * Throws 'slug-taken' when the short name is in use by another entity.
+   * Throws 'slug-taken' when the short name is in use by another entity, and
+   * 'terms-not-accepted' when creating without values.termsAcceptedAt (terms of use ticked).
    */
   async saveMyEntity(values: Partial<Entity>): Promise<Entity> {
     const uid = await this.uid();
@@ -178,9 +180,15 @@ export class EntityService {
       payOptions: values.payOptions ?? current?.payOptions ?? {},
       ratingAvg: current?.ratingAvg ?? 0,
       ratingCount: current?.ratingCount ?? 0,
+      // terms of use: accepted once, on creation (the database refuses a new entity without them)
+      termsVersion: current ? current.termsVersion || '' : TERMS_VERSION,
+      termsAcceptedAt: current ? current.termsAcceptedAt || '' : now,
       createdAt: current?.createdAt ?? now,
       updatedAt: now
     };
+    if (!current && !values.termsAcceptedAt) {
+      throw new Error('terms-not-accepted');
+    }
     let id = current?.id;
     if (id) {
       await firstValueFrom(this.http.put(`${RTDB_BASE}/entities/${id}.json?auth=${token}`, data));

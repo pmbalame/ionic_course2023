@@ -46,6 +46,7 @@ const routes: Routes = [
     canActivate: [serviceGuard],
     data: { service: 'raffles' }
   },
+  { path: 'terms', loadChildren: () => import('./terms/terms.page').then(m => m.TermsPageModule) },
   { path: 'plans', loadChildren: () => import('./plans/plans.module').then(m => m.PlansPageModule) },
   {
     path: 'meal-plan',

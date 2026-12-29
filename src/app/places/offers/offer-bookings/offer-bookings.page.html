@@ -60,6 +60,28 @@
         </div>
       </ng-container>
 
+      <!-- Booking + meals: menu with diets, and guests who need one -->
+      <h3 class="occ-head">{{ 'dishMenu.title' | translate }}</h3>
+      <div class="occ-card diet-card" data-pw="host-diets">
+        <p *ngIf="!dietSummaryRows.length">{{ 'dishMenu.noneYet' | translate }}</p>
+        <div class="diet-chips" *ngIf="dietSummaryRows.length">
+          <span *ngFor="let r of dietSummaryRows">{{ dietEmoji(r.flag) }} {{ ('diet.flag.' + r.flag) | translate }} · {{ r.dishes }}</span>
+        </div>
+        <ion-button size="small" [routerLink]="['/places/tabs/offers/menu', place.id]" data-pw="open-menu">
+          <ion-icon name="restaurant-outline" slot="start"></ion-icon>{{ 'dishMenu.edit' | translate }}
+        </ion-button>
+      </div>
+      <ng-container *ngIf="dietGuests.length">
+        <h3 class="occ-head">{{ 'dishMenu.guestsWithDiet' | translate }}</h3>
+        <div class="occ-pay" *ngFor="let g of dietGuests" data-pw="diet-guest">
+          <div>
+            <strong>{{ g.name }}</strong>
+            <small>{{ g.from | date: 'dd/MM' }}–{{ g.to | date: 'dd/MM' }} · {{ g.guests }}</small>
+            <small class="needs"><span *ngFor="let n of g.needs; let last = last">{{ dietEmoji(n) }} {{ ('diet.flag.' + n) | translate }}{{ last ? '' : ', ' }}</span></small>
+          </div>
+        </div>
+      </ng-container>
+
       <ion-button expand="block" class="occ-edit" [routerLink]="['/places/tabs/offers/edit', place.id]">
         <ion-icon name="create-outline" slot="start"></ion-icon>{{ 'capacity.edit' | translate }}
       </ion-button>

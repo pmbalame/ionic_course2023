@@ -58,6 +58,8 @@ export interface BookingMeta {
   currency?: string;
   /** Rooms asked for (0 when the place does not count rooms). */
   rooms?: number;
+  /** Diet needs shared with the kitchen (diet.ts flags, never the health profile itself). */
+  dietNeeds?: string[];
 }
 
 @Injectable({ providedIn: 'root' })
@@ -129,6 +131,7 @@ export class BookingService {
             promoId: meta.promoId || '',
             currency: meta.currency || 'MZN',
             rooms: meta.rooms || 0,
+            dietNeeds: meta.dietNeeds && meta.dietNeeds.length ? meta.dietNeeds : null,
             channel: 'app'
           }
         );

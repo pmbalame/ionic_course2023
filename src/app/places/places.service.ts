@@ -25,6 +25,7 @@ interface PlaceData {
   smsCode?: string;
   roomType?: string;
   bedType?: string;
+  diets?: Record<string, number>;
 }
 
 @Injectable({
@@ -64,7 +65,8 @@ export class PlacesService {
               Number(resData[key].beds) || 0,
               resData[key].smsCode || "",
               resData[key].roomType || "",
-              resData[key].bedType || ""
+              resData[key].bedType || "",
+              resData[key].diets || {}
             ));
           }
         }
@@ -99,7 +101,8 @@ export class PlacesService {
           Number(placeData.beds) || 0,
           placeData.smsCode || "",
           placeData.roomType || "",
-          placeData.bedType || ""
+          placeData.bedType || "",
+          placeData.diets || {}
         );
       })
     );
@@ -226,7 +229,8 @@ export class PlacesService {
           beds !== undefined ? beds : oldPlace.beds,
           oldPlace.smsCode,
           roomType !== undefined ? roomType : oldPlace.roomType,
-          bedType !== undefined ? bedType : oldPlace.bedType
+          bedType !== undefined ? bedType : oldPlace.bedType,
+          oldPlace.diets
         );
         return this.http.put(
           `${RTDB_BASE}/offered-places/${placeId}.json?auth=${fetchedToken}`,

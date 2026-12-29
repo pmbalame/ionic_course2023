@@ -15,6 +15,8 @@ import { EntityService, OfferPrice } from '../shared/saas/entity.service';
 import { PlanService } from '../shared/saas/plan.service';
 import { cleanPayOptions, PayOptions } from '../shared/payments/pay-options';
 import { ENTITY_PLANS, LimitCheck } from '../shared/saas/plans';
+import { GovernanceService } from '../shared/saas/governance.service';
+import { EntityStatus, statusOf } from '../shared/saas/governance';
 
 /** Max side of the stored logo, in pixels. Small, so it travels fast and works offline. */
 const LOGO_SIZE = 256;
@@ -78,6 +80,14 @@ export class EntityPage implements OnInit, OnDestroy {
   raffles: LimitCheck | null = null;
   isPremium = false;
 
+  /** Governance: review status given by Stay+ (pending / approved / suspended, verified). */
+  status: EntityStatus | null = null;
+  get statusId() {
+    return statusOf(this.status);
+  }
+  /** Terms of use ticked (needed to create the entity). */
+  termsAccepted = false;
+
   private sub = new Subscription();
 
   constructor(
@@ -89,7 +99,8 @@ export class EntityPage implements OnInit, OnDestroy {
     private translate: TranslateService,
     private loadingCtrl: LoadingController,
     private toastCtrl: ToastController,
-    private alertCtrl: AlertController
+    private alertCtrl: AlertController,
+    private governance: GovernanceService
   ) {}
 
   /** Loads the entity (or starts the setup). */
@@ -121,6 +132,7 @@ export class EntityPage implements OnInit, OnDestroy {
       this.domainsText = (e.domains || []).join('\n');
       this.slugEdited = true;
       this.loadUsage(e.id);
+      this.governance.statusOfEntity(e.id).then(st => (this.status = st));
       if (this.tab === 'prices') {
         this.loadPrices();
       }
@@ -384,12 +396,20 @@ export class EntityPage implements OnInit, OnDestroy {
     if (this.nameError || this.emailError || this.isSaving) {
       return;
     }
+    if (!this.entity && !this.termsAccepted) {
+      this.toast('governance.termsRequired', 'warning');
+      return;
+    }
     this.isSaving = true;
     const loading = await this.loadingCtrl.create({ message: this.translate.instant('entity.saving') });
     await loading.present();
     try {
       const theme = this.isPremium || this.form.theme.preset !== 'custom' ? this.form.theme : { ...STAYPLUS_THEME };
-      this.entity = await this.entities.saveMyEntity({ ...this.form, theme });
+      const isNew = !this.entity;
+      this.entity = await this.entities.saveMyEntity({ ...this.form, theme, ...(isNew ? { termsAcceptedAt: new Date().toISOString() } : {}) });
+      if (isNew) {
+        this.status = { status: 'pending' };
+      }
       this.form.slug = this.entity.slug;
       await loading.dismiss();
       this.toast('entity.saved', 'success');
@@ -401,7 +421,7 @@ export class EntityPage implements OnInit, OnDestroy {
     } catch (err) {
       await loading.dismiss();
       const code = err instanceof Error ? err.message : '';
-      this.toast(code === 'slug-taken' ? 'entity.slugTaken' : 'entity.saveError', 'danger');
+      this.toast(code === 'slug-taken' ? 'entity.slugTaken' : code === 'terms-not-accepted' ? 'governance.termsRequired' : 'entity.saveError', 'danger');
     } finally {
       this.isSaving = false;
     }

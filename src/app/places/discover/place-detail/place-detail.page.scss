@@ -110,3 +110,25 @@
   ion-icon { font-size: 22px; flex: none; color: var(--sp-accent); }
   p { margin: 0; }
 }
+
+.verified-icon { font-size: 16px; vertical-align: middle; margin-left: 4px; }
+.verified-text { color: var(--ion-color-success-shade); font-weight: 500; margin-left: 2px; }
+.owner-note.warn { color: var(--ion-color-danger); }
+.report-btn { display: block; margin: 4px auto 0; }
+/* Booking + meals */
+.diet-box { margin: 14px 0; padding: 12px 14px; border-radius: 14px; background: var(--ion-color-light); }
+.diet-box h2 { font-size: 16px; margin: 0 0 6px; display: flex; align-items: center; gap: 6px; }
+.diet-box--ok { background: rgba(var(--ion-color-success-rgb), .1); }
+.diet-box--no { background: rgba(var(--ion-color-warning-rgb), .14); }
+.diet-verdict { display: flex; gap: 6px; align-items: flex-start; font-weight: 500; margin: 4px 0 8px; }
+.diet-verdict ion-icon { font-size: 20px; flex-shrink: 0; }
+.diet-box--ok .diet-verdict ion-icon { color: var(--ion-color-success); }
+.diet-box--no .diet-verdict ion-icon { color: var(--ion-color-warning-shade); }
+.diet-verdict.muted { font-weight: 400; color: var(--ion-color-medium-shade); }
+.diet-rows { display: flex; flex-direction: column; gap: 4px; }
+.diet-row { display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto; column-gap: 8px; padding: 6px 8px; border-radius: 10px; background: var(--ion-background-color, #fff); }
+.diet-row small { grid-column: 1; color: var(--ion-color-medium-shade); font-size: 12px; }
+.diet-row strong { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-size: 13px; }
+.diet-row.mine { outline: 2px solid rgba(var(--ion-color-success-rgb), .5); }
+.diet-row.zero strong { color: var(--ion-color-danger); }
+.diet-note { font-size: 11px; color: var(--ion-color-medium-shade); margin: 8px 0 0; }

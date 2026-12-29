@@ -45,6 +45,12 @@ const routes: Routes = [
             canLoad: [AuthGuard]
           },
           {
+            // Menu of the offer, each dish with the diets it suits (booking + meals)
+            path: 'menu/:placeId',
+            loadChildren: () => import('./offers/offer-menu/offer-menu.page').then(m => m.OfferMenuPageModule),
+            canLoad: [AuthGuard]
+          },
+          {
             path: 'edit/:placeId',
             loadChildren: () => import('./offers/edit-offer/edit-offer.module').then(m => m.EditOfferPageModule),
             canLoad: [AuthGuard]

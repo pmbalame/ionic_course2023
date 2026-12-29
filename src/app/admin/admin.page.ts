@@ -7,7 +7,7 @@ import { AdminService, AdminSessionUser } from '../shared/admin/admin.service';
 import { ProfileModalComponent } from './profile-modal/profile-modal.component';
 import { COMPANY_NAME } from '../shared/brand';
 
-const SECTIONS = ['overview', 'dashboard', 'users', 'listings', 'entities', 'premium', 'ads'];
+const SECTIONS = ['overview', 'dashboard', 'users', 'listings', 'entities', 'premium', 'ads', 'governance'];
 
 interface AuthState {
   loading: boolean;

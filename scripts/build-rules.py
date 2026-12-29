@@ -12,6 +12,12 @@ DE = "data.child('entityId').val() + ''"
 def owner_of(e):
     return "root.child('entities').child(" + e + ").child('ownerUid').val() === auth.uid"
 O_NE = owner_of(NE); O_DE = owner_of(DE); O_Q = owner_of('query.equalTo'); O_E = owner_of('$entityId')
+def approved(e):
+    return "root.child('entityStatus').child(" + e + ").child('status').val() === 'approved'"
+# entity of the offer a new booking is for ('' or missing = platform offer, always bookable)
+PLACE_E = "root.child('offered-places').child(newData.child('placeId').val() + '').child('entityId')"
+BOOKABLE = f"(!{PLACE_E}.exists() || {PLACE_E}.val() === '' || " + approved(PLACE_E + ".val()") + ")"
+STATUS_IDS = "/^(pending|approved|suspended)$/"
 RAFFLE_OF_NEW = "root.child('raffles').child(newData.child('raffleId').val() + '')"
 # ways to pay outside the app (entities/{id}/payOptions and platformPay): known keys, short text
 PAY_OPTIONS = {
@@ -33,7 +39,7 @@ rules = {
  "offered-places": {
    ".read": True, ".indexOn": ["userId", "entityId"],
    "$placeId": {
-     ".write": f"{ADMIN} || ({AUTH} && ((!data.exists() && newData.child('userId').val() === auth.uid && {O_NE}) || (data.exists() && data.child('userId').val() === auth.uid)))",
+     ".write": f"{ADMIN} || ({AUTH} && ((!data.exists() && newData.child('userId').val() === auth.uid && {O_NE} && root.child('entityStatus').child({NE}).child('status').val() !== 'suspended') || (data.exists() && data.child('userId').val() === auth.uid)))",
      ".validate": "!newData.exists() || (newData.hasChildren(['title', 'price', 'userId', 'entityId']) && newData.child('price').isNumber() && newData.child('price').val() > 0 && (!newData.child('rooms').exists() || (newData.child('rooms').isNumber() && newData.child('rooms').val() >= 0 && newData.child('rooms').val() <= 10000)) && (!newData.child('roomType').exists() || newData.child('roomType').val().matches(/^[a-z]{0,20}$/)) && (!newData.child('bedType').exists() || newData.child('bedType').val().matches(/^[a-z]{0,20}$/)) && (!newData.child('beds').exists() || (newData.child('beds').isNumber() && newData.child('beds').val() >= 0 && newData.child('beds').val() <= 20000)) && (!newData.child('currency').exists() || newData.child('currency').val().matches(/^[A-Z]{3}$/)) && (!data.exists() || newData.child('userId').val() === data.child('userId').val()))"
    }
  },
@@ -43,7 +49,7 @@ rules = {
    "$bookingId": {
      ".read": f"{ADMIN} || ({AUTH} && (data.child('userId').val() === auth.uid || {O_DE}))",
      ".write": f"{ADMIN} || ({AUTH} && ((!data.exists() && newData.child('userId').val() === auth.uid) || (data.exists() && data.child('userId').val() === auth.uid && data.child('paymentStatus').val() !== 'paid')))",
-     ".validate": "!newData.exists() || (newData.hasChildren(['userId', 'placeId', 'bookedFrom', 'bookedTo']) && (newData.child('paymentStatus').val() !== 'paid' || data.child('paymentStatus').val() === 'paid') && (!newData.child('capacityCounted').exists() || newData.child('capacityCounted').val() === data.child('capacityCounted').val()) && (!data.child('capacityCounted').exists() || (newData.child('bookedFrom').val() === data.child('bookedFrom').val() && newData.child('bookedTo').val() === data.child('bookedTo').val() && newData.child('guestNumber').val() === data.child('guestNumber').val() && newData.child('placeId').val() === data.child('placeId').val())) && (!newData.child('roomsTaken').exists() || newData.child('roomsTaken').val() === data.child('roomsTaken').val()) && (!newData.child('rooms').exists() || (newData.child('rooms').isNumber() && newData.child('rooms').val() >= 0 && newData.child('rooms').val() <= 500)) && (!newData.child('discountPercent').exists() || (newData.child('discountPercent').isNumber() && newData.child('discountPercent').val() >= 0 && newData.child('discountPercent').val() <= 90)) && (!data.exists() || (newData.child('userId').val() === data.child('userId').val() && newData.child('discountPercent').val() === data.child('discountPercent').val() && newData.child('blocked').val() === data.child('blocked').val())))"
+     ".validate": "!newData.exists() || (newData.hasChildren(['userId', 'placeId', 'bookedFrom', 'bookedTo']) && (data.exists() || " + BOOKABLE + ") && (newData.child('paymentStatus').val() !== 'paid' || data.child('paymentStatus').val() === 'paid') && (!newData.child('capacityCounted').exists() || newData.child('capacityCounted').val() === data.child('capacityCounted').val()) && (!data.child('capacityCounted').exists() || (newData.child('bookedFrom').val() === data.child('bookedFrom').val() && newData.child('bookedTo').val() === data.child('bookedTo').val() && newData.child('guestNumber').val() === data.child('guestNumber').val() && newData.child('placeId').val() === data.child('placeId').val())) && (!newData.child('roomsTaken').exists() || newData.child('roomsTaken').val() === data.child('roomsTaken').val()) && (!newData.child('rooms').exists() || (newData.child('rooms').isNumber() && newData.child('rooms').val() >= 0 && newData.child('rooms').val() <= 500)) && (!newData.child('discountPercent').exists() || (newData.child('discountPercent').isNumber() && newData.child('discountPercent').val() >= 0 && newData.child('discountPercent').val() <= 90)) && (!data.exists() || (newData.child('userId').val() === data.child('userId').val() && newData.child('discountPercent').val() === data.child('discountPercent').val() && newData.child('blocked').val() === data.child('blocked').val())))"
    }
  },
  "occupancy": {".read": True, ".write": ADMIN},
@@ -63,7 +69,7 @@ rules = {
    ".read": True, ".indexOn": ["ownerUid", "slug"],
    "$entityId": {
      ".write": f"{ADMIN} || ({AUTH} && ((!data.exists() && newData.child('ownerUid').val() === auth.uid) || data.child('ownerUid').val() === auth.uid))",
-     ".validate": "!newData.exists() || (newData.hasChildren(['ownerUid', 'name', 'slug']) && (!newData.child('currency').exists() || newData.child('currency').val().matches(/^[A-Z]{3}$/)) && newData.child('name').isString() && newData.child('name').val().length >= 2 && newData.child('name').val().length <= 80 && newData.child('slug').isString() && newData.child('slug').val().matches(/^[a-z0-9-]{1,40}$/) && (!newData.child('logo').exists() || (newData.child('logo').isString() && newData.child('logo').val().length < 400000)) && (!data.exists() || newData.child('ownerUid').val() === data.child('ownerUid').val()))",
+     ".validate": "!newData.exists() || (newData.hasChildren(['ownerUid', 'name', 'slug']) && (!newData.child('currency').exists() || newData.child('currency').val().matches(/^[A-Z]{3}$/)) && newData.child('name').isString() && newData.child('name').val().length >= 2 && newData.child('name').val().length <= 80 && newData.child('slug').isString() && newData.child('slug').val().matches(/^[a-z0-9-]{1,40}$/) && (!newData.child('logo').exists() || (newData.child('logo').isString() && newData.child('logo').val().length < 400000)) && (!data.exists() || newData.child('ownerUid').val() === data.child('ownerUid').val()) && (data.exists() || (newData.child('termsVersion').isString() && newData.child('termsAcceptedAt').isString())))",
      "payOptions": PAY_OPTIONS
    }
  },
@@ -130,6 +136,18 @@ rules = {
    }
  },
  "ads": {".read": True, ".write": ADMIN},
+ # Governance (src/app/shared/saas/governance.ts): public status of each entity, written by admins and the server.
+ "entityStatus": {".read": True, "$entityId": {".write": ADMIN,
+   ".validate": "!newData.exists() || (newData.child('status').isString() && newData.child('status').val().matches(" + STATUS_IDS + "))"}},
+ "governance": {"settings": {".read": True, ".write": ADMIN}},
+ # A signed-in client flags an offer; only the administrators read and resolve.
+ "complaints": {".read": ADMIN, ".indexOn": ["status", "entityId"], "$id": {
+   ".write": f"{ADMIN} || ({AUTH} && !data.exists() && newData.child('uid').val() === auth.uid && newData.child('status').val() === 'open')",
+   ".validate": "newData.hasChildren(['placeId', 'uid', 'reason', 'status', 'createdAt']) && newData.child('reason').val().matches(/^(fake|wrongInfo|price|unsafe|diet|other)$/) && (!newData.child('text').exists() || (newData.child('text').isString() && newData.child('text').val().length <= 500))"}},
+ # Who did what: administrators add entries, nobody edits or deletes them (the server writes too).
+ "auditLog": {".read": ADMIN, ".indexOn": ["at"], "$id": {
+   ".write": f"{ADMIN} && !data.exists() && newData.child('by').val() === auth.uid",
+   ".validate": "newData.hasChildren(['at', 'by', 'action']) && newData.child('action').isString() && newData.child('action').val().length <= 60"}},
  "signedReports": {"$entityId": {
    ".read": f"{ADMIN} || ({AUTH} && {O_E})",
    "$reportId": {".write": f"!data.exists() && ({ADMIN} || ({AUTH} && {O_E}))"}}}

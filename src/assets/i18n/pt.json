@@ -478,7 +478,8 @@
     "close": "Fechar",
     "emptyList": "Ainda não há registos aqui.",
     "save": "Guardar",
-    "confirm": "Confirmar"
+    "confirm": "Confirmar",
+    "next": "Seguinte"
   },
   "host": {
     "becomeHost": "Tornar-me anfitrião",
@@ -1351,5 +1352,142 @@
     "login": "Entrar ou criar conta",
     "menu": "Convidado",
     "returnHint": "Entre ou crie uma conta para continuar. Depois voltamos à página onde estava."
+  },
+  "area": {
+    "nearMe": "Perto de mim",
+    "allCities": "Todas as cidades",
+    "noLocation": "Não foi possível obter a sua localização. Active a localização e tente de novo.",
+    "eventsNear": "Eventos nesta zona",
+    "freeRooms": "{{n}} quartos livres",
+    "full": "Esgotado"
+  },
+  "diet": {
+    "title": "Refeições e a sua dieta",
+    "myDiet": "A minha dieta",
+    "setDiet": "Indicar a minha dieta",
+    "filterHint": "A mostrar só sítios com pratos para:",
+    "covered": "Dieta coberta · {{n}} pratos",
+    "notCovered": "Dieta não coberta",
+    "coveredLong": "A sua dieta está coberta: {{n}} pratos servem todas as suas necessidades.",
+    "fewDishes": "Só {{n}} prato serve todas as suas necessidades. Confirme com o alojamento antes de reservar.",
+    "notCoveredLong": "Ainda não há pratos para a sua dieta. Fale com o alojamento antes de reservar.",
+    "noProfile": "Indique a sua dieta (diabetes, hipertensão...) para ver se este sítio a cobre.",
+    "dishes": "Pratos: {{n}}",
+    "share": "Enviar as minhas necessidades de dieta à cozinha",
+    "disclaimer": "Informação dada pelo alojamento; não substitui o conselho do seu médico.",
+    "flag": {
+      "diabetic": "Diabéticos",
+      "lowSodium": "Baixo sódio",
+      "glutenFree": "Sem glúten",
+      "renal": "Doença renal",
+      "vegetarian": "Vegetariano",
+      "halal": "Halal"
+    },
+    "for": {
+      "diabetic": "Diabetes tipo 1 e 2",
+      "lowSodium": "Hipertensão e coração",
+      "glutenFree": "Doença celíaca",
+      "renal": "Pouco potássio, fósforo e sal",
+      "vegetarian": "Sem carne nem peixe",
+      "halal": "Preparado segundo regras halal"
+    }
+  },
+  "dishMenu": {
+    "title": "Menu e dietas",
+    "edit": "Editar o menu",
+    "intro": "Marque em cada prato as dietas a que serve. Quem tem uma doença crónica (diabetes, hipertensão, doença renal, doença celíaca) encontra e reserva o seu alojamento pela dieta.",
+    "tip": "Com pelo menos {{n}} pratos por dieta, o hóspede vê a sua dieta como coberta.",
+    "dishName": "Nome do prato",
+    "notes": "Ingredientes / como é cozinhado",
+    "price": "Preço",
+    "sodium": "Sódio (mg)",
+    "sugar": "Açúcar (g)",
+    "add": "Adicionar prato",
+    "save": "Guardar menu",
+    "saved": "Menu guardado",
+    "saveError": "Não foi possível guardar o menu",
+    "remove": "Apagar",
+    "removeTitle": "Apagar este prato?",
+    "nameMissing": "Dê um nome a cada prato",
+    "empty": "Ainda não há pratos",
+    "noneYet": "Ainda sem pratos marcados por dieta.",
+    "guestsWithDiet": "Hóspedes com dieta (próximas reservas)"
+  },
+  "complaints": {
+    "report": "Denunciar esta oferta",
+    "title": "O que está errado?",
+    "detailsHint": "Conte-nos o que aconteceu (opcional).",
+    "send": "Enviar",
+    "sent": "Obrigado. A Stay+ vai analisar.",
+    "error": "Não foi possível enviar. Tente de novo.",
+    "reason": {
+      "fake": "Oferta falsa ou não existe",
+      "wrongInfo": "Fotografias ou informação erradas",
+      "price": "Preço diferente do anunciado",
+      "unsafe": "Local inseguro ou ilegal",
+      "diet": "A dieta anunciada não foi cumprida",
+      "other": "Outro motivo"
+    },
+    "tab": "Denúncias",
+    "open": "Denúncias abertas",
+    "none": "Sem denúncias",
+    "see": "Ver oferta",
+    "resolve": "Resolver",
+    "resolveSuspend": "Resolver e suspender",
+    "resolveTitle": "Resolver a denúncia",
+    "resolution": "O que foi feito",
+    "resolved": "Resolvida"
+  },
+  "governance": {
+    "title": "Governação da plataforma",
+    "entities": "Entidades",
+    "offers": "Ofertas",
+    "freeTonight": "Quartos livres hoje",
+    "withDiet": "Com menu de dieta",
+    "events": "Eventos",
+    "status": {
+      "pending": "Em análise",
+      "approved": "Aprovada",
+      "suspended": "Suspensa"
+    },
+    "verified": "Verificada",
+    "verify": "Verificar",
+    "unverify": "Tirar selo",
+    "approve": "Aprovar",
+    "approved": "Entidade aprovada",
+    "approveAll": "Aprovar todas",
+    "approveAllTitle": "Aprovar {{n}} entidades em análise?",
+    "suspend": "Suspender",
+    "suspended": "Entidade suspensa",
+    "suspendTitle": "Suspender {{name}}?",
+    "suspendHint": "As ofertas deixam de aparecer e de receber reservas novas. Os dados e as reservas existentes mantêm-se.",
+    "reason": "Motivo",
+    "reasonRequired": "Indique o motivo",
+    "backToReview": "Voltar a análise",
+    "requireApproval": "Aprovar entidades novas",
+    "requireApprovalHint": "Ligado: cada entidade nova fica em análise até ser aprovada. Desligado: aparece logo.",
+    "tabPending": "Em análise",
+    "tabAll": "Todas",
+    "tabCities": "Por cidade",
+    "tabAudit": "Registo",
+    "noPending": "Nenhuma entidade à espera",
+    "system": "Sistema",
+    "terms": "Termos",
+    "ownerHint": {
+      "pending": "A Stay+ está a analisar a sua entidade. Pode preparar as ofertas; aparecem ao público quando for aprovada.",
+      "approved": "As suas ofertas estão visíveis e podem ser reservadas.",
+      "suspended": "As suas ofertas estão escondidas e não recebem reservas novas. Contacte o suporte."
+    },
+    "publicHint": {
+      "pending": "Este alojamento ainda está em análise pela Stay+ e não pode ser reservado.",
+      "approved": "",
+      "suspended": "Este alojamento está suspenso e não pode ser reservado."
+    },
+    "termsTitle": "Termos de utilização e privacidade",
+    "termsVersion": "Versão",
+    "termsAccept": "Li e aceito os",
+    "termsLink": "termos de utilização e privacidade",
+    "termsRequired": "Aceite os termos de utilização para criar a entidade",
+    "reviewHint": "Depois de criada, a entidade fica em análise pela Stay+ antes de aparecer ao público."
   }
 }
