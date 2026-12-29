@@ -114,7 +114,10 @@
     "searchLanguage": "Procurar idioma",
     "suggested": "Sugeridos",
     "noLanguagesFound": "Nenhum idioma encontrado",
-    "close": "Fechar"
+    "close": "Fechar",
+    "signInMethodOff": "O registo por e-mail ainda não está activo neste servidor. Administrador: Firebase → Authentication → Sign-in method → activar \"Email/Password\".",
+    "tooManyAttempts": "Demasiadas tentativas. Espere alguns minutos e tente novamente.",
+    "keyBlocked": "Este endereço ainda não está autorizado a usar o servidor. Administrador: adicione o domínio nas restrições da chave API (Google Cloud → Credenciais)."
   },
   "conditions": {
     "diabetes2": "Diabetes Tipo 2",

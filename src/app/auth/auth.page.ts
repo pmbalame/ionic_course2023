@@ -216,10 +216,10 @@ export class AuthPage implements OnInit {
           return;
         }
         const code = errRes?.error?.error?.message;
-        let message = this.translate.instant('auth.couldNotLogin');
+        let message = this.authError(code, 'auth.couldNotLogin');
         if (code === 'EMAIL_NOT_FOUND') {
           message = this.translate.instant('auth.emailNotFound');
-        } else if (code === 'INVALID_PASSWORD') {
+        } else if (code === 'INVALID_PASSWORD' || code === 'INVALID_LOGIN_CREDENTIALS') {
           message = this.translate.instant('auth.invalidPassword');
         }
         this.showAlert(message);
@@ -262,7 +262,7 @@ export class AuthPage implements OnInit {
           return;
         }
         const code = errRes?.error?.error?.message;
-        let message = this.translate.instant('auth.couldNotSignup');
+        let message = this.authError(code, 'auth.couldNotSignup');
         if (code === 'EMAIL_EXISTS') {
           message = this.translate.instant('auth.emailExists');
         }
@@ -273,6 +273,24 @@ export class AuthPage implements OnInit {
 
   onContinueAsGuest() {
     this.router.navigateByUrl(this.returnUrl.startsWith('/places') ? this.returnUrl : '/places/tabs/discover');
+  }
+
+  /**
+   * Message for a Firebase Auth error code. Setup problems of a new Firebase project
+   * (sign-in method off, key restricted to other sites) get a clear hint; unknown codes
+   * are shown after the general message, so they can be reported.
+   */
+  private authError(code: string | undefined, fallbackKey: string): string {
+    const c = (code || '').split(' ')[0];
+    const t = (k: string) => this.translate.instant(k);
+    if (c === 'OPERATION_NOT_ALLOWED' || c === 'CONFIGURATION_NOT_FOUND' || c === 'ADMIN_ONLY_OPERATION') {
+      return t('auth.signInMethodOff');
+    }
+    if (c === 'WEAK_PASSWORD') { return t('auth.passwordMinLength'); }
+    if (c === 'INVALID_EMAIL' || c === 'MISSING_EMAIL') { return t('auth.emailInvalid'); }
+    if (c.startsWith('TOO_MANY_ATTEMPTS')) { return t('auth.tooManyAttempts'); }
+    if (/API_KEY|REFERER|referer|PERMISSION_DENIED/.test(code || '')) { return t('auth.keyBlocked'); }
+    return c ? `${t(fallbackKey)} (${c})` : t(fallbackKey);
   }
 
   private showAlert(message: string) {

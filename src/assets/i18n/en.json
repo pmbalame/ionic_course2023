@@ -107,7 +107,10 @@
     "searchLanguage": "Search language",
     "suggested": "Suggested",
     "noLanguagesFound": "No languages found",
-    "close": "Close"
+    "close": "Close",
+    "signInMethodOff": "Email sign-up is not enabled on this server yet. Admin: Firebase → Authentication → Sign-in method → enable \"Email/Password\".",
+    "tooManyAttempts": "Too many attempts. Wait a few minutes and try again.",
+    "keyBlocked": "This address is not yet allowed to use the server. Admin: add the domain to the API key restrictions (Google Cloud → Credentials)."
   },
   "conditions": {
     "diabetes2": "Type 2 Diabetes",

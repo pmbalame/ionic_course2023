@@ -101,7 +101,10 @@
     "searchLanguage": "Taal zoeken",
     "suggested": "Voorgesteld",
     "noLanguagesFound": "Geen talen gevonden",
-    "close": "Sluiten"
+    "close": "Sluiten",
+    "signInMethodOff": "Email sign-up is not enabled on this server yet. Admin: Firebase → Authentication → Sign-in method → enable \"Email/Password\".",
+    "tooManyAttempts": "Too many attempts. Wait a few minutes and try again.",
+    "keyBlocked": "This address is not yet allowed to use the server. Admin: add the domain to the API key restrictions (Google Cloud → Credentials)."
   },
   "conditions": {
     "diabetes2": "Diabetes type 2",
