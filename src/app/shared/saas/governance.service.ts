@@ -40,7 +40,8 @@ export class GovernanceService {
 
   /**
    * Status of every entity (public). Kept for 2 minutes; when offline, the last copy saved
-   * on the phone; null when there is none (callers then show everything).
+   * on the phone; null when there is none, or when no entity has a status yet
+   * (callers then show everything).
    */
   statuses(force = false): Promise<Record<string, EntityStatus> | null> {
     if (force || !this.statusPromise || Date.now() - this.statusAt > 120000) {
@@ -53,13 +54,16 @@ export class GovernanceService {
           } catch {
             /* storage full: fine */
           }
-          return map;
+          // No status at all yet = governance not deployed on this database: show everything
+          // (once the server or an admin writes the first status, approval applies).
+          return Object.keys(map).length ? map : null;
         })
         .catch(() => {
           this.statusAt = 0;
           try {
             const saved = localStorage.getItem(STATUS_CACHE);
-            return saved ? (JSON.parse(saved) as Record<string, EntityStatus>) : null;
+            const map = saved ? (JSON.parse(saved) as Record<string, EntityStatus>) : null;
+            return map && Object.keys(map).length ? map : null;
           } catch {
             return null;
           }

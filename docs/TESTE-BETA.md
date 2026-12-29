@@ -1,4 +1,4 @@
-# Stay+ 1.4.7-beta — guia para testadores
+# Stay+ 1.4.8-beta — guia para testadores
 
 *Stay+ — um produto da PM - Digital Solutions.*
 
@@ -6,7 +6,7 @@ Obrigado por testar o Stay+! Esta é uma versão de teste: os dados podem ser ap
 
 ## Instalar (Android 5.1 ou mais recente)
 
-1. Abra o ficheiro **StayPlus-1.4.7-beta.apk** no telemóvel (WhatsApp, e-mail ou Google Drive).
+1. Abra o ficheiro **StayPlus-1.4.8-beta.apk** no telemóvel (WhatsApp, e-mail ou Google Drive).
 2. Se aparecer "Instalação bloqueada", toque em **Definições** e permita **instalar apps desta fonte**.
 3. Toque em **Instalar**. Se o Play Protect avisar, escolha **Instalar mesmo assim** (a app ainda não está na Play Store).
 4. Para uma versão nova: desinstale a anterior primeiro, se a instalação falhar.
@@ -17,6 +17,14 @@ Obrigado por testar o Stay+! Esta é uma versão de teste: os dados podem ser ap
 - Abrir a app sem entrar: deve aparecer o cartão "Está a navegar como convidado" em Descobrir.
 - Ver ofertas, preços e os guias grátis (Saúde, Autoridades, Serviços locais) sem conta.
 - Tocar "Reservar" numa oferta: abre o Entrar com a mensagem "Depois voltamos à página onde estava". Depois de entrar (ou de tocar "Navegar como convidado") deve voltar à mesma oferta.
+
+**Refeições e dieta (doenças crónicas)**
+- Em "Perfil de saúde" indicar, por exemplo, diabetes e hipertensão.
+- Em Descobrir tocar "A minha dieta": só ficam os sítios com pratos para diabéticos **e** baixo sódio; cada oferta diz "Dieta coberta · N pratos" ou "Dieta não coberta".
+- Abrir uma oferta: a caixa "Refeições e a sua dieta" mostra os pratos por dieta.
+- Reservar com refeições: depois de reservar abre o plano de refeições.
+- Também em Descobrir: "Perto de mim", escolher a cidade, ver "quartos livres" e os eventos da zona.
+- Numa oferta: "Denunciar esta oferta".
 
 **Como cliente**
 - Criar conta e escolher o tipo de conta (há 9: cliente, alojamento, eventos, empregador, serviços, saúde, escola, fé, instituição pública).
@@ -34,6 +42,8 @@ Obrigado por testar o Stay+! Esta é uma versão de teste: os dados podem ser ap
 - Depois de 6 reservas no ano: comprar +3 reservas ou ver um anúncio de 15 s para ganhar +1.
 
 **Como fornecedor (anfitrião)**
+- Ao criar a entidade é preciso aceitar os termos; depois aparece "Em análise" até a Stay+ aprovar.
+- Na oferta: "Editar o menu" e marcar em cada prato as dietas (diabéticos, baixo sódio, sem glúten, doença renal, vegetariano, halal). Ver os hóspedes com dieta das próximas reservas.
 - Escolher o perfil Anfitrião e criar a sua entidade (nome, logotipo, tema).
 - Publicar uma oferta com fotografia tirada no momento e localização automática, com número de quartos e camas e o tipo de quarto/cama.
 - Tocar na oferta: ver a Ocupação das próximas 14 noites e confirmar pagamentos recebidos fora da app.
