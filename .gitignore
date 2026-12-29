@@ -96,3 +96,6 @@ release/
 android/keystore.properties
 *.jks
 *.keystore
+
+# Firebase CLI hosting cache
+.firebase/
