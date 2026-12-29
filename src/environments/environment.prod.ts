@@ -1,22 +1,21 @@
+// PRODUCTION settings (Firebase project "stayplus-afba1").
+// Written by scripts/setup-prod.js; see docs/PRODUCAO-FIREBASE.md.
+// Used by "ng build --configuration production" (web site and the store apps).
 export const environment = {
   production: true,
-  googleMapsAPIKey:'AIzaSyDVoS7GjmajjuDZdEpjen3446_zxeRrsmE',
-  // White-label build for ONE entity: put its short name (slug) here; '' = whole Stay+ marketplace.
+  googleMapsAPIKey: 'AIzaSyDVoS7GjmajjuDZdEpjen3446_zxeRrsmE',
+  // Empty = the shared Stay+ app. Put an entity slug here to build a dedicated app.
   tenantSlug: '',
-  // Firebase project for this build. PRODUCTION project ID: "stayplus" (database: stayplus-default-rtdb).
-  // Paste here its config (Firebase console > Project settings > Your apps > Web app).
-  // Until then it uses the test project (ioniccourse2023).
   firebase: {
-    apiKey: 'AIzaSyDkSCMjY14Tfku1haUwf_5ri9xYg9uCAZA',
-    authDomain: 'ioniccourse2023.firebaseapp.com',
-    databaseURL: 'https://ioniccourse2023-default-rtdb.firebaseio.com',
-    projectId: 'ioniccourse2023',
-    storageBucket: 'ioniccourse2023.appspot.com',
-    messagingSenderId: '79264411761',
-    appId: '1:79264411761:web:32ef4908bb359763d46bd0'
+    apiKey: 'AIzaSyCb-Or8dYlduH-gbaaLso9FkDpIdoPOxHw',
+    authDomain: 'stayplus-afba1.firebaseapp.com',
+    databaseURL: 'https://stayplus-afba1-default-rtdb.firebaseio.com',
+    projectId: 'stayplus-afba1',
+    storageBucket: 'stayplus-afba1.firebasestorage.app',
+    messagingSenderId: '829250959595',
+    appId: '1:829250959595:web:0f90c532e5ae230e9c66ae'
   },
-  // Region of the Cloud Functions.
   functionsRegion: 'us-central1',
-  // Key for the Auth REST calls (sign in, refresh token).
-  firebaseAPIKey: 'AIzaSyD_CmAKJrA0jgwwXd1dnP-B7RCJeGxLWGs'
+  // Key for the sign-in REST calls: the same web API key of this project.
+  firebaseAPIKey: 'AIzaSyCb-Or8dYlduH-gbaaLso9FkDpIdoPOxHw'
 };
