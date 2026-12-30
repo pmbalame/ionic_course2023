@@ -6,6 +6,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { AuthResponseData, AuthService, AuthErrorResponse } from './auth.service';
 import { LanguagePickerComponent, LanguageOption } from '../shared/language-picker/language-picker.component';
 
+import { DEFAULT_PHONE_PREFIX, SHOW_FACEBOOK_X_LOGIN } from '../shared/brand';
 import { PROFILE_TYPES } from '../shared/profile/profile-types';
 import { cleanOrganization, emptyOrganization, isOrganization } from '../shared/profile/organization';
 @Component({
@@ -15,6 +16,13 @@ import { cleanOrganization, emptyOrganization, isOrganization } from '../shared/
 })
 export class AuthPage implements OnInit {
   readonly profileTypes = PROFILE_TYPES;
+  readonly showFacebookX = SHOW_FACEBOOK_X_LOGIN;
+
+  /** Phone sign-in: hidden until the button is pressed; then number, then SMS code. */
+  phoneStep: 'off' | 'number' | 'code' = 'off';
+  phoneNumber = '';
+  phoneCode = '';
+  phoneBusy = false;
   isLoading = false;
   isLogin = true;
   currentStep = 1;
@@ -155,9 +163,82 @@ export class AuthPage implements OnInit {
         }, 1000);
       } else {
         this.loginState = 'idle';
-        this.showAlert(this.translate.instant('auth.couldNotSocialLogin'));
+        this.showAlert(this.signInErrorMessage('auth.couldNotSocialLogin'));
       }
     });
+  }
+
+  /** "+258 84 123 4567", "84 123 4567" or "00258..." -> "+258841234567". */
+  normalizePhone(raw: string): string {
+    let n = (raw || '').replace(/[\s()-]/g, '');
+    if (n.startsWith('00')) n = '+' + n.slice(2);
+    if (!n.startsWith('+')) n = DEFAULT_PHONE_PREFIX + n.replace(/^0+/, '');
+    return /^\+[0-9]{8,15}$/.test(n) ? n : '';
+  }
+
+  async onSendPhoneCode() {
+    const phone = this.normalizePhone(this.phoneNumber);
+    if (!phone) {
+      this.showAlert(this.translate.instant('auth.phoneInvalid'));
+      return;
+    }
+    this.phoneBusy = true;
+    try {
+      const result = await this.authService.startPhoneSignIn(phone, 'recaptcha-container');
+      if (result === 'code-sent') {
+        this.phoneStep = 'code';
+      } else {
+        this.afterPhoneLogin();
+      }
+    } catch {
+      this.showAlert(this.signInErrorMessage('auth.phoneSendFailed'));
+    } finally {
+      this.phoneBusy = false;
+    }
+  }
+
+  async onConfirmPhoneCode() {
+    const code = (this.phoneCode || '').replace(/\s/g, '');
+    if (!/^[0-9]{6}$/.test(code)) {
+      this.showAlert(this.translate.instant('auth.phoneCodeInvalid'));
+      return;
+    }
+    this.phoneBusy = true;
+    const profile = await this.authService.confirmPhoneCode(code, this.normalizePhone(this.phoneNumber));
+    this.phoneBusy = false;
+    if (profile) {
+      this.afterPhoneLogin();
+    } else {
+      this.showAlert(this.signInErrorMessage('auth.phoneCodeWrong'));
+    }
+  }
+
+  private afterPhoneLogin() {
+    this.phoneStep = 'off';
+    this.phoneCode = '';
+    this.loginState = 'success';
+    setTimeout(() => this.router.navigateByUrl(this.afterLoginUrl()), 1000);
+  }
+
+  /**
+   * Turns the Google/phone error code into a message that says what to fix.
+   * The code is shown too, so a screenshot tells us exactly what happened.
+   */
+  private signInErrorMessage(fallbackKey: string): string {
+    const code = this.authService.lastSignInError || '';
+    const has = (...parts: string[]) => parts.some(p => code.toLowerCase().includes(p.toLowerCase()));
+    let key = fallbackKey;
+    if (has('canceled', 'cancelled', 'popup-closed', '12501')) return '';
+    if (has('operation-not-allowed', 'configuration-not-found')) key = 'auth.providerOff';
+    else if (has('unauthorized-domain')) key = 'auth.domainNotAuthorized';
+    else if (code === '10' || has('developer_error', 'app-not-authorized', 'missing-client-identifier', 'invalid-app-credential')) key = 'auth.appNotRegistered';
+    else if (has('invalid-phone-number')) key = 'auth.phoneInvalid';
+    else if (has('invalid-verification-code')) key = 'auth.phoneCodeWrong';
+    else if (has('code-expired', 'session-expired')) key = 'auth.phoneCodeExpired';
+    else if (has('too-many-requests', 'quota-exceeded')) key = 'auth.tooManyAttempts';
+    else if (has('network')) key = 'auth.networkError';
+    const text = this.translate.instant(key);
+    return code ? `${text} (${code})` : text;
   }
 
   onNextStep() {
@@ -312,6 +393,7 @@ export class AuthPage implements OnInit {
   }
 
   private showAlert(message: string) {
+    if (!message) return; // the user closed the Google window: nothing to say
     this.alertCtrl.create({
       header: this.translate.instant('auth.notice'),
       message,

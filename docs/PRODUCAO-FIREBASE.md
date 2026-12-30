@@ -221,3 +221,41 @@ Os comandos `firebase` sem `--project` usam o projecto de teste (`default`).
   Quem protege os dados são as regras da base de dados (`database.rules.json`).
 - Limite a chave do Google Maps aos domínios do site e ao pacote `com.stayplus.app` em
   Google Cloud → APIs e serviços → Credenciais.
+
+## Entrar com Google e com o número de telefone
+
+### 1. Activar os métodos (Firebase → Authentication → Sign-in method)
+- **Email/Password**: activar.
+- **Google**: activar (e-mail de suporte: o seu).
+- **Phone** (telefone): activar. O Firebase cobra os SMS a partir de certo volume (plano Blaze); em
+  **Settings → SMS region policy** pode permitir só Moçambique (MZ) e os países onde tem clientes,
+  para evitar abusos.
+- Facebook e X ficam escondidos na app (`SHOW_FACEBOOK_X_LOGIN = false` em `src/app/shared/brand.ts`).
+
+### 2. Autorizar o site (Authentication → Settings → Authorized domains)
+Adicionar `stayinplus.com` (e `www.stayinplus.com` se usar). Sem isto, "Continuar com Google" e o
+telefone falham no site com `unauthorized-domain`.
+
+### 3. Registar a app Android (Definições do projecto → As suas apps → com.stayplus.app → Adicionar impressão digital)
+Sem estas impressões digitais, o Google na app falha com o código `10` e o telefone com `app-not-authorized`.
+Adicione **as quatro**:
+
+| De onde | SHA-1 / SHA-256 |
+|---|---|
+| Chave de envio (APK que distribuímos e AAB) | SHA-1 `D1:0D:A2:8F:33:9E:48:25:8B:5B:99:72:3B:5B:EE:A9:E5:BE:57:51` |
+| | SHA-256 `96:61:0D:97:F8:67:2C:D8:53:CB:E4:CD:B9:88:D4:B2:1F:66:5A:3E:DB:2A:B6:C6:70:9D:84:B3:D0:97:A5:1D` |
+| Google Play (depois do primeiro envio) | Play Console → Teste e lançamento → Integridade da app → **Assinatura de apps**: copiar o SHA-1 e o SHA-256 da "chave de assinatura da app" |
+
+Depois: descarregar o novo `google-services.json` para `android/app/` e gerar de novo a app.
+Para o telefone em Android, activar também a **Play Integrity API** no Google Cloud do projecto
+(console.cloud.google.com → APIs → "Play Integrity API" → Activar).
+
+### 4. Ficar administrador
+1. Crie a sua conta na app ou no site (e-mail, Google ou telefone).
+2. No PC, na pasta do projecto:
+   ```
+   node scripts/make-admin.js o-seu-email@exemplo.com            (só mostra)
+   node scripts/make-admin.js o-seu-email@exemplo.com --apply    (aplica)
+   ```
+   Também aceita o telefone (`+258842203220`) ou o UID.
+3. Saia e entre de novo. O painel de administração está em **https://stayinplus.com/admin** (só no site).

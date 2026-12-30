@@ -80,6 +80,42 @@
             </svg>
             {{ 'auth.continueWithGoogle' | translate }}
           </ion-button>
+          <!-- Phone number + SMS code: the same flow logs in or creates the account. -->
+          <ion-button *ngIf="phoneStep === 'off'" type="button" expand="block" fill="outline" color="medium" (click)="phoneStep = 'number'" data-pw="phone-login">
+            <ion-icon slot="start" name="call-outline"></ion-icon>
+            {{ 'auth.continueWithPhone' | translate }}
+          </ion-button>
+          <div *ngIf="phoneStep !== 'off'" class="phone-login" data-pw="phone-box">
+            <ng-container *ngIf="phoneStep === 'number'">
+              <ion-input type="tel" inputmode="tel" autocomplete="tel" fill="outline" labelPlacement="floating"
+                [label]="'auth.phoneNumber' | translate" [placeholder]="'auth.phonePlaceholder' | translate"
+                [(ngModel)]="phoneNumber" name="loginPhone" [ngModelOptions]="{ standalone: true }" data-pw="phone-number"></ion-input>
+              <p class="phone-hint">{{ 'auth.phoneHint' | translate }}</p>
+              <ion-button type="button" expand="block" [disabled]="phoneBusy" (click)="onSendPhoneCode()" data-pw="phone-send">
+                <ion-spinner *ngIf="phoneBusy" name="dots"></ion-spinner>
+                <span *ngIf="!phoneBusy">{{ 'auth.sendCode' | translate }}</span>
+              </ion-button>
+            </ng-container>
+            <ng-container *ngIf="phoneStep === 'code'">
+              <p class="phone-hint">{{ 'auth.codeSentTo' | translate: { phone: normalizePhone(phoneNumber) } }}</p>
+              <ion-input type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" fill="outline" labelPlacement="floating"
+                [label]="'auth.smsCode' | translate" [(ngModel)]="phoneCode" name="loginCode" [ngModelOptions]="{ standalone: true }" data-pw="phone-code"></ion-input>
+              <ion-button type="button" expand="block" [disabled]="phoneBusy" (click)="onConfirmPhoneCode()" data-pw="phone-confirm">
+                <ion-spinner *ngIf="phoneBusy" name="dots"></ion-spinner>
+                <span *ngIf="!phoneBusy">{{ 'auth.confirmCode' | translate }}</span>
+              </ion-button>
+              <ion-button type="button" fill="clear" size="small" expand="block" (click)="phoneStep = 'number'; phoneCode = ''">
+                {{ 'auth.changeNumber' | translate }}
+              </ion-button>
+            </ng-container>
+            <ion-button type="button" fill="clear" size="small" color="medium" expand="block" (click)="phoneStep = 'off'">
+              {{ 'common.cancel' | translate }}
+            </ion-button>
+          </div>
+          <!-- Firebase draws its invisible reCAPTCHA here (web only). -->
+          <div id="recaptcha-container"></div>
+
+          <ng-container *ngIf="showFacebookX">
           <ion-button type="button" expand="block" fill="outline" color="medium" (click)="onSocialLogin('facebook')">
             <svg slot="start" width="18" height="18" viewBox="0 0 18 18" xmlns="http://www.w3.org/2000/svg" style="margin-inline-end: 10px;">
               <path fill="#1877F2" d="M18 9c0-4.97-4.03-9-9-9S0 4.03 0 9c0 4.492 3.29 8.217 7.594 8.891V11.61H5.309V9h2.285V6.997c0-2.256 1.343-3.503 3.4-3.503.985 0 2.014.176 2.014.176v2.215h-1.135c-1.118 0-1.467.694-1.467 1.406V9h2.496l-.399 2.61h-2.097v6.281C14.71 17.217 18 13.492 18 9z"/>
@@ -92,6 +128,7 @@
             </svg>
             {{ 'auth.continueWithTwitter' | translate }}
           </ion-button>
+          </ng-container>
 
           <ion-button type="button" fill="clear" expand="block" color="medium" (click)="onContinueAsGuest()">
             {{ 'auth.browseAsGuest' | translate }}

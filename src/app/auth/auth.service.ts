@@ -1,7 +1,7 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, OnDestroy } from '@angular/core';
 import { environment } from '../../environments/environment';
-import { BehaviorSubject, from, of } from 'rxjs';
+import { BehaviorSubject, firstValueFrom, from, of } from 'rxjs';
 import { map, tap, switchMap, catchError, filter, take } from 'rxjs/operators';
 import { Preferences } from '@capacitor/preferences';
 import { Capacitor } from '@capacitor/core';
@@ -14,6 +14,9 @@ import {
   FacebookAuthProvider,
   TwitterAuthProvider,
   OAuthProvider,
+  RecaptchaVerifier,
+  signInWithPhoneNumber,
+  ConfirmationResult,
   UserCredential
 } from 'firebase/auth';
 import { User } from './user.model';
@@ -64,6 +67,7 @@ interface NormalizedSocialUser {
   email: string;
   displayName: string;
   idToken: string;
+  phone?: string;
 }
 
 interface StoredAuthData {
@@ -73,7 +77,7 @@ interface StoredAuthData {
   sessionExpirationDate: string; // when the APP should force a real logout (7 days from login)
   email: string;
   refreshToken?: string;         // only present for email/password logins
-  authMethod: 'password' | 'google' | 'facebook' | 'twitter' | 'apple';
+  authMethod: 'password' | 'google' | 'facebook' | 'twitter' | 'apple' | 'phone';
 }
 
 // How long the user stays logged into the app without re-entering credentials.
@@ -89,6 +93,12 @@ export class AuthService implements OnDestroy {
   private _user = new BehaviorSubject<User | null>(null);
   private _userProfile = new BehaviorSubject<UserProfile | null>(null);
   private refreshTimer: any;
+  /** Why the last Google/phone sign-in failed (Firebase or Google error code), for the message on screen. */
+  lastSignInError = '';
+  // Phone sign-in in progress: the native verification id or the web confirmation.
+  private phoneVerificationId = '';
+  private phoneConfirmation: ConfirmationResult | null = null;
+  private recaptcha: RecaptchaVerifier | null = null;
   private currentAuthMethod: StoredAuthData['authMethod'] | null = null;
 
   // True once autoLogin() has finished its restoration attempt (success or
@@ -266,6 +276,7 @@ export class AuthService implements OnDestroy {
         switchMap(result => this.handleNativeSocialResult(result, 'google')),
         catchError(err => {
           console.error('[AuthService] signInWithGoogle (native) failed:', err);
+          this.lastSignInError = errorCode(err);
           return of(null);
         })
       );
@@ -336,6 +347,7 @@ export class AuthService implements OnDestroy {
       }),
       catchError(err => {
         console.error(`[AuthService] ${callerName} (web) failed:`, err);
+        this.lastSignInError = errorCode(err);
         return of(null);
       })
     );
@@ -388,11 +400,107 @@ export class AuthService implements OnDestroy {
           fullName: user.displayName,
           email: user.email
         };
+        if (user.phone) seedProfile.phone = user.phone;
         return this.saveUserProfile(user.uid, user.idToken, seedProfile).pipe(
           map(() => seedProfile)
         );
       })
     );
+  }
+
+  // ---------------------------------------------------------------------------
+  // Phone number sign-in (SMS code). Firebase creates the account on the first
+  // sign-in, so the same flow is both "log in" and "sign up".
+  //   1. startPhoneSignIn('+25884...') sends the SMS. On Android the code can be
+  //      read automatically: then it resolves with the profile straight away.
+  //   2. Otherwise the user types the code and confirmPhoneCode(code) finishes.
+  // On the web Firebase asks for an invisible reCAPTCHA, drawn in the element
+  // with the id given (it must exist on the page).
+  // ---------------------------------------------------------------------------
+
+  async startPhoneSignIn(phoneNumber: string, recaptchaElementId: string): Promise<UserProfile | 'code-sent'> {
+    this.lastSignInError = '';
+    if (Capacitor.isNativePlatform()) {
+      await FirebaseAuthentication.removeAllListeners();
+      return new Promise<UserProfile | 'code-sent'>((resolve, reject) => {
+        FirebaseAuthentication.addListener('phoneCodeSent', e => {
+          this.phoneVerificationId = e.verificationId;
+          resolve('code-sent');
+        });
+        FirebaseAuthentication.addListener('phoneVerificationCompleted', () => {
+          // Android read the SMS itself: the user is already signed in.
+          this.finishNativePhone(phoneNumber).then(p => p ? resolve(p) : reject(new Error(this.lastSignInError)));
+        });
+        FirebaseAuthentication.addListener('phoneVerificationFailed', e => {
+          this.lastSignInError = errorCode(e);
+          reject(new Error(this.lastSignInError));
+        });
+        FirebaseAuthentication.signInWithPhoneNumber({ phoneNumber }).catch(err => {
+          this.lastSignInError = errorCode(err);
+          reject(err);
+        });
+      });
+    }
+
+    this.ensureFirebaseApp();
+    const auth = getAuth();
+    try {
+      if (!this.recaptcha) {
+        this.recaptcha = new RecaptchaVerifier(auth, recaptchaElementId, { size: 'invisible' });
+      }
+      this.phoneConfirmation = await signInWithPhoneNumber(auth, phoneNumber, this.recaptcha);
+      return 'code-sent';
+    } catch (err) {
+      this.lastSignInError = errorCode(err);
+      // A used or expired reCAPTCHA cannot be reused: start a fresh one next time.
+      this.recaptcha?.clear();
+      this.recaptcha = null;
+      throw err;
+    }
+  }
+
+  async confirmPhoneCode(code: string, phoneNumber: string): Promise<UserProfile | null> {
+    this.lastSignInError = '';
+    try {
+      if (Capacitor.isNativePlatform()) {
+        await FirebaseAuthentication.confirmVerificationCode({
+          verificationId: this.phoneVerificationId,
+          verificationCode: code
+        });
+        return await this.finishNativePhone(phoneNumber);
+      }
+      if (!this.phoneConfirmation) throw new Error('no-code-requested');
+      const credential = await this.phoneConfirmation.confirm(code);
+      const idToken = await credential.user.getIdToken();
+      return await firstValueFrom(this.finalizeSocialLogin({
+        uid: credential.user.uid,
+        email: credential.user.email || '',
+        displayName: credential.user.displayName || '',
+        idToken,
+        phone: credential.user.phoneNumber || phoneNumber
+      }, 'phone'));
+    } catch (err) {
+      this.lastSignInError = this.lastSignInError || errorCode(err);
+      return null;
+    }
+  }
+
+  private async finishNativePhone(phoneNumber: string): Promise<UserProfile | null> {
+    try {
+      const { user } = await FirebaseAuthentication.getCurrentUser();
+      const { token } = await FirebaseAuthentication.getIdToken();
+      if (!user || !token) throw new Error('no-user');
+      return await firstValueFrom(this.finalizeSocialLogin({
+        uid: user.uid,
+        email: user.email || '',
+        displayName: user.displayName || '',
+        idToken: token,
+        phone: user.phoneNumber || phoneNumber
+      }, 'phone'));
+    } catch (err) {
+      this.lastSignInError = errorCode(err);
+      return null;
+    }
   }
 
   signOutSocial() {
@@ -652,4 +760,11 @@ export class AuthService implements OnDestroy {
   private storeAuthData(data: StoredAuthData) {
     Preferences.set({ key: 'authData', value: JSON.stringify(data) });
   }
+}
+
+/** A short code for a sign-in error: Firebase "auth/xxx", Google "10", or the message. */
+function errorCode(err: unknown): string {
+  const e = err as { code?: string | number; message?: string } | null;
+  const raw = String((e && (e.code ?? e.message)) || err || 'unknown');
+  return raw.replace(/^auth\//, '').slice(0, 80);
 }

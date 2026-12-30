@@ -22,3 +22,12 @@ export const REDIRECT_TO_SITE_DOMAIN = true;
 export const PRIVACY_EMAIL = 'privacidade@stayinplus.com';
 /** Version of the privacy policy shown at /privacy. */
 export const PRIVACY_VERSION = '2026-12';
+
+/**
+ * Facebook and X (Twitter) sign-in buttons. Off until those providers are set
+ * up in Firebase Authentication (each needs an app on its own developer site).
+ */
+export const SHOW_FACEBOOK_X_LOGIN = false;
+
+/** Country code added to a phone number typed without one (Mozambique). */
+export const DEFAULT_PHONE_PREFIX = '+258';
