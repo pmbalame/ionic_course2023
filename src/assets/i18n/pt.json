@@ -135,7 +135,9 @@
     "providerOff": "Este método de entrada ainda não está activo no servidor. Administrador: Firebase → Authentication → Sign-in method.",
     "domainNotAuthorized": "Este endereço ainda não está autorizado. Administrador: Firebase → Authentication → Settings → Authorized domains.",
     "appNotRegistered": "Esta versão da app ainda não está registada no Firebase. Administrador: adicione as impressões digitais SHA-1 e SHA-256 da app em Firebase → Definições do projecto → App Android.",
-    "networkError": "Sem ligação à internet. Tente novamente."
+    "networkError": "Sem ligação à internet. Tente novamente.",
+    "otherMethodSameEmail": "Já existe uma conta com este e-mail, criada com outro método (e-mail, Google, Facebook ou X). Entre com esse método.",
+    "providerNotReady": "Este método de entrada ainda não está bem configurado. Administrador: verifique a app no Facebook/X e as chaves em Firebase → Authentication → Sign-in method."
   },
   "conditions": {
     "diabetes2": "Diabetes Tipo 2",

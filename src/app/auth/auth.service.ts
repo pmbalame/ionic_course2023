@@ -271,6 +271,7 @@ export class AuthService implements OnDestroy {
   }
 
   signInWithGoogle() {
+    this.lastSignInError = '';
     if (Capacitor.isNativePlatform()) {
       return from(FirebaseAuthentication.signInWithGoogle()).pipe(
         switchMap(result => this.handleNativeSocialResult(result, 'google')),
@@ -285,11 +286,13 @@ export class AuthService implements OnDestroy {
   }
 
   signInWithFacebook() {
+    this.lastSignInError = '';
     if (Capacitor.isNativePlatform()) {
       return from(FirebaseAuthentication.signInWithFacebook()).pipe(
         switchMap(result => this.handleNativeSocialResult(result, 'facebook')),
         catchError(err => {
           console.error('[AuthService] signInWithFacebook (native) failed:', err);
+          this.lastSignInError = errorCode(err);
           return of(null);
         })
       );
@@ -298,11 +301,13 @@ export class AuthService implements OnDestroy {
   }
 
   signInWithApple() {
+    this.lastSignInError = '';
     if (Capacitor.isNativePlatform()) {
       return from(FirebaseAuthentication.signInWithApple()).pipe(
         switchMap(result => this.handleNativeSocialResult(result, 'apple')),
         catchError(err => {
           console.error('[AuthService] signInWithApple (native) failed:', err);
+          this.lastSignInError = errorCode(err);
           return of(null);
         })
       );
@@ -311,11 +316,13 @@ export class AuthService implements OnDestroy {
   }
 
   signInWithTwitter() {
+    this.lastSignInError = '';
     if (Capacitor.isNativePlatform()) {
       return from(FirebaseAuthentication.signInWithTwitter()).pipe(
         switchMap(result => this.handleNativeSocialResult(result, 'twitter')),
         catchError(err => {
           console.error('[AuthService] signInWithTwitter (native) failed:', err);
+          this.lastSignInError = errorCode(err);
           return of(null);
         })
       );
@@ -354,10 +361,11 @@ export class AuthService implements OnDestroy {
   }
 
   private handleNativeSocialResult(result: any, method: StoredAuthData['authMethod']) {
+    // Facebook and X give an access token, not an id token, so only the user is
+    // required here: the native Firebase session is already signed in and
+    // getIdToken() below gives the Firebase token for every provider.
     const user = result?.user;
-    const credential = result?.credential;
-
-    if (!user || !credential?.idToken) {
+    if (!user) {
       return of(null);
     }
 

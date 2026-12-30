@@ -24,10 +24,10 @@ export const PRIVACY_EMAIL = 'privacidade@stayinplus.com';
 export const PRIVACY_VERSION = '2026-12';
 
 /**
- * Facebook and X (Twitter) sign-in buttons. Off until those providers are set
+ * Facebook and X (Twitter) sign-in buttons. Turn off (false) if those providers are not set
  * up in Firebase Authentication (each needs an app on its own developer site).
  */
-export const SHOW_FACEBOOK_X_LOGIN = false;
+export const SHOW_FACEBOOK_X_LOGIN = true;
 
 /** Country code added to a phone number typed without one (Mozambique). */
 export const DEFAULT_PHONE_PREFIX = '+258';

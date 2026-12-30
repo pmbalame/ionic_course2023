@@ -231,6 +231,8 @@ export class AuthPage implements OnInit {
     if (has('canceled', 'cancelled', 'popup-closed', '12501')) return '';
     if (has('operation-not-allowed', 'configuration-not-found')) key = 'auth.providerOff';
     else if (has('unauthorized-domain')) key = 'auth.domainNotAuthorized';
+    else if (has('account-exists-with-different-credential')) key = 'auth.otherMethodSameEmail';
+    else if (has('invalid-credential', 'invalid-oauth', 'app not active', 'app_not_active', 'invalid key hash')) key = 'auth.providerNotReady';
     else if (code === '10' || has('developer_error', 'app-not-authorized', 'missing-client-identifier', 'invalid-app-credential')) key = 'auth.appNotRegistered';
     else if (has('invalid-phone-number')) key = 'auth.phoneInvalid';
     else if (has('invalid-verification-code')) key = 'auth.phoneCodeWrong';

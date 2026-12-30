@@ -122,7 +122,9 @@
     "providerOff": "This sign-in method is not enabled on the server yet. Admin: Firebase → Authentication → Sign-in method.",
     "domainNotAuthorized": "This address is not authorised yet. Admin: Firebase → Authentication → Settings → Authorized domains.",
     "appNotRegistered": "This version of the app is not registered in Firebase yet. Admin: add the app's SHA-1 and SHA-256 fingerprints in Firebase → Project settings → Android app.",
-    "networkError": "No internet connection. Please try again."
+    "networkError": "No internet connection. Please try again.",
+    "otherMethodSameEmail": "An account with this e-mail already exists, created with another method (e-mail, Google, Facebook or X). Sign in with that method.",
+    "providerNotReady": "This sign-in method is not fully set up yet. Admin: check the Facebook/X app and the keys in Firebase → Authentication → Sign-in method."
   },
   "conditions": {
     "diabetes2": "Kisukari Aina ya 2",

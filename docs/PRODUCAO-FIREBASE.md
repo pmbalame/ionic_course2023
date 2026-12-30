@@ -230,7 +230,7 @@ Os comandos `firebase` sem `--project` usam o projecto de teste (`default`).
 - **Phone** (telefone): activar. O Firebase cobra os SMS a partir de certo volume (plano Blaze); em
   **Settings → SMS region policy** pode permitir só Moçambique (MZ) e os países onde tem clientes,
   para evitar abusos.
-- Facebook e X ficam escondidos na app (`SHOW_FACEBOOK_X_LOGIN = false` em `src/app/shared/brand.ts`).
+- **Facebook** e **X (Twitter)**: ver as secções abaixo. Para esconder os botões: `SHOW_FACEBOOK_X_LOGIN = false` em `src/app/shared/brand.ts`.
 
 ### 2. Autorizar o site (Authentication → Settings → Authorized domains)
 Adicionar `stayinplus.com` (e `www.stayinplus.com` se usar). Sem isto, "Continuar com Google" e o
@@ -259,3 +259,40 @@ Para o telefone em Android, activar também a **Play Integrity API** no Google C
    ```
    Também aceita o telefone (`+258842203220`) ou o UID.
 3. Saia e entre de novo. O painel de administração está em **https://stayinplus.com/admin** (só no site).
+
+## Entrar com Facebook
+
+1. **developers.facebook.com → My Apps → Create app** → caso de uso "Authenticate and request data
+   from users with Facebook Login" → nome **Stay+**. (Ou use a app que já existe, ID `2847595832282420`,
+   se for sua.)
+2. **App settings → Basic**: copiar **App ID** e **App secret**. Preencher:
+   - Privacy policy URL: `https://stayinplus.com/privacy`
+   - Terms of service URL: `https://stayinplus.com/terms`
+   - User data deletion: `https://stayinplus.com/privacy#delete`
+   - Category: Travel; ícone 1024×1024; App domains: `stayinplus.com`
+3. **Firebase → Authentication → Sign-in method → Facebook → Enable**: colar App ID e App secret.
+   Copiar o **OAuth redirect URI** que aparece (`https://stayplus-afba1.firebaseapp.com/__/auth/handler`).
+4. **Facebook → Facebook Login → Settings → Valid OAuth Redirect URIs**: colar esse endereço.
+5. **App settings → Basic → Add platform → Android**:
+   - Package name: `com.stayplus.app`
+   - Class name: `com.stayplus.app.MainActivity`
+   - Key hashes: `0Q2ijzOeSCWLW5lyO1vuqeW+V1E=` (chave de envio). Depois do primeiro envio ao Google Play,
+     juntar também o da chave de assinatura do Play (o SHA-1 de "App signing" em base64).
+6. **App settings → Advanced → Client token**: se a app for nova, pôr o App ID e o Client token em
+   `android/app/src/main/res/values/strings.xml` (`facebook_app_id`, `fb_login_protocol_scheme` = `fb<App ID>`,
+   `facebook_client_token`) e gerar de novo a app.
+7. Pôr a app em **Live** (no topo da página). Em modo "Development" só entram os administradores e testadores da app.
+
+## Entrar com X (Twitter)
+
+1. **developer.x.com → Developer Portal** (plano Free chega) → **Projects & Apps → Create App** → nome **Stay+**.
+2. **User authentication settings → Set up**:
+   - App permissions: **Read**; ligar **Request email from users**
+   - Type of App: **Web App, Automated App or Bot**
+   - Callback URI: `https://stayplus-afba1.firebaseapp.com/__/auth/handler`
+   - Website URL: `https://stayinplus.com`; Terms: `https://stayinplus.com/terms`; Privacy: `https://stayinplus.com/privacy`
+3. **Keys and tokens → Consumer Keys (API Key and Secret)** → copiar os dois.
+4. **Firebase → Authentication → Sign-in method → Twitter → Enable**: colar API key e API secret.
+
+Nota: quem já tem conta com o mesmo e-mail criada por outro método recebe a mensagem
+"Já existe uma conta com este e-mail…" e deve entrar com o método original.
