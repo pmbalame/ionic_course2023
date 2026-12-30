@@ -15,6 +15,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "829250959595-a90ecc33dla6lmh2qohecm9etmcrglbm.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.stayplus.app",
+            "certificate_hash": "d10da28f339e48258b5b99723b5beea9e5be5751"
+          }
+        },
+        {
           "client_id": "829250959595-inpkgn9786bihaq5og61vmt30iim94gg.apps.googleusercontent.com",
           "client_type": 3
         }
