@@ -1,0 +1,106 @@
+<!-- Free plan: explain and send to the plans -->
+<div class="block locked" *ngIf="!isPremium">
+  <ion-icon name="lock-closed"></ion-icon>
+  <h3>{{ 'integrations.title' | translate }}</h3>
+  <p>{{ 'integrations.premiumOnly' | translate }}</p>
+  <ul><li>Power BI</li><li>Primavera</li><li>DHIS2</li></ul>
+  <ion-button routerLink="/plans" [queryParams]="{ kind: 'entity' }">{{ 'plans.seePlans' | translate }}</ion-button>
+</div>
+
+<ng-container *ngIf="isPremium && !loading">
+  <p class="intro">{{ 'integrations.intro' | translate }}</p>
+
+  <!-- API key -->
+  <div class="block" data-int="key">
+    <h3><ion-icon name="key"></ion-icon> {{ 'integrations.keyTitle' | translate }}</h3>
+    <p class="muted" *ngIf="config.apiKeyLast4 && !newKey">
+      {{ 'integrations.keyActive' | translate: { last4: config.apiKeyLast4, date: (config.apiKeyCreatedAt | date: 'mediumDate') } }}
+    </p>
+    <div class="secret" *ngIf="newKey">
+      <code data-int="new-key">{{ newKey }}</code>
+      <ion-button fill="clear" size="small" (click)="copy(newKey)"><ion-icon name="copy" slot="icon-only"></ion-icon></ion-button>
+    </div>
+    <ion-note color="warning" *ngIf="newKey">{{ 'integrations.keyOnce' | translate }}</ion-note>
+    <ion-button expand="block" (click)="createKey()" [disabled]="busy" data-int="create-key">
+      {{ (config.apiKeyLast4 ? 'integrations.keyReplace' : 'integrations.keyCreate') | translate }}
+    </ion-button>
+    <p class="muted small">{{ 'integrations.base' | translate }} <code>{{ apiBase }}</code></p>
+  </div>
+
+  <!-- period used by the downloads -->
+  <div class="block dates">
+    <ion-item lines="none"><ion-label position="stacked">{{ 'integrations.from' | translate }}</ion-label><ion-input type="date" [(ngModel)]="monthFrom"></ion-input></ion-item>
+    <ion-item lines="none"><ion-label position="stacked">{{ 'integrations.to' | translate }}</ion-label><ion-input type="date" [(ngModel)]="monthTo"></ion-input></ion-item>
+  </div>
+
+  <!-- Power BI -->
+  <div class="block" data-int="powerbi">
+    <h3><ion-icon name="bar-chart"></ion-icon> Power BI</h3>
+    <ol class="steps">
+      <li>{{ 'integrations.pbi1' | translate }}</li>
+      <li>{{ 'integrations.pbi2' | translate }}</li>
+      <li>{{ 'integrations.pbi3' | translate }}</li>
+    </ol>
+    <div class="secret"><code>{{ powerBiUrl }}</code>
+      <ion-button fill="clear" size="small" (click)="copy(powerBiUrl)"><ion-icon name="copy" slot="icon-only"></ion-icon></ion-button>
+    </div>
+    <p class="muted small">{{ 'integrations.pbiTables' | translate }}</p>
+    <ion-button fill="outline" expand="block" (click)="downloadBookings()" [disabled]="busy">
+      <ion-icon name="download" slot="start"></ion-icon>{{ 'integrations.downloadBookings' | translate }}
+    </ion-button>
+  </div>
+
+  <!-- Primavera -->
+  <div class="block" data-int="primavera">
+    <h3><ion-icon name="document-text"></ion-icon> Primavera</h3>
+    <p class="muted">{{ 'integrations.primaveraHint' | translate }}</p>
+    <div class="grid">
+      <ion-item><ion-label position="stacked">{{ 'integrations.docType' | translate }}</ion-label><ion-input [(ngModel)]="primavera.docType" maxlength="5"></ion-input></ion-item>
+      <ion-item><ion-label position="stacked">{{ 'integrations.series' | translate }}</ion-label><ion-input [(ngModel)]="primavera.series" maxlength="10"></ion-input></ion-item>
+      <ion-item><ion-label position="stacked">{{ 'integrations.customerCode' | translate }}</ion-label><ion-input [(ngModel)]="primavera.customerCode" maxlength="20"></ion-input></ion-item>
+      <ion-item><ion-label position="stacked">{{ 'integrations.itemCode' | translate }}</ion-label><ion-input [(ngModel)]="primavera.itemCode" maxlength="20"></ion-input></ion-item>
+      <ion-item><ion-label position="stacked">{{ 'integrations.vatRate' | translate }}</ion-label><ion-input type="number" [(ngModel)]="primavera.vatRate" min="0" max="100"></ion-input></ion-item>
+    </div>
+    <div class="row">
+      <ion-button fill="outline" (click)="savePrimavera()" [disabled]="busy">{{ 'common.save' | translate }}</ion-button>
+      <ion-button (click)="downloadPrimavera()" [disabled]="busy"><ion-icon name="download" slot="start"></ion-icon>{{ 'integrations.downloadPrimavera' | translate }}</ion-button>
+    </div>
+  </div>
+
+  <!-- DHIS2 -->
+  <div class="block" data-int="dhis2">
+    <h3><ion-icon name="medkit"></ion-icon> DHIS2</h3>
+    <p class="muted">{{ 'integrations.dhis2Hint' | translate }}</p>
+    <ion-item><ion-label position="stacked">{{ 'integrations.dhis2Url' | translate }}</ion-label><ion-input type="url" placeholder="https://dhis2.exemplo.org" [(ngModel)]="dhis2.url"></ion-input></ion-item>
+    <div class="grid">
+      <ion-item [class.bad]="bad(dhis2.orgUnit)"><ion-label position="stacked">{{ 'integrations.orgUnit' | translate }}</ion-label><ion-input [(ngModel)]="dhis2.orgUnit" maxlength="11"></ion-input></ion-item>
+      <ion-item [class.bad]="bad(dhis2.dataSet)"><ion-label position="stacked">{{ 'integrations.dataSet' | translate }}</ion-label><ion-input [(ngModel)]="dhis2.dataSet" maxlength="11"></ion-input></ion-item>
+      <ion-item [class.bad]="bad(dhis2.categoryOptionCombo)"><ion-label position="stacked">{{ 'integrations.coc' | translate }}</ion-label><ion-input [(ngModel)]="dhis2.categoryOptionCombo" maxlength="11"></ion-input></ion-item>
+    </div>
+    <h4>{{ 'integrations.dataElements' | translate }}</h4>
+    <div class="grid">
+      <ion-item *ngFor="let m of metrics" [class.bad]="bad(dhis2.dataElements[m])">
+        <ion-label position="stacked">{{ 'integrations.metric_' + m | translate }}</ion-label>
+        <ion-input [(ngModel)]="dhis2.dataElements[m]" maxlength="11" placeholder="UID"></ion-input>
+      </ion-item>
+    </div>
+    <h4>{{ 'integrations.dhis2Login' | translate }}</h4>
+    <p class="muted small" *ngIf="config.dhis2?.hasCredentials">✓ {{ 'integrations.loginSaved' | translate }}</p>
+    <div class="grid">
+      <ion-item><ion-label position="stacked">{{ 'integrations.username' | translate }}</ion-label><ion-input [(ngModel)]="login.username" autocomplete="off"></ion-input></ion-item>
+      <ion-item><ion-label position="stacked">{{ 'integrations.password' | translate }}</ion-label><ion-input type="password" [(ngModel)]="login.password" autocomplete="new-password"></ion-input></ion-item>
+    </div>
+    <ion-button expand="block" fill="outline" (click)="saveDhis2()" [disabled]="busy" data-int="save-dhis2">{{ 'common.save' | translate }}</ion-button>
+
+    <div class="row">
+      <ion-item lines="none" class="period"><ion-label position="stacked">{{ 'integrations.period' | translate }}</ion-label><ion-input [(ngModel)]="period" maxlength="6" placeholder="AAAAMM"></ion-input></ion-item>
+      <ion-button fill="outline" (click)="previewDhis2()" [disabled]="busy">{{ 'integrations.preview' | translate }}</ion-button>
+      <ion-button (click)="pushDhis2()" [disabled]="busy"><ion-icon name="send" slot="start"></ion-icon>{{ 'integrations.push' | translate }}</ion-button>
+    </div>
+    <pre *ngIf="preview">{{ preview }}</pre>
+    <p class="muted small" *ngIf="config.dhis2Log as log">
+      {{ 'integrations.lastPush' | translate: { period: log.period, date: (log.at | date: 'short'), imported: log.imported, updated: log.updated, ignored: log.ignored } }}
+    </p>
+  </div>
+</ng-container>
+<p class="muted center" *ngIf="loading"><ion-spinner name="dots"></ion-spinner></p>

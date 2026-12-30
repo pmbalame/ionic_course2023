@@ -1,23 +1,13 @@
 // discover.page.scss — Capulana theme
 
 ion-content {
-  --background: #F5F0E8;
+  --background: var(--sp-bg);
 }
 
 ion-toolbar {
-  --background: #1A1814;
-  --color: white;
+  --background: var(--sp-toolbar); --color: var(--sp-toolbar-text);
 }
 
-// Capulana stripe
-ion-toolbar:first-child::after {
-  content: '';
-  display: block;
-  height: 3px;
-  background: linear-gradient(90deg, #C4531E 33%, #E8A020 33% 66%, #0D3D30 66%);
-  position: absolute;
-  bottom: 0; left: 0; right: 0;
-}
 
 ion-searchbar {
   padding-bottom: 8px;
@@ -46,6 +36,52 @@ ion-skeleton-text {
   text-align: center;
 
   .empty-icon { font-size: 64px; margin-bottom: 16px; }
-  h3 { font-size: 18px; font-weight: 600; color: #1A1814; margin-bottom: 8px; }
-  p  { font-size: 14px; color: #7A7570; line-height: 1.5; max-width: 260px; }
+  h3 { font-size: 18px; font-weight: 600; color: var(--sp-text); margin-bottom: 8px; }
+  p  { font-size: 14px; color: var(--sp-muted); line-height: 1.5; max-width: 260px; }
 }
+
+.tenant-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(var(--ion-color-primary-rgb), 0.08);
+
+  img { width: 44px; height: 44px; object-fit: contain; border-radius: 8px; background: #fff; }
+  &__text { flex: 1; display: flex; flex-direction: column; small { color: var(--ion-color-medium); } }
+}
+.featured-badge { margin-bottom: 6px; }
+.featured-star { font-size: 14px; vertical-align: middle; }
+
+.guest-card {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px;
+  margin: 8px 12px; padding: 12px 14px; border-radius: 14px;
+  background: var(--ion-card-background, #fff);
+  border: 1px solid rgba(var(--ion-color-primary-rgb), 0.25);
+  > ion-icon { font-size: 34px; color: var(--ion-color-primary); flex: none; }
+  &__text { flex: 1 1 200px; display: flex; flex-direction: column; gap: 2px;
+    small { color: var(--ion-color-medium); line-height: 1.3; } }
+  ion-button { flex: 1 1 100%; margin: 0; }
+  @media (min-width: 640px) { ion-button { flex: none; } }
+}
+
+/* Area and diet filters */
+.area-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 4px; }
+.area-bar ion-chip { margin: 0; }
+.area-bar ion-spinner { width: 16px; height: 16px; margin-right: 4px; }
+.city-select { min-width: 140px; max-width: 220px; border: 1px solid var(--ion-color-light-shade); border-radius: 16px; padding: 0 10px; min-height: 32px; font-size: 14px; }
+.diet-emojis { margin-left: 4px; letter-spacing: 1px; }
+.diet-hint { font-size: 13px; color: var(--ion-color-success-shade); margin: 0 8px 6px; }
+.area-events { margin: 6px 4px 10px; }
+.area-events h3 { font-size: 15px; margin: 4px 0 6px; }
+.area-events__row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+.area-event { flex: 0 0 auto; display: flex; flex-direction: column; gap: 2px; padding: 8px 12px; border-radius: 12px; background: var(--ion-color-light); color: inherit; text-decoration: none; max-width: 200px; }
+.area-event small { color: var(--ion-color-medium-shade); }
+.facts { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 12px; color: var(--ion-color-medium-shade); margin: 2px 0; }
+.facts span { display: inline-flex; align-items: center; gap: 3px; }
+.facts .ok { color: var(--ion-color-success-shade); }
+.facts .bad { color: var(--ion-color-danger); }
+.facts.diets .diet { background: rgba(var(--ion-color-success-rgb), .1); border-radius: 10px; padding: 1px 7px; color: var(--ion-color-dark); }
+.verified-icon { font-size: 16px; vertical-align: middle; margin-left: 4px; }

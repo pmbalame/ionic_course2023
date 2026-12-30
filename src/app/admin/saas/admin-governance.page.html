@@ -1,0 +1,132 @@
+<ion-content class="ion-padding">
+  <div class="ion-text-center" *ngIf="isLoading"><ion-spinner color="primary"></ion-spinner></div>
+
+  <ng-container *ngIf="!isLoading">
+    <h2>{{ 'governance.title' | translate }}</h2>
+
+    <!-- Key numbers -->
+    <div class="tiles" data-pw="gov-tiles">
+      <button class="tile" (click)="tab = 'all'; filter = 'all'"><small>{{ 'governance.entities' | translate }}</small><strong>{{ entities.length }}</strong></button>
+      <button class="tile warn" (click)="tab = 'pending'"><small>{{ 'governance.status.pending' | translate }}</small><strong data-pw="gov-pending">{{ counts.pending }}</strong></button>
+      <button class="tile ok" (click)="tab = 'all'; filter = 'approved'"><small>{{ 'governance.status.approved' | translate }}</small><strong>{{ counts.approved }}</strong></button>
+      <button class="tile bad" (click)="tab = 'all'; filter = 'suspended'"><small>{{ 'governance.status.suspended' | translate }}</small><strong>{{ counts.suspended }}</strong></button>
+      <button class="tile"><small>{{ 'governance.verified' | translate }}</small><strong>{{ counts.verified }}</strong></button>
+      <button class="tile warn" (click)="tab = 'complaints'"><small>{{ 'complaints.open' | translate }}</small><strong>{{ openComplaints }}</strong></button>
+    </div>
+
+    <ion-item lines="none" class="setting">
+      <ion-label class="ion-text-wrap">
+        <strong>{{ 'governance.requireApproval' | translate }}</strong>
+        <small>{{ 'governance.requireApprovalHint' | translate }}</small>
+      </ion-label>
+      <ion-toggle [checked]="requireApproval" (ionChange)="setRequireApproval($any($event).detail.checked)" data-pw="gov-require"></ion-toggle>
+    </ion-item>
+
+    <ion-segment [value]="tab" (ionChange)="tab = $any($event.detail.value)" [scrollable]="true">
+      <ion-segment-button value="pending"><ion-label>{{ 'governance.tabPending' | translate }} ({{ counts.pending }})</ion-label></ion-segment-button>
+      <ion-segment-button value="all"><ion-label>{{ 'governance.tabAll' | translate }}</ion-label></ion-segment-button>
+      <ion-segment-button value="complaints"><ion-label>{{ 'complaints.tab' | translate }} ({{ openComplaints }})</ion-label></ion-segment-button>
+      <ion-segment-button value="cities"><ion-label>{{ 'governance.tabCities' | translate }}</ion-label></ion-segment-button>
+      <ion-segment-button value="audit"><ion-label>{{ 'governance.tabAudit' | translate }}</ion-label></ion-segment-button>
+    </ion-segment>
+
+    <!-- Waiting for approval -->
+    <ng-container *ngIf="tab === 'pending'">
+      <div class="sp-empty" *ngIf="!pending.length"><ion-icon name="checkmark-done-outline"></ion-icon><p>{{ 'governance.noPending' | translate }}</p></div>
+      <ion-button *ngIf="pending.length > 1" size="small" fill="outline" (click)="approveAll()">{{ 'governance.approveAll' | translate }}</ion-button>
+      <ng-container *ngFor="let e of pending">
+        <ng-container *ngTemplateOutlet="entityRow; context: { $implicit: e }"></ng-container>
+      </ng-container>
+    </ng-container>
+
+    <!-- All entities -->
+    <ng-container *ngIf="tab === 'all'">
+      <div class="filters">
+        <ion-searchbar [(ngModel)]="search" [placeholder]="'admin.search' | translate"></ion-searchbar>
+        <ion-select interface="popover" [(ngModel)]="filter">
+          <ion-select-option value="all">{{ 'governance.tabAll' | translate }}</ion-select-option>
+          <ion-select-option value="pending">{{ 'governance.status.pending' | translate }}</ion-select-option>
+          <ion-select-option value="approved">{{ 'governance.status.approved' | translate }}</ion-select-option>
+          <ion-select-option value="suspended">{{ 'governance.status.suspended' | translate }}</ion-select-option>
+        </ion-select>
+      </div>
+      <div class="sp-empty" *ngIf="!filtered.length"><ion-icon name="business-outline"></ion-icon><p>{{ 'common.emptyList' | translate }}</p></div>
+      <ng-container *ngFor="let e of filtered">
+        <ng-container *ngTemplateOutlet="entityRow; context: { $implicit: e }"></ng-container>
+      </ng-container>
+    </ng-container>
+
+    <!-- Complaints -->
+    <ng-container *ngIf="tab === 'complaints'">
+      <div class="sp-empty" *ngIf="!complaints.length"><ion-icon name="flag-outline"></ion-icon><p>{{ 'complaints.none' | translate }}</p></div>
+      <div class="row complaint" *ngFor="let c of complaints" [class.done]="c.status === 'resolved'" data-pw="complaint">
+        <div class="row__main">
+          <strong>{{ ('complaints.reason.' + c.reason) | translate }}</strong>
+          <small>{{ c.placeTitle || c.placeId }} · {{ entityName(c.entityId) }} · {{ c.createdAt | date:'dd/MM/yyyy HH:mm' }}</small>
+          <p *ngIf="c.text">{{ c.text }}</p>
+          <small *ngIf="c.status === 'resolved'" class="ok">✓ {{ c.resolution }}</small>
+        </div>
+        <div class="row__actions" *ngIf="c.status === 'open'">
+          <ion-button size="small" fill="outline" [routerLink]="['/places/tabs/discover', c.placeId]">{{ 'complaints.see' | translate }}</ion-button>
+          <ion-button size="small" (click)="resolve(c)">{{ 'complaints.resolve' | translate }}</ion-button>
+          <ion-button size="small" color="danger" *ngIf="c.entityId" (click)="resolve(c, true)">{{ 'complaints.resolveSuspend' | translate }}</ion-button>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- By city -->
+    <ng-container *ngIf="tab === 'cities'">
+      <table class="cities" data-pw="gov-cities">
+        <thead><tr>
+          <th>{{ 'entity.city' | translate }}</th><th>{{ 'governance.entities' | translate }}</th><th>{{ 'governance.status.approved' | translate }}</th>
+          <th>{{ 'governance.offers' | translate }}</th><th>{{ 'governance.freeTonight' | translate }}</th><th>{{ 'governance.withDiet' | translate }}</th><th>{{ 'governance.events' | translate }}</th>
+        </tr></thead>
+        <tbody><tr *ngFor="let r of cityRows">
+          <td><strong>{{ r.name }}</strong></td><td>{{ r.entities }}</td><td>{{ r.approved }}</td><td>{{ r.offers }}</td>
+          <td>{{ r.freeRooms }}</td><td>{{ r.withDiet }}</td><td>{{ r.events }}</td>
+        </tr></tbody>
+      </table>
+    </ng-container>
+
+    <!-- Audit log -->
+    <ng-container *ngIf="tab === 'audit'">
+      <div class="sp-empty" *ngIf="!audit.length"><ion-icon name="document-text-outline"></ion-icon><p>{{ 'common.emptyList' | translate }}</p></div>
+      <div class="audit" *ngFor="let a of audit" data-pw="audit-row">
+        <small>{{ a.at | date:'dd/MM/yyyy HH:mm' }}</small>
+        <strong>{{ a.action }}</strong>
+        <span>{{ a.target }}</span>
+        <span class="muted">{{ a.details }}</span>
+        <small class="muted">{{ a.by === 'system' ? ('governance.system' | translate) : a.by }}</small>
+      </div>
+    </ng-container>
+  </ng-container>
+
+  <!-- One entity, with the actions for its status -->
+  <ng-template #entityRow let-e>
+    <div class="row" data-pw="gov-entity">
+      <img [src]="e.logo || 'assets/logo/logo_256_transparent.png'" alt="" />
+      <div class="row__main">
+        <strong>{{ e.name }}
+          <ion-badge [color]="statusId(e) === 'approved' ? 'success' : statusId(e) === 'suspended' ? 'danger' : 'warning'">{{ ('governance.status.' + statusId(e)) | translate }}</ion-badge>
+          <ion-icon *ngIf="statuses[e.id]?.verified" name="shield-checkmark" color="success"></ion-icon>
+        </strong>
+        <small>{{ e.city || '—' }} · {{ e.email || '—' }} · {{ e.whatsapp || e.phone || '—' }}</small>
+        <small *ngIf="orgs[e.ownerUid] as o" data-pw="gov-org">
+          {{ o.name }}<ng-container *ngIf="o.nuit"> · NUIT {{ o.nuit }}</ng-container> ·
+          {{ 'org.repShort' | translate }}: {{ o.representative.name }} ({{ o.representative.role }}) · {{ o.representative.phone }}<ng-container *ngIf="o.representative.email"> · {{ o.representative.email }}</ng-container>
+        </small>
+        <small *ngIf="!orgs[e.ownerUid]" class="bad">{{ 'org.missing' | translate }}</small>
+        <small>{{ 'governance.offers' | translate }}: {{ offerCount[e.id] || 0 }} · {{ e.createdAt | date:'dd/MM/yyyy' }} · {{ 'governance.terms' | translate }}: {{ e.termsVersion || '—' }}</small>
+        <small *ngIf="statusId(e) === 'suspended' && statuses[e.id]?.reason" class="bad">{{ 'governance.reason' | translate }}: {{ statuses[e.id]?.reason }}</small>
+      </div>
+      <div class="row__actions">
+        <ion-button size="small" color="success" *ngIf="statusId(e) !== 'approved'" (click)="approve(e)" data-pw="gov-approve">{{ 'governance.approve' | translate }}</ion-button>
+        <ion-button size="small" color="danger" fill="outline" *ngIf="statusId(e) !== 'suspended'" (click)="suspend(e)" data-pw="gov-suspend">{{ 'governance.suspend' | translate }}</ion-button>
+        <ion-button size="small" fill="clear" *ngIf="statusId(e) === 'suspended'" (click)="review(e)">{{ 'governance.backToReview' | translate }}</ion-button>
+        <ion-button size="small" fill="clear" (click)="toggleVerified(e)" data-pw="gov-verify">
+          {{ (statuses[e.id]?.verified ? 'governance.unverify' : 'governance.verify') | translate }}
+        </ion-button>
+      </div>
+    </div>
+  </ng-template>
+</ion-content>

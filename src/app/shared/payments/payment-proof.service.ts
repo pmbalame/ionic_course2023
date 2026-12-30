@@ -2,8 +2,8 @@
 import { HttpClient } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
+import { RTDB_BASE } from '../config';
 
-const RTDB_BASE = 'https://ioniccourse2023-default-rtdb.firebaseio.com';
 
 /** PDFs can't be shrunk, so they get a hard size limit. */
 const MAX_PDF_BYTES = 600 * 1024;

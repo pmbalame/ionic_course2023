@@ -1,13 +1,13 @@
-ion-toolbar { --background: #1A1814; --color: white; }
-.faith-content { --background: #F5F0E8; }
+ion-toolbar { --background: var(--sp-toolbar); --color: var(--sp-toolbar-text); }
+.faith-content { --background: var(--sp-bg); }
 .faith-hero { background: linear-gradient(135deg, #4A2060, #7B3FA0); padding: 20px 16px 16px; text-align:center;
   .hero-emoji { font-size: 40px; margin-bottom: 8px; }
   .hero-text  { color: white; font-size: 18px; font-weight: 600; margin-bottom: 4px; }
   .hero-sub   { color: rgba(255,255,255,0.75); font-size: 13px; } }
 .chip-scroll { display: flex; gap: 8px; padding: 12px 12px 4px; overflow-x: auto; ion-chip { flex-shrink: 0; } }
 .places-list { padding: 8px 12px 80px; display: flex; flex-direction: column; gap: 10px; }
-.place-card { background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,0.06);
-  .place-name { font-size: 15px; font-weight: 600; color: #1A1814; margin-bottom: 4px; }
-  .place-address { font-size: 12px; color: #7A7570; display: flex; align-items: center; gap: 4px; margin-bottom: 6px; ion-icon { font-size: 13px; color: #C4531E; } }
+.place-card { background: var(--sp-card); border-radius: 12px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  .place-name { font-size: 15px; font-weight: 600; color: var(--sp-text); margin-bottom: 4px; }
+  .place-address { font-size: 12px; color: var(--sp-muted); display: flex; align-items: center; gap: 4px; margin-bottom: 6px; ion-icon { font-size: 13px; color: var(--sp-accent); } }
   .schedule { font-size: 12px; color: #5F5E5A; display: flex; align-items: flex-start; gap: 4px; margin-bottom: 4px; line-height: 1.4; ion-icon { font-size: 13px; margin-top: 1px; flex-shrink: 0; } }
-  .languages { font-size: 11px; color: #7A7570; display: flex; align-items: center; gap: 4px; ion-icon { font-size: 13px; } } }
+  .languages { font-size: 11px; color: var(--sp-muted); display: flex; align-items: center; gap: 4px; ion-icon { font-size: 13px; } } }

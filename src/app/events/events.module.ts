@@ -9,11 +9,13 @@ import { EventsPageRoutingModule } from './events-routing.module';
 import { EventsPage } from './events.page';
 import { TranslateModule } from '@ngx-translate/core';
 
+import { SaasModule } from '../shared/saas/saas.module';
+
 @NgModule({
   imports: [
     CommonModule,
     FormsModule,
-    IonicModule,
+    IonicModule, SaasModule,
     EventsPageRoutingModule,TranslateModule
   ],
   declarations: [EventsPage]

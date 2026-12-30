@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, of, combineLatest, forkJoin, BehaviorSubject } from 'rxjs';
 import { map, switchMap, catchError, shareReplay, filter, take } from 'rxjs/operators';
 import { AuthService, UserProfile } from '../../auth/auth.service';
+import { RTDB_BASE } from '../config';
 
 export interface AdminUserListItem {
   uid: string;
@@ -47,7 +48,6 @@ export interface AdminOverview {
   bookings: AdminBooking[];
 }
 
-const RTDB_BASE = 'https://ioniccourse2023-default-rtdb.firebaseio.com';
 
 /**
  * Handles role checking and user/role management for admins.
@@ -82,8 +82,9 @@ export class AdminService {
    */
   get isCurrentUserAdmin$(): Observable<boolean> {
     return combineLatest([this.authService.userId, this.authService.token]).pipe(
-      filter(([userId, token]) => !!userId && !!token),
-      switchMap(([userId, token]) =>
+      // Signed out (or session expired): not an admin. Without this the
+      // stream never emitted and the admin pages stayed blank.
+      switchMap(([userId, token]) => !userId || !token ? of(false) :
         this.http.get<string | null>(
           `${RTDB_BASE}/roles/${userId}.json?auth=${token}`
         ).pipe(

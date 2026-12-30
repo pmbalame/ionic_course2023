@@ -4,6 +4,7 @@ import { Observable, of } from 'rxjs';
 import { switchMap, take, tap} from 'rxjs/operators';
 import { AuthService } from './auth.service';
 import { Router } from '@angular/router';
+import { goToLogin } from './login-redirect';
 
 @Injectable({
   providedIn: 'root'
@@ -30,7 +31,7 @@ export class AuthGuard implements CanLoad {
         }),
         tap(isAuthenticated => {
           if (!isAuthenticated){
-          this.router.navigateByUrl('/auth') ;
+          goToLogin(this.router, '/' + segments.map(s => s.path).join('/'));
         }
       }));
 

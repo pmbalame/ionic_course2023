@@ -7,8 +7,10 @@ import { JobsPage } from './jobs.page';
 
 const routes: Routes = [{ path: '', component: JobsPage }];
 
+import { SaasModule } from '../shared/saas/saas.module';
+
 @NgModule({
-  imports: [CommonModule, IonicModule, RouterModule.forChild(routes), TranslateModule],
+  imports: [CommonModule, IonicModule, SaasModule, RouterModule.forChild(routes), TranslateModule],
   declarations: [JobsPage]
 })
 export class JobsPageModule {}

@@ -1,42 +1,60 @@
 <ion-header [translucent]="true">
   <ion-toolbar>
     <ion-buttons slot="start">
-      <ion-back-button [defaultHref]="'/places/tabs/offers/'+ placeId"></ion-back-button>
+      <ion-back-button defaultHref="/places/tabs/offers"></ion-back-button>
     </ion-buttons>
-    <ion-title>Edit Offer</ion-title>
-    <ion-buttons slot="primary">
-      <ion-button (click)="onUpdateOffer()" [disabled]="!form?.valid">
-        <ion-icon name="checkmark" slot ="icon-only"></ion-icon>
+    <ion-title>{{ 'offers.editTitle' | translate }}</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="onUpdateOffer()" [attr.aria-label]="'offers.save' | translate">
+        <ion-icon name="checkmark" slot="icon-only"></ion-icon>
       </ion-button>
     </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true" class="ion-padding">
-  <div *ngIf="isLoading">
+<ion-content class="ion-padding">
+  <div class="ion-text-center" *ngIf="isLoading">
     <ion-spinner color="primary"></ion-spinner>
   </div>
 
-<!--<ion-button margin color="primary" [routerLink]="['/', 'places', 'tabs', 'offers','detail', 'place.id']">Edit</ion-button>-->
-<form [formGroup]="form" *ngIf="!isLoading">
-  <ion-grid>
-    <ion-row>
-      <ion-col size-sm="6" offset-sm="3">
-        <ion-label position="floating">Title</ion-label>
-        <ion-input type="text" autocomplete="off" autocorrect formControlName="title"></ion-input>
-      </ion-col>
-    </ion-row>
-    <ion-row>
-      <ion-col>
-        <ion-label > Short Description</ion-label>
-        <ion-textarea rows="3" formControlName="description"></ion-textarea>
-      </ion-col>
-    </ion-row>
-    <ion-row *ngIf="!form.get('description').valid && form.get('description').touched">
-    <ion-col size-sm="6" offset-sm="3">
-      <p>Description must be between 1 and 180 characters.</p>
-    </ion-col>
-  </ion-row>
-  </ion-grid>
-</form>
+  <form *ngIf="!isLoading && form" [formGroup]="form" (ngSubmit)="onUpdateOffer()" class="offer-form">
+    <ion-input fill="outline" labelPlacement="floating" [label]="'offers.title' | translate"
+      formControlName="title" maxlength="80"></ion-input>
+    <p class="field-error" *ngIf="showError('title')">{{ 'offers.errTitle' | translate }}</p>
+
+    <ion-textarea fill="outline" labelPlacement="floating" [label]="'offers.description' | translate"
+      formControlName="description" rows="4" maxlength="500" [counter]="true"></ion-textarea>
+    <p class="field-error" *ngIf="showError('description')">{{ 'offers.errDescription' | translate }}</p>
+
+    <ion-input fill="outline" labelPlacement="floating" type="number" inputmode="decimal" min="1"
+      [label]="('offers.price' | translate) + ' ' + (pricePeriodKey | translate)" formControlName="price">
+      <span slot="end" class="currency">MT</span>
+    </ion-input>
+    <p class="field-error" *ngIf="showError('price')">{{ 'offers.errPrice' | translate }}</p>
+
+    <!-- Rooms and beds -->
+    <h3 class="section-title">{{ 'capacity.section' | translate }}</h3>
+    <p class="hint">{{ 'capacity.hint' | translate }}</p>
+    <div class="date-row capacity-row">
+      <ion-select fill="outline" labelPlacement="floating" interface="action-sheet" [label]="'capacity.roomType' | translate"
+        formControlName="roomType" [cancelText]="'common.cancel' | translate" data-pw="room-type">
+        <ion-select-option value="">{{ 'capacity.notSaid' | translate }}</ion-select-option>
+        <ion-select-option *ngFor="let t of roomTypes" [value]="t">{{ 'roomType.' + t | translate }}</ion-select-option>
+      </ion-select>
+      <ion-select fill="outline" labelPlacement="floating" interface="action-sheet" [label]="'capacity.bedType' | translate"
+        formControlName="bedType" [cancelText]="'common.cancel' | translate" data-pw="bed-type">
+        <ion-select-option value="">{{ 'capacity.notSaid' | translate }}</ion-select-option>
+        <ion-select-option *ngFor="let t of bedTypes" [value]="t">{{ 'bedType.' + t | translate }}</ion-select-option>
+      </ion-select>
+    </div>
+    <div class="date-row capacity-row">
+      <ion-input fill="outline" labelPlacement="floating" type="number" inputmode="numeric" min="0"
+        [label]="'capacity.rooms' | translate" formControlName="rooms" data-pw="rooms"></ion-input>
+      <ion-input fill="outline" labelPlacement="floating" type="number" inputmode="numeric" min="0"
+        [label]="'capacity.beds' | translate" formControlName="beds" data-pw="beds"></ion-input>
+    </div>
+    <p class="field-error" *ngIf="showError('rooms') || showError('beds')">{{ 'capacity.err' | translate }}</p>
+
+    <ion-button expand="block" type="submit" class="save-button">{{ 'offers.save' | translate }}</ion-button>
+  </form>
 </ion-content>

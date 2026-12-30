@@ -1,0 +1,4 @@
+{
+  "app": "stayplus",
+  "note": "Marker: tells the app that this domain serves Stay+ (see src/main.ts). Do not remove."
+}

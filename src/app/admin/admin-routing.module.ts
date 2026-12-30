@@ -37,6 +37,11 @@ const routes: Routes = [
           )
       },
       {
+        // Stay+ SaaS: entities and plans, premium requests, adverts
+        path: 'saas',
+        loadChildren: () => import('./saas/admin-saas.module').then(m => m.AdminSaasModule)
+      },
+      {
         path: '',
         redirectTo: 'dashboard',
         pathMatch: 'full'

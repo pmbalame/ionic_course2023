@@ -7,6 +7,9 @@ import { AuthService, UserProfile } from '../auth/auth.service';
 import { GeonamesService, GeoPlace } from '../shared/geonames/geonames.service';
 import { CountryPickerModalComponent, PickerItem } from '../shared/country-picker/country-picker.component';
 import { PaymentProofService, ProofUpload } from '../shared/payments/payment-proof.service';
+import { HostService } from '../shared/host/host.service';
+import { profileInfo, PROFILE_TYPES, ProfileType } from '../shared/profile/profile-types';
+import { Router } from '@angular/router';
 
 type PayKind = 'wallet' | 'card' | 'bank' | 'cash';
 
@@ -59,6 +62,7 @@ const ALL_METHODS: PayMethod[] = PAY_GROUPS.reduce(
   [] as PayMethod[]
 );
 
+import { cleanOrganization, emptyOrganization, isOrganization, Organization } from '../shared/profile/organization';
 @Component({
   selector: 'app-profile',
   templateUrl: './profile.page.html',
@@ -66,6 +70,7 @@ const ALL_METHODS: PayMethod[] = PAY_GROUPS.reduce(
 })
 export class ProfilePage implements OnInit, OnDestroy {
   profile: UserProfile = {};
+  readonly profileTypes = PROFILE_TYPES;
   isLoading = true;
   isSaving = false;
 
@@ -92,8 +97,34 @@ export class ProfilePage implements OnInit, OnDestroy {
     private modalCtrl: ModalController,
     private alertCtrl: AlertController,
     private translate: TranslateService,
-    private proofService: PaymentProofService
+    private proofService: PaymentProofService,
+    private hostService: HostService,
+    private router: Router
   ) {}
+
+  /** New kind of account: saved at once, then straight to where that kind works. */
+  async changeType(type: ProfileType) {
+    if (!type || type === (this.profile.profileType || 'guest')) {
+      return;
+    }
+    const t = (k: string, p?: object) => this.translate.instant(k, p) as string;
+    const a = await this.alertCtrl.create({
+      header: t('profileType.changeTitle'),
+      message: t('profileType.changeMessage', { type: t('profileType.' + type) }),
+      buttons: [{ text: t('common.cancel'), role: 'cancel' }, { text: t('profileType.change'), role: 'confirm' }]
+    });
+    await a.present();
+    if ((await a.onDidDismiss()).role !== 'confirm' || !(await this.hostService.setProfileType(type))) {
+      this.profile = { ...this.profile }; // puts the select back
+      return;
+    }
+    this.profile = { ...this.profile, profileType: type };
+    if (type === 'host') {
+      this.router.navigate(['/entity'], { queryParams: { setup: 1 } });
+    } else if (profileInfo(type).publishes.length) {
+      this.router.navigateByUrl('/my-listings');
+    }
+  }
 
   /** Profile picture (saved from the profile modal), '' when there is none. */
   get photoUrl(): string {
@@ -271,6 +302,7 @@ export class ProfilePage implements OnInit, OnDestroy {
 
     this.profileSub = this.authService.userProfile.subscribe(profile => {
       this.profile = profile ? { ...profile } : {};
+      this.org = this.copyOrg(this.profile['organization']);
       this.isLoading = false;
       if (this.profile.country && this.countries.length) {
         this.loadProvincesForSavedCountry();
@@ -353,9 +385,63 @@ export class ProfilePage implements OnInit, OnDestroy {
     await modal.present();
   }
 
+  /** Organisation + legal representative (every type except a private guest). */
+  org: Organization = emptyOrganization();
+
+  get isOrg(): boolean {
+    return isOrganization(this.profile.profileType);
+  }
+
+  private copyOrg(o: Partial<Organization> | undefined): Organization {
+    const e = emptyOrganization();
+    return { ...e, ...(o || {}), representative: { ...e.representative, ...(o?.representative || {}) } };
+  }
+
+  /** Deletes the account after the person types the confirmation word. */
+  async deleteAccount() {
+    const t = (k: string) => this.translate.instant(k) as string;
+    const word = t('privacy.confirmWord');
+    const a = await this.alertCtrl.create({
+      header: t('privacy.deleteTitle'),
+      message: this.translate.instant('privacy.deleteConfirm', { word }) as string,
+      inputs: [{ name: 'word', type: 'text', placeholder: word }],
+      buttons: [{ text: t('common.cancel'), role: 'cancel' }, { text: t('privacy.deleteButton'), role: 'destructive' }]
+    });
+    await a.present();
+    const res = await a.onDidDismiss();
+    if (res.role !== 'destructive') {
+      return;
+    }
+    if (String(res.data?.values?.word || '').trim().toUpperCase() !== word.toUpperCase()) {
+      this.showAlert(t('privacy.wordMismatch'));
+      return;
+    }
+    this.isSaving = true;
+    const err = await this.authService.deleteAccount();
+    this.isSaving = false;
+    if (err === 'CREDENTIAL_TOO_OLD_LOGIN_AGAIN' || err === 'TOKEN_EXPIRED' || err === 'INVALID_ID_TOKEN') {
+      this.showAlert(t('privacy.loginAgain'));
+      return;
+    }
+    if (err) {
+      this.showAlert(`${t('privacy.deleteFailed')} (${err})`);
+      return;
+    }
+    this.showAlert(t('privacy.deleted'));
+    this.router.navigateByUrl('/places/tabs/discover');
+  }
+
   saveProfile() {
     if (!this.userId || !this.token) {
       return;
+    }
+    if (this.isOrg) {
+      const org = cleanOrganization(this.org);
+      if (typeof org === 'string') {
+        this.showAlert(this.translate.instant(org));
+        return;
+      }
+      this.profile['organization'] = org;
     }
     const problem = this.validatePayment();
     if (problem) {

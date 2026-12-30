@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule} from '@angular/forms';
 
 import { IonicModule } from '@ionic/angular';
+import { TranslateModule } from '@ngx-translate/core';
 
 import { NewOfferPageRoutingModule } from './new-offer-routing.module';
 
@@ -16,7 +17,7 @@ import { ShareModule} from '../../../shared/shared.module';
     ReactiveFormsModule,
     NewOfferPageRoutingModule,
     ShareModule,
-
+    TranslateModule
   ],
   declarations: [NewOfferPage]
 })

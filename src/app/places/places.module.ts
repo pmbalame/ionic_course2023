@@ -6,13 +6,15 @@ import { IonicModule } from '@ionic/angular';
 import { PlacesPage } from './places.page';
 import { PlacesRoutingModule } from './places-routing.module';
 import { ShareModule } from '../shared/shared.module';
+import { TranslateModule } from '@ngx-translate/core';
 
 @NgModule({
   imports: [
     CommonModule,
     IonicModule,
     PlacesRoutingModule,
-    ShareModule
+    ShareModule,
+    TranslateModule
   ],
   declarations: [PlacesPage]
 })

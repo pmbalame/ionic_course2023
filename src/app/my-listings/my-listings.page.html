@@ -1,0 +1,68 @@
+<ion-header class="sp-float">
+  <ion-toolbar>
+    <ion-buttons slot="start"><ion-menu-button></ion-menu-button></ion-buttons>
+    <ion-title>{{ 'publish.title' | translate }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <app-page-hero [icon]="schema?.icon || 'create-outline'" size="sm" [title]="'publish.title' | translate"
+    [subtitle]="('profileType.' + type) | translate" image="assets/images/hero.jpg"></app-page-hero>
+
+  <div class="ion-padding">
+    <!-- Account that publishes nothing here (guest / host) -->
+    <div class="pl-card" *ngIf="!nodes.length" data-pw="pl-none">
+      <h3>{{ 'publish.noneTitle' | translate }}</h3>
+      <p>{{ 'publish.noneHint' | translate }}</p>
+      <ion-button size="small" routerLink="/profile">{{ 'profileType.change' | translate }}</ion-button>
+    </div>
+
+    <ion-segment *ngIf="nodes.length > 1" [value]="node" (ionChange)="selectNode($any($event.detail.value))" class="pl-seg">
+      <ion-segment-button *ngFor="let n of nodes" [value]="n"><ion-label>{{ ('publish.node.' + n) | translate }}</ion-label></ion-segment-button>
+    </ion-segment>
+
+    <!-- List -->
+    <ng-container *ngIf="schema && !editing">
+      <p class="pl-hint">{{ 'publish.hint' | translate: { section: ('publish.node.' + schema.node) | translate } }}</p>
+      <ion-button expand="block" (click)="startNew()" data-pw="pl-new">
+        <ion-icon name="add" slot="start"></ion-icon>{{ 'publish.add' | translate }}
+      </ion-button>
+      <div class="ion-text-center" *ngIf="isLoading"><ion-spinner color="primary"></ion-spinner></div>
+      <div class="pl-empty" *ngIf="!isLoading && !rows.length">{{ 'publish.empty' | translate }}</div>
+      <div class="pl-row" *ngFor="let r of rows" data-pw="pl-row">
+        <ion-icon [name]="schema.icon"></ion-icon>
+        <div><strong>{{ r.name }}</strong><small>{{ r.city }}</small></div>
+        <ion-button fill="clear" size="small" (click)="edit(r)" [attr.aria-label]="'publish.edit' | translate"><ion-icon name="create-outline"></ion-icon></ion-button>
+        <ion-button fill="clear" size="small" color="danger" (click)="remove(r)" [attr.aria-label]="'publish.delete' | translate"><ion-icon name="trash-outline"></ion-icon></ion-button>
+      </div>
+      <ion-button fill="outline" expand="block" [routerLink]="schema.route" class="pl-see">
+        {{ 'publish.seePublic' | translate }} <ion-icon name="open-outline" slot="end"></ion-icon>
+      </ion-button>
+    </ng-container>
+
+    <!-- Form, built from the section's fields -->
+    <form *ngIf="schema && editing" class="pl-form" (ngSubmit)="save()" data-pw="pl-form">
+      <h3>{{ (editing.id ? 'publish.edit' : 'publish.add') | translate }} · {{ ('publish.node.' + schema.node) | translate }}</h3>
+      <ng-container *ngFor="let f of schema.fields">
+        <ion-select *ngIf="f.kind === 'select'" fill="outline" labelPlacement="floating" interface="action-sheet"
+          [label]="('publish.f.' + f.key | translate) + (f.required ? ' *' : '')" [(ngModel)]="editing.form[f.key]" [name]="f.key"
+          [cancelText]="'common.cancel' | translate" [attr.data-pw]="'f-' + f.key">
+          <ion-select-option *ngFor="let o of f.options" [value]="o">{{ ('publish.opt.' + o) | translate }}</ion-select-option>
+        </ion-select>
+        <ion-textarea *ngIf="f.kind === 'textarea'" fill="outline" labelPlacement="floating" rows="3" maxlength="1000" autoGrow
+          [label]="('publish.f.' + f.key | translate) + (f.required ? ' *' : '')" [(ngModel)]="editing.form[f.key]" [name]="f.key" [attr.data-pw]="'f-' + f.key"></ion-textarea>
+        <ion-item *ngIf="f.kind === 'toggle'" lines="none" class="pl-toggle">
+          <ion-toggle [(ngModel)]="editing.form[f.key]" [name]="f.key" [attr.data-pw]="'f-' + f.key">{{ 'publish.f.' + f.key | translate }}</ion-toggle>
+        </ion-item>
+        <ion-input *ngIf="f.kind !== 'select' && f.kind !== 'textarea' && f.kind !== 'toggle'" fill="outline" labelPlacement="floating"
+          [type]="f.kind === 'number' ? 'number' : f.kind === 'date' ? 'date' : f.kind === 'tel' ? 'tel' : f.kind === 'url' ? 'url' : 'text'"
+          [label]="('publish.f.' + f.key | translate) + (f.required ? ' *' : '')" [helperText]="f.kind === 'list' ? ('publish.listHint' | translate) : ''"
+          [(ngModel)]="editing.form[f.key]" [name]="f.key" [attr.data-pw]="'f-' + f.key" maxlength="200"></ion-input>
+      </ng-container>
+      <div class="pl-actions">
+        <ion-button fill="outline" color="medium" (click)="editing = null">{{ 'common.cancel' | translate }}</ion-button>
+        <ion-button type="submit" [disabled]="saving" data-pw="pl-save">{{ 'publish.save' | translate }}</ion-button>
+      </div>
+    </form>
+  </div>
+</ion-content>

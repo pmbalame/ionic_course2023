@@ -7,9 +7,11 @@ import { IonicModule } from '@ionic/angular';
 import { ListingsPageRoutingModule } from './listings-routing.module';
 
 import { ListingsPage } from './listings.page';
+import { SaasModule } from '../../shared/saas/saas.module';
 
 @NgModule({
   imports: [
+    SaasModule,
     CommonModule,
     FormsModule,
     IonicModule,

@@ -1,44 +1,51 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { IonItemSliding } from '@ionic/angular';
 import { Router } from '@angular/router';
-import { Subscription } from 'rxjs';
+import { combineLatest, Subscription } from 'rxjs';
 
 import { PlacesService } from '../places.service';
 import { Place } from '../place.model';
+import { AuthService } from '../../auth/auth.service';
 
 @Component({
   selector: 'app-offers',
   templateUrl: './offers.page.html',
   styleUrls: ['./offers.page.scss'],
 })
-export class OffersPage implements OnInit {
-  offers: Place [] = [];
+export class OffersPage implements OnInit, OnDestroy {
+  /** Only the places/services published by the logged-in host. */
+  offers: Place[] = [];
   isLoading = false;
-  private placesSub: Subscription| any;
+  private placesSub = new Subscription();
 
-  constructor(private placesService: PlacesService, private router: Router) { }
+  constructor(
+    private placesService: PlacesService,
+    private authService: AuthService,
+    private router: Router
+  ) {}
 
   ngOnInit() {
-    
-   this.placesSub = this.placesService.places.subscribe(places =>{
-    this.offers = places;
-   });
-  }
-  ionViewWillEnter(){
-    this.isLoading = true;
-    this.placesService.fetchPlaces().subscribe(() => {
-      this.isLoading = false;
-    });
-  }
-  onEdit(offerId: string, slidingItem: IonItemSliding){
-    slidingItem.close();
-    this.router.navigate(['/', 'places', 'tabs', 'offers', 'edit', offerId]);
-    console.log('Editing item', offerId);
-  }
-  ngOnDestroy() {
-    if(this.placesSub){
-      this.placesSub.unsubscribe();
-    }
+    this.placesSub = combineLatest([this.placesService.places, this.authService.userId]).subscribe(
+      ([places, userId]) => {
+        this.offers = userId ? places.filter(p => p.userId === userId) : [];
+      }
+    );
   }
 
+  ionViewWillEnter() {
+    this.isLoading = true;
+    this.placesService.fetchPlaces().subscribe({
+      next: () => (this.isLoading = false),
+      error: () => (this.isLoading = false)
+    });
+  }
+
+  onEdit(offerId: string, slidingItem: IonItemSliding) {
+    slidingItem.close();
+    this.router.navigate(['/', 'places', 'tabs', 'offers', 'edit', offerId]);
+  }
+
+  ngOnDestroy() {
+    this.placesSub.unsubscribe();
+  }
 }

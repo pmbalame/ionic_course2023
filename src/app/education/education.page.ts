@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { AuthService } from '../auth/auth.service';
 import { take, switchMap } from 'rxjs/operators';
+import { RTDB_BASE } from '../shared/config';
 
 export interface EducationPlace {
   id: string;
@@ -28,7 +29,7 @@ export class EducationPage implements OnInit {
   isLoading = true;
   selectedType = 'all';
 
-  readonly DB = 'https://ioniccourse2023-default-rtdb.firebaseio.com';
+  readonly DB = RTDB_BASE;
 
   readonly types = [
     { value: 'all',        labelKey: 'education.filterAll',        icon: 'school-outline' },
@@ -78,39 +79,11 @@ export class EducationPage implements OnInit {
     return map[type] || 'school-outline';
   }
 
+  /** No built-in sample data: the list comes only from the database (fresh app). */
+
   getSampleData(): EducationPlace[] {
-    return [
-      { id: 'e1', name: 'Universidade Eduardo Mondlane', type: 'university', city: 'Maputo',
-        address: 'Av. Julius Nyerere 3453, Maputo', phone: '+258 21 493805',
-        website: 'https://www.uem.mz', openingHours: 'Seg-Sex 07h30-17h',
-        courses: ['Medicina', 'Direito', 'Engenharia', 'Letras', 'Economia'],
-        imageUrl: 'https://images.unsplash.com/photo-1562774053-701939374585?w=800' },
-      { id: 'e2', name: 'Universidade Pedagogica', type: 'university', city: 'Maputo',
-        address: 'Av. de Mocambique, Maputo', phone: '+258 21 490842',
-        website: 'https://www.up.ac.mz', openingHours: 'Seg-Sex 07h30-17h',
-        courses: ['Educacao', 'Psicologia', 'Ciencias Naturais'],
-        imageUrl: 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=800' },
-      { id: 'e3', name: 'Instituto Superior de Ciencias e Tecnologia de Mocambique', type: 'university', city: 'Maputo',
-        address: 'Av. Ahmed Sekou Toure, Maputo', phone: '+258 21 490000',
-        courses: ['Informatica', 'Telecomunicacoes', 'Engenharia Civil'],
-        openingHours: 'Seg-Sex 08h-17h',
-        imageUrl: 'https://images.unsplash.com/photo-1541829070764-84a7d30dd3f3?w=800' },
-      { id: 'e4', name: 'Instituto Industrial de Maputo', type: 'vocational', city: 'Maputo',
-        address: 'Av. Paulo Samuel Kankhomba, Maputo', phone: '+258 21 423100',
-        courses: ['Mecanica', 'Electronica', 'Construcao Civil', 'Informatica'],
-        openingHours: 'Seg-Sex 07h-16h' },
-      { id: 'e5', name: 'Centro de Linguas British Council', type: 'language', city: 'Maputo',
-        address: 'Av. Julius Nyerere, Maputo', phone: '+258 21 356700',
-        courses: ['Ingles', 'IELTS', 'Business English'],
-        openingHours: 'Seg-Sab 08h-18h' },
-      { id: 'e6', name: 'Biblioteca Nacional de Mocambique', type: 'library', city: 'Maputo',
-        address: 'Av. 24 de Julho, Maputo', phone: '+258 21 322895',
-        openingHours: 'Seg-Sex 08h-17h, Sab 09h-13h' },
-      { id: 'e7', name: 'Universidade Lurio', type: 'university', city: 'Nampula',
-        address: 'Campus Universitario, Nampula', phone: '+258 26 218700',
-        courses: ['Medicina', 'Agronomia', 'Engenharia'],
-        openingHours: 'Seg-Sex 07h30-17h',
-        imageUrl: 'https://images.unsplash.com/photo-1498243691581-b145c3f54a5a?w=800' },
-    ];
+
+    return [];
+
   }
 }

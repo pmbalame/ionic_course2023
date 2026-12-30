@@ -1,4 +1,4 @@
-<ion-header>
+<ion-header class="sp-float">
   <ion-toolbar>
     <ion-buttons slot="start"><ion-back-button defaultHref="/places/tabs/discover"></ion-back-button></ion-buttons>
     <ion-title>{{ 'faith.title' | translate }}</ion-title>
@@ -6,6 +6,10 @@
 </ion-header>
 
 <ion-content class="faith-content">
+  <app-page-hero [title]="'faith.title' | translate" [subtitle]="'hero.faith' | translate" icon="heart"></app-page-hero>
+  <app-premium-gate feature="faith"></app-premium-gate>
+
+  <app-ad-slot placement="content"></app-ad-slot>
   <div class="faith-hero">
     <div class="hero-emoji">🙏</div>
     <div class="hero-text">{{ 'faith.title' | translate }}</div>
@@ -24,6 +28,10 @@
   </div>
 
   <div class="places-list" *ngIf="!isLoading">
+    <div class="sp-empty" *ngIf="filtered.length === 0">
+      <ion-icon name="file-tray-outline"></ion-icon>
+      <p>{{ 'common.emptyList' | translate }}</p>
+    </div>
     <div *ngFor="let place of filtered" class="place-card">
       <img *ngIf="place.imageUrl" [src]="place.imageUrl" [alt]="place.name"
         style="width:100%;height:140px;object-fit:cover;border-radius:8px 8px 0 0;"/>

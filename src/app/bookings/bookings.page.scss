@@ -1,0 +1,11 @@
+.pending-sync { color: var(--ion-color-warning-shade, #e0ac08); font-weight: 600; }
+
+.booking-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+.discount { color: var(--ion-color-success-shade); }
+.blocked { color: var(--ion-color-danger); }

@@ -1,17 +1,28 @@
 ﻿import { Component, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { AlertController, ModalController } from '@ionic/angular';
 import { NgForm } from '@angular/forms';
 import { TranslateService } from '@ngx-translate/core';
 import { AuthResponseData, AuthService, AuthErrorResponse } from './auth.service';
 import { LanguagePickerComponent, LanguageOption } from '../shared/language-picker/language-picker.component';
 
+import { DEFAULT_PHONE_PREFIX, SHOW_FACEBOOK_X_LOGIN } from '../shared/brand';
+import { PROFILE_TYPES } from '../shared/profile/profile-types';
+import { cleanOrganization, emptyOrganization, isOrganization } from '../shared/profile/organization';
 @Component({
   selector: 'app-auth',
   templateUrl: './auth.page.html',
   styleUrls: ['./auth.page.scss']
 })
 export class AuthPage implements OnInit {
+  readonly profileTypes = PROFILE_TYPES;
+  readonly showFacebookX = SHOW_FACEBOOK_X_LOGIN;
+
+  /** Phone sign-in: hidden until the button is pressed; then number, then SMS code. */
+  phoneStep: 'off' | 'number' | 'code' = 'off';
+  phoneNumber = '';
+  phoneCode = '';
+  phoneBusy = false;
   isLoading = false;
   isLogin = true;
   currentStep = 1;
@@ -36,7 +47,9 @@ export class AuthPage implements OnInit {
     confirmPassword: '',
     profileType: '',
     fullName: '',
-    ageRange: ''
+    ageRange: '',
+    /** Company/institution data, for every type except a private guest. */
+    org: emptyOrganization()
   };
 
   ageRangeOptions = ['18-24', '25-34', '35-44', '45-54', '55-64', '65+'];
@@ -73,8 +86,21 @@ export class AuthPage implements OnInit {
     private router: Router,
     private alertCtrl: AlertController,
     private translate: TranslateService,
-    private modalCtrl: ModalController
+    private modalCtrl: ModalController,
+    private route: ActivatedRoute
   ) {}
+
+  /** Page to open after sign-in: the protected page that sent us here, else Discover.
+   *  Only app paths are accepted ("/x", never "//host" or a full URL). */
+  private afterLoginUrl(): string {
+    return this.returnUrl || '/places/tabs/discover';
+  }
+
+  /** The page a guest came from, if it is an app path ("/x", never "//host" or a full URL). */
+  get returnUrl(): string {
+    const back = this.route.snapshot.queryParamMap.get('returnUrl') || '';
+    return /^\/(?!\/)/.test(back) && !back.startsWith('/auth') ? back : '';
+  }
 
   async openLanguagePicker() {
     const modal = await this.modalCtrl.create({
@@ -133,13 +159,88 @@ export class AuthPage implements OnInit {
       if (profile) {
         this.loginState = 'success';
         setTimeout(() => {
-          this.router.navigateByUrl('/places/tabs/discover');
+          this.router.navigateByUrl(this.afterLoginUrl());
         }, 1000);
       } else {
         this.loginState = 'idle';
-        this.showAlert(this.translate.instant('auth.couldNotSocialLogin'));
+        this.showAlert(this.signInErrorMessage('auth.couldNotSocialLogin'));
       }
     });
+  }
+
+  /** "+258 84 123 4567", "84 123 4567" or "00258..." -> "+258841234567". */
+  normalizePhone(raw: string): string {
+    let n = (raw || '').replace(/[\s()-]/g, '');
+    if (n.startsWith('00')) n = '+' + n.slice(2);
+    if (!n.startsWith('+')) n = DEFAULT_PHONE_PREFIX + n.replace(/^0+/, '');
+    return /^\+[0-9]{8,15}$/.test(n) ? n : '';
+  }
+
+  async onSendPhoneCode() {
+    const phone = this.normalizePhone(this.phoneNumber);
+    if (!phone) {
+      this.showAlert(this.translate.instant('auth.phoneInvalid'));
+      return;
+    }
+    this.phoneBusy = true;
+    try {
+      const result = await this.authService.startPhoneSignIn(phone, 'recaptcha-container');
+      if (result === 'code-sent') {
+        this.phoneStep = 'code';
+      } else {
+        this.afterPhoneLogin();
+      }
+    } catch {
+      this.showAlert(this.signInErrorMessage('auth.phoneSendFailed'));
+    } finally {
+      this.phoneBusy = false;
+    }
+  }
+
+  async onConfirmPhoneCode() {
+    const code = (this.phoneCode || '').replace(/\s/g, '');
+    if (!/^[0-9]{6}$/.test(code)) {
+      this.showAlert(this.translate.instant('auth.phoneCodeInvalid'));
+      return;
+    }
+    this.phoneBusy = true;
+    const profile = await this.authService.confirmPhoneCode(code, this.normalizePhone(this.phoneNumber));
+    this.phoneBusy = false;
+    if (profile) {
+      this.afterPhoneLogin();
+    } else {
+      this.showAlert(this.signInErrorMessage('auth.phoneCodeWrong'));
+    }
+  }
+
+  private afterPhoneLogin() {
+    this.phoneStep = 'off';
+    this.phoneCode = '';
+    this.loginState = 'success';
+    setTimeout(() => this.router.navigateByUrl(this.afterLoginUrl()), 1000);
+  }
+
+  /**
+   * Turns the Google/phone error code into a message that says what to fix.
+   * The code is shown too, so a screenshot tells us exactly what happened.
+   */
+  private signInErrorMessage(fallbackKey: string): string {
+    const code = this.authService.lastSignInError || '';
+    const has = (...parts: string[]) => parts.some(p => code.toLowerCase().includes(p.toLowerCase()));
+    let key = fallbackKey;
+    if (has('canceled', 'cancelled', 'popup-closed', '12501')) return '';
+    if (has('operation-not-allowed', 'configuration-not-found')) key = 'auth.providerOff';
+    else if (has('unauthorized-domain')) key = 'auth.domainNotAuthorized';
+    else if (has('account-exists-with-different-credential')) key = 'auth.otherMethodSameEmail';
+    else if (has('invalid-credential', 'invalid-oauth', 'app not active', 'app_not_active', 'invalid key hash')) key = 'auth.providerNotReady';
+    else if (code === '10' || has('developer_error', 'app-not-authorized', 'missing-client-identifier', 'invalid-app-credential')) key = 'auth.appNotRegistered';
+    else if (has('invalid-phone-number')) key = 'auth.phoneInvalid';
+    else if (has('invalid-verification-code')) key = 'auth.phoneCodeWrong';
+    else if (has('code-expired', 'session-expired')) key = 'auth.phoneCodeExpired';
+    else if (has('too-many-requests', 'quota-exceeded')) key = 'auth.tooManyAttempts';
+    else if (has('network')) key = 'auth.networkError';
+    const text = this.translate.instant(key);
+    return code ? `${text} (${code})` : text;
   }
 
   onNextStep() {
@@ -188,18 +289,23 @@ export class AuthPage implements OnInit {
           } else {
             this.loginState = 'success';
             setTimeout(() => {
-              this.router.navigateByUrl('/places/tabs/discover');
+              this.router.navigateByUrl(this.afterLoginUrl());
             }, 1000);
           }
         });
       },
-      (errRes: AuthErrorResponse) => {
+      (errRes: AuthErrorResponse & { status?: number }) => {
         this.loginState = 'idle';
-        const code = errRes.error.error.message;
-        let message = this.translate.instant('auth.couldNotLogin');
+        // Without network there is no Firebase error body (errRes.error is a ProgressEvent).
+        if (errRes && errRes.status === 0) {
+          this.showAlert(this.translate.instant('offline.loginNeedsConnection'));
+          return;
+        }
+        const code = errRes?.error?.error?.message;
+        let message = this.authError(code, 'auth.couldNotLogin');
         if (code === 'EMAIL_NOT_FOUND') {
           message = this.translate.instant('auth.emailNotFound');
-        } else if (code === 'INVALID_PASSWORD') {
+        } else if (code === 'INVALID_PASSWORD' || code === 'INVALID_LOGIN_CREDENTIALS') {
           message = this.translate.instant('auth.invalidPassword');
         }
         this.showAlert(message);
@@ -208,7 +314,17 @@ export class AuthPage implements OnInit {
   }
 
   onSignup() {
-    if (!this.signupData.fullName || !this.signupData.ageRange) {
+    const asOrg = this.isOrgSignup;
+    // An organisation's "full name" is its legal representative's; age range is for private guests.
+    if (asOrg) {
+      this.signupData.fullName = this.signupData.org.representative.name;
+    }
+    const org = asOrg ? cleanOrganization({ ...this.signupData.org, email: this.signupData.org.email || this.signupData.email }) : null;
+    if (typeof org === 'string') {
+      this.showAlert(this.translate.instant(org));
+      return;
+    }
+    if (!this.signupData.fullName || (!asOrg && !this.signupData.ageRange)) {
       this.showAlert(this.translate.instant('auth.fillAllFields'));
       return;
     }
@@ -224,7 +340,7 @@ export class AuthPage implements OnInit {
         // "complete your profile" flow, once the user is logged in.
         this.authService.saveUserProfile(resData.localId, resData.idToken, {
           fullName: this.signupData.fullName,
-          ageRange: this.signupData.ageRange,
+          ...(org ? { organization: org, phone: org.representative.phone } : { ageRange: this.signupData.ageRange }),
           profileType: this.signupData.profileType,
           email: this.signupData.email
         }).subscribe();
@@ -235,10 +351,14 @@ export class AuthPage implements OnInit {
           buttons: [{ text: this.translate.instant('auth.goToLogin'), handler: () => { this.isLogin = true; this.currentStep = 1; } }]
         }).then((alertEl: any) => alertEl.present());
       },
-      (errRes: AuthErrorResponse) => {
+      (errRes: AuthErrorResponse & { status?: number }) => {
         this.signupState = 'idle';
-        const code = errRes.error.error.message;
-        let message = this.translate.instant('auth.couldNotSignup');
+        if (errRes && errRes.status === 0) {
+          this.showAlert(this.translate.instant('offline.loginNeedsConnection'));
+          return;
+        }
+        const code = errRes?.error?.error?.message;
+        let message = this.authError(code, 'auth.couldNotSignup');
         if (code === 'EMAIL_EXISTS') {
           message = this.translate.instant('auth.emailExists');
         }
@@ -247,11 +367,35 @@ export class AuthPage implements OnInit {
     );
   }
 
+  /** Step 2 asks for the organisation and its legal representative instead of personal data. */
+  get isOrgSignup(): boolean {
+    return isOrganization(this.signupData.profileType);
+  }
+
   onContinueAsGuest() {
-    this.router.navigateByUrl('/places/tabs/discover');
+    this.router.navigateByUrl(this.returnUrl.startsWith('/places') ? this.returnUrl : '/places/tabs/discover');
+  }
+
+  /**
+   * Message for a Firebase Auth error code. Setup problems of a new Firebase project
+   * (sign-in method off, key restricted to other sites) get a clear hint; unknown codes
+   * are shown after the general message, so they can be reported.
+   */
+  private authError(code: string | undefined, fallbackKey: string): string {
+    const c = (code || '').split(' ')[0];
+    const t = (k: string) => this.translate.instant(k);
+    if (c === 'OPERATION_NOT_ALLOWED' || c === 'CONFIGURATION_NOT_FOUND' || c === 'ADMIN_ONLY_OPERATION') {
+      return `${t('auth.signInMethodOff')} (${c})`;
+    }
+    if (c === 'WEAK_PASSWORD') { return t('auth.passwordMinLength'); }
+    if (c === 'INVALID_EMAIL' || c === 'MISSING_EMAIL') { return t('auth.emailInvalid'); }
+    if (c.startsWith('TOO_MANY_ATTEMPTS')) { return t('auth.tooManyAttempts'); }
+    if (/API_KEY|REFERER|referer|PERMISSION_DENIED/.test(code || '')) { return t('auth.keyBlocked'); }
+    return c ? `${t(fallbackKey)} (${c})` : t(fallbackKey);
   }
 
   private showAlert(message: string) {
+    if (!message) return; // the user closed the Google window: nothing to say
     this.alertCtrl.create({
       header: this.translate.instant('auth.notice'),
       message,

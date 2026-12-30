@@ -1,7 +1,7 @@
 {
   "name": "Stay+Discovery",
   "version": "0.0.1",
-  "author": "Ionic Framework",
+  "author": "PM - Digital Solutions",
   "homepage": "https://ionicframework.com/",
   "scripts": {
     "ng": "ng",
@@ -29,6 +29,7 @@
     "@capacitor/core": "^6.2.1",
     "@capacitor/geolocation": "^6.0.0",
     "@capacitor/haptics": "^6.0.0",
+    "@capacitor/ios": "^6.2.1",
     "@capacitor/keyboard": "^6.0.0",
     "@capacitor/preferences": "^6.0.0",
     "@capacitor/splash-screen": "^6.0.0",

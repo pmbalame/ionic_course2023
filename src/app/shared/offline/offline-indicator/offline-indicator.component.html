@@ -1,0 +1,25 @@
+<ng-container *ngIf="state$ | async as s">
+  <div class="offline-bar failed" *ngIf="s.failed > 0" role="alert">
+    <ion-icon name="alert-circle-outline"></ion-icon>
+    <span class="text">{{ 'offline.failed' | translate: { count: s.failed } }}</span>
+    <button type="button" (click)="retry()">{{ 'offline.retry' | translate }}</button>
+    <button type="button" (click)="discard()">{{ 'offline.discard' | translate }}</button>
+  </div>
+
+  <div class="offline-bar offline" *ngIf="!s.online && s.failed === 0" role="status">
+    <ion-icon name="cloud-offline-outline"></ion-icon>
+    <span class="text">
+      {{ 'offline.banner' | translate }}
+      <ng-container *ngIf="s.pending > 0"> · {{ 'offline.pending' | translate: { count: s.pending } }}</ng-container>
+    </span>
+  </div>
+
+  <div class="offline-bar syncing" *ngIf="s.online && s.failed === 0 && (s.syncing || s.pending > 0)" role="status">
+    <ion-spinner name="crescent" *ngIf="s.syncing"></ion-spinner>
+    <ion-icon name="cloud-upload-outline" *ngIf="!s.syncing"></ion-icon>
+    <span class="text">
+      {{ (s.syncing ? 'offline.syncing' : 'offline.pending') | translate: { count: s.pending } }}
+    </span>
+    <button type="button" *ngIf="!s.syncing" (click)="syncNow()">{{ 'offline.syncNow' | translate }}</button>
+  </div>
+</ng-container>

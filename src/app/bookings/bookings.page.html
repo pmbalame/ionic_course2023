@@ -1,13 +1,15 @@
-﻿<ion-header [translucent]="true">
+<ion-header [translucent]="true" class="sp-float">
   <ion-toolbar>
     <ion-buttons slot="start">
       <ion-menu-button></ion-menu-button>
     </ion-buttons>
-    <ion-title>Your Bookings</ion-title>
+    <ion-title>{{ 'menu.yourBookings' | translate }}</ion-title>
   </ion-toolbar>
 </ion-header>
 
 <ion-content padding>
+  <app-page-hero [title]="'menu.yourBookings' | translate" [subtitle]="'hero.bookings' | translate" icon="checkbox" size="sm"></app-page-hero>
+
   <ion-grid>
     <ion-row>
       <ion-col size-md="6" offset-md="3" class="ion-text-center" *ngIf="isLoading">
@@ -17,11 +19,12 @@
       <ion-col size-md="6" offset-md="3" class="ion-text-center"
         *ngIf="!isLoading && (!loadedBookings || loadedBookings.length <= 0)">
         <ion-icon name="calendar-outline" style="font-size:4rem;color:#ddd"></ion-icon>
-        <p>No bookings found!</p>
+        <p>{{ 'bookings.empty' | translate }}</p>
       </ion-col>
 
       <ion-col size-md="6" offset-md="3"
         *ngIf="!isLoading && loadedBookings && loadedBookings.length > 0">
+        <app-ad-slot placement="bookings"></app-ad-slot>
         <ion-list>
           <ion-item-sliding *ngFor="let booking of loadedBookings" #slidingBooking>
             <ion-item>
@@ -30,42 +33,68 @@
               </ion-thumbnail>
               <ion-label>
                 <h2><strong>{{ booking.placeTitle }}</strong></h2>
+                <p *ngIf="pendingIds.has(booking.id)" class="pending-sync">
+                  <ion-icon name="cloud-upload-outline"></ion-icon>
+                  {{ 'offline.notSyncedYet' | translate }}
+                </p>
                 <p *ngIf="booking.firstName">
                   <ion-icon name="person-outline"></ion-icon>
                   {{ booking.firstName }} {{ booking.lastName }}
                 </p>
                 <p>
                   <ion-icon name="people-outline"></ion-icon>
-                  Guests: {{ booking.guestNumber }}
+                  {{ 'bookings.guests' | translate }}: {{ booking.guestNumber }}
                   <ng-container *ngIf="booking.guestsMen + booking.guestsWomen + booking.guestsChildren > 0">
-                    ({{ booking.guestsMen }} men, {{ booking.guestsWomen }} women, {{ booking.guestsChildren }} children)
+                    ({{ 'createBooking.guestsMen' | translate }} {{ booking.guestsMen }}, {{ 'createBooking.guestsWomen' | translate }} {{ booking.guestsWomen }}, {{ 'createBooking.guestsChildren' | translate }} {{ booking.guestsChildren }})
                   </ng-container>
                 </p>
                 <p>
                   <ion-icon name="calendar-outline"></ion-icon>
-                  From: {{ booking.bookedFrom | date:'dd MMM yyyy' }}
+                  {{ 'createBooking.from' | translate }}: {{ booking.bookedFrom | date:'dd/MM/yyyy' }}
                 </p>
                 <p>
                   <ion-icon name="calendar-outline"></ion-icon>
-                  To: {{ booking.bookedTo | date:'dd MMM yyyy' }}
+                  {{ 'createBooking.to' | translate }}: {{ booking.bookedTo | date:'dd/MM/yyyy' }}
                 </p>
                 <p *ngIf="$any(booking).paymentStatus === 'pending'">
                   <ion-icon name="time-outline"></ion-icon>
-                  Payment pending
+                  {{ 'checkout.pending' | translate }}
+                </p>
+                <p *ngIf="booking.paymentStatus === 'awaiting'" class="awaiting" data-pw="awaiting">
+                  <ion-icon name="hourglass-outline"></ion-icon>
+                  {{ 'payOpt.awaiting' | translate: { method: ('payOpt.' + booking.manualMethod) | translate } }}
                 </p>
                 <p *ngIf="$any(booking).paymentStatus === 'failed'">
                   <ion-icon name="alert-circle-outline"></ion-icon>
-                  Payment failed
+                  {{ 'checkout.failed' | translate }}
                 </p>
+                <p *ngIf="booking.blocked" class="blocked">
+                  <ion-icon name="lock-closed-outline"></ion-icon>
+                  {{ ('bookings.blocked_' + booking.blocked) | translate }}
+                </p>
+                <p *ngIf="booking.discountPercent > 0" class="discount">
+                  <ion-icon name="pricetag-outline"></ion-icon>
+                  {{ 'bookings.discount' | translate: { percent: booking.discountPercent } }}
+                </p>
+                <div class="booking-actions">
+                  <app-rating-stars *ngIf="rated[booking.id] && allows(booking, 'ratings')" [value]="rated[booking.id]" [size]="14"></app-rating-stars>
+                  <ion-button *ngIf="!rated[booking.id] && !pendingIds.has(booking.id) && allows(booking, 'ratings')" size="small" fill="outline" (click)="rate(booking)">
+                    <ion-icon name="star-outline" slot="start"></ion-icon>{{ 'ratings.rate' | translate }}
+                  </ion-button>
+                  <ion-button *ngIf="booking.entityId && allows(booking, 'chat')" size="small" fill="outline" (click)="message(booking)">
+                    <ion-icon name="chatbubbles-outline" slot="start"></ion-icon>{{ 'chat.talk' | translate }}
+                  </ion-button>
+                </div>
               </ion-label>
 
               <!-- Paid: a badge. Not paid: a button that opens the secure PaySuite page. -->
               <ion-badge slot="end" color="success" *ngIf="$any(booking).paymentStatus === 'paid'">
-                Paid
+                {{ 'checkout.paid' | translate }}
               </ion-badge>
-              <ion-button slot="end" size="small" *ngIf="$any(booking).paymentStatus !== 'paid'"
+              <ion-badge slot="end" color="medium" *ngIf="booking.blocked">{{ 'bookings.blocked' | translate }}</ion-badge>
+              <ion-button slot="end" size="small" *ngIf="booking.paymentStatus !== 'paid' && booking.paymentStatus !== 'awaiting' && !booking.blocked"
                 (click)="pay(booking.id)">
-                Pay now
+                {{ 'checkout.payNow' | translate }}
               </ion-button>
             </ion-item>
 

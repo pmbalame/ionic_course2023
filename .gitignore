@@ -82,3 +82,20 @@ phase1-ux.ps1
 service-account-key*.json*
 *.env
 
+
+# Backups made by scripts/reset-data.js (contain personal data)
+backups/
+
+# Test APKs (shared outside git)
+release/
+
+# Backups written by scripts/setup-prod.js
+*.bak
+
+# Android release signing (Google Play upload key): never commit
+android/keystore.properties
+*.jks
+*.keystore
+
+# Firebase CLI hosting cache
+.firebase/

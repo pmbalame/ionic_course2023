@@ -1,11 +1,10 @@
-<ion-header [translucent]="true">
-  <meta charset="utf-8" />
+<ion-header [translucent]="true" class="sp-float">
   <ion-toolbar>
     <ion-buttons slot="start">
       <ion-menu-button></ion-menu-button>
     </ion-buttons>
     <ion-title *ngIf="userProfile$ | async as profile; else guestTitle">
-      Welcome, {{ profile.fullName || profile.email }}
+      {{ 'discover.welcome' | translate: { name: profile.fullName || profile['firstName'] || profile.email || '' } }}
     </ion-title>
     <ng-template #guestTitle>
       <ion-title>
@@ -16,25 +15,92 @@
 </ion-header>
 
 <ion-content [fullscreen]="true" padding>
+  <app-page-hero size="lg" icon="compass"
+    [title]="(userProfile$ | async)?.['firstName'] ? ('discover.welcome' | translate: { name: (userProfile$ | async)?.['firstName'] }) : ('hero.discoverTitle' | translate)"
+    [subtitle]="'hero.discover' | translate"></app-page-hero>
   <app-live-status-bar></app-live-status-bar>
 
-  <ion-segment (ionChange)="onFilterUpdate($event)" class="stayplus-segment">
-    <ion-segment-button value="all" checked>All Places</ion-segment-button>
-    <ion-segment-button value="bookable">Bookable Places</ion-segment-button>
+  <!-- Tenant mode: the entity this app/link is dedicated to -->
+  <div class="tenant-banner" *ngIf="tenant">
+    <img [src]="tenant.logo | entityLogo" [class.logo-placeholder]="!tenant.logo" alt="logo" />
+    <div class="tenant-banner__text">
+      <strong>{{ tenant.name }}</strong>
+      <small *ngIf="tenant.city">{{ tenant.city }}</small>
+    </div>
+    <ion-button *ngIf="tenantWhatsapp" fill="clear" color="success" [href]="tenantWhatsapp" target="_blank">
+      <ion-icon name="logo-whatsapp" slot="icon-only"></ion-icon>
+    </ion-button>
+  </div>
+
+  <!-- Guest portal: browse freely, an account is only needed to book -->
+  <div class="guest-card" *ngIf="isGuest" data-pw="guest-banner">
+    <ion-icon name="person-circle-outline"></ion-icon>
+    <div class="guest-card__text">
+      <strong>{{ 'guest.title' | translate }}</strong>
+      <small>{{ 'guest.text' | translate }}</small>
+    </div>
+    <ion-button size="small" shape="round" (click)="login()" data-pw="guest-login">{{ 'guest.login' | translate }}</ion-button>
+  </div>
+
+  <app-ad-slot placement="discover"></app-ad-slot>
+
+  <ion-segment (ionChange)="onFilterUpdate($event)" class="stayplus-segment" value="all">
+    <ion-segment-button value="all">{{ 'discover.allPlaces' | translate }}</ion-segment-button>
+    <ion-segment-button value="bookable">{{ 'discover.bookablePlaces' | translate }}</ion-segment-button>
   </ion-segment>
+
+  <!-- Area and diet: near me, city, my diet (booking + meals for chronic diseases) -->
+  <div class="area-bar" data-pw="area-bar">
+    <ion-chip [outline]="!nearMe" [color]="nearMe ? 'primary' : 'medium'" (click)="toggleNearMe()" data-pw="near-me">
+      <ion-spinner *ngIf="locating" name="dots"></ion-spinner>
+      <ion-icon *ngIf="!locating" name="navigate-outline"></ion-icon>
+      <ion-label>{{ 'area.nearMe' | translate }}</ion-label>
+    </ion-chip>
+    <ion-select *ngIf="cities.length" class="city-select" interface="popover" [value]="city" (ionChange)="onCityChange($any($event.detail.value))"
+      [placeholder]="'area.allCities' | translate" data-pw="city-select">
+      <ion-select-option value="">{{ 'area.allCities' | translate }}</ion-select-option>
+      <ion-select-option *ngFor="let c of cities" [value]="c.key">{{ c.name }} ({{ c.count }})</ion-select-option>
+    </ion-select>
+    <ion-chip [outline]="!dietOnly" [color]="dietOnly ? 'success' : 'medium'" (click)="toggleDiet()" data-pw="my-diet">
+      <ion-icon name="restaurant-outline"></ion-icon>
+      <ion-label>{{ (needs.length ? 'diet.myDiet' : 'diet.setDiet') | translate }}
+        <span *ngIf="needs.length" class="diet-emojis"><span *ngFor="let n of needs">{{ dietInfo[n].emoji }}</span></span>
+      </ion-label>
+    </ion-chip>
+  </div>
+  <p class="diet-hint" *ngIf="dietOnly" data-pw="diet-hint">
+    {{ 'diet.filterHint' | translate }}
+    <span *ngFor="let n of needs; let last = last">{{ ('diet.flag.' + n) | translate }}{{ last ? '' : ' + ' }}</span>
+  </p>
+
+  <!-- Events of the area -->
+  <div class="area-events" *ngIf="areaEvents.length" data-pw="area-events">
+    <h3>{{ 'area.eventsNear' | translate }}</h3>
+    <div class="area-events__row">
+      <a class="area-event" *ngFor="let e of areaEvents" routerLink="/events">
+        <strong>{{ e.title }}</strong>
+        <small>{{ e.date | date:'dd/MM' }} · {{ e.city }}</small>
+      </a>
+    </div>
+  </div>
 
   <!-- Date pickers shown only when Bookable Places is selected -->
   <ion-grid *ngIf="filter === 'bookable'" class="date-filter">
     <ion-row>
       <ion-col size="6">
         <ion-item class="stayplus-field">
-          <ion-label position="stacked">Check-in</ion-label>
+          <ion-label position="stacked">{{ 'discover.checkIn' | translate }}</ion-label>
           <ion-datetime-button datetime="checkin"></ion-datetime-button>
-          <ion-modal [keepContentsMounted]="true">
+          <ion-modal [keepContentsMounted]="true" class="date-picker-modal">
             <ng-template>
               <ion-datetime
                 id="checkin"
                 presentation="date"
+                [locale]="lang"
+                [firstDayOfWeek]="1"
+                [showDefaultButtons]="true"
+                [doneText]="'common.done' | translate"
+                [cancelText]="'common.cancel' | translate"
                 [min]="today"
                 (ionChange)="onCheckInChange($event)">
               </ion-datetime>
@@ -44,13 +110,18 @@
       </ion-col>
       <ion-col size="6">
         <ion-item class="stayplus-field">
-          <ion-label position="stacked">Check-out</ion-label>
+          <ion-label position="stacked">{{ 'discover.checkOut' | translate }}</ion-label>
           <ion-datetime-button datetime="checkout"></ion-datetime-button>
-          <ion-modal [keepContentsMounted]="true">
+          <ion-modal [keepContentsMounted]="true" class="date-picker-modal">
             <ng-template>
               <ion-datetime
                 id="checkout"
                 presentation="date"
+                [locale]="lang"
+                [firstDayOfWeek]="1"
+                [showDefaultButtons]="true"
+                [doneText]="'common.done' | translate"
+                [cancelText]="'common.cancel' | translate"
                 [min]="checkInDate || today"
                 (ionChange)="onCheckOutChange($event)">
               </ion-datetime>
@@ -62,9 +133,9 @@
     <ion-row *ngIf="checkInDate && checkOutDate">
       <ion-col class="ion-text-center">
         <p class="date-info">
-          Showing places available from
-          <strong>{{ checkInDate | date:'mediumDate' }}</strong> to
-          <strong>{{ checkOutDate | date:'mediumDate' }}</strong>
+          {{ 'discover.showingFrom' | translate }}
+          <strong>{{ checkInDate | date:'dd/MM/yyyy' }}</strong> –
+          <strong>{{ checkOutDate | date:'dd/MM/yyyy' }}</strong>
         </p>
       </ion-col>
     </ion-row>
@@ -84,13 +155,13 @@
         <div class="empty-state">
           <ion-icon name="calendar-outline" size="large"></ion-icon>
           <p *ngIf="filter === 'bookable' && (!checkInDate || !checkOutDate)">
-            Please select check-in and check-out dates to see available places.
+            {{ 'discover.pickDates' | translate }}
           </p>
           <p *ngIf="filter === 'bookable' && checkInDate && checkOutDate">
-            No places available for the selected dates. Try different dates!
+            {{ 'discover.noneForDates' | translate }}
           </p>
           <p *ngIf="filter === 'all'">
-            No places found. Please come back later!
+            {{ 'discover.noneYet' | translate }}
           </p>
         </div>
       </ion-col>
@@ -103,8 +174,14 @@
         <ion-card class="stayplus-featured-card">
           <ion-img [src]="relevantPlaces[0].imageUrl"></ion-img>
           <ion-card-header>
-            <ion-card-title>{{ relevantPlaces[0].title }}</ion-card-title>
-            <ion-card-subtitle>{{ relevantPlaces[0].price | currency }} <span class="per-night">/ night</span></ion-card-subtitle>
+            <ion-badge color="warning" class="featured-badge" *ngIf="isFeatured(relevantPlaces[0])">
+              <ion-icon name="star"></ion-icon> {{ 'saas.featured' | translate }}
+            </ion-badge>
+            <ion-card-title>{{ relevantPlaces[0].title }}
+              <ion-icon *ngIf="isVerified(relevantPlaces[0])" name="shield-checkmark" color="success" class="verified-icon" [title]="'governance.verified' | translate"></ion-icon>
+            </ion-card-title>
+            <ng-container *ngTemplateOutlet="facts; context: { $implicit: relevantPlaces[0] }"></ng-container>
+            <ion-card-subtitle>{{ relevantPlaces[0].price | money: relevantPlaces[0].currency }} <span class="per-night">{{ (relevantPlaces[0].rentalType === 'long_term' ? 'offers.perMonth' : 'offers.perNight') | translate }}</span></ion-card-subtitle>
           </ion-card-header>
           <ion-card-content>
             <p>{{ relevantPlaces[0].description }}</p>
@@ -114,7 +191,7 @@
               fill="clear"
               class="stayplus-link-btn"
               [routerLink]="['/', 'places', 'tabs', 'discover', relevantPlaces[0].id]">
-              More
+              {{ 'discover.more' | translate }}
             </ion-button>
           </div>
         </ion-card>
@@ -132,7 +209,13 @@
               <ion-img [src]="place.imageUrl"></ion-img>
             </ion-thumbnail>
             <ion-label>
-              <h2>{{ place.title }}</h2>
+              <h2>
+                {{ place.title }}
+                <ion-icon *ngIf="isFeatured(place)" name="star" color="warning" class="featured-star"></ion-icon>
+                <ion-icon *ngIf="isVerified(place)" name="shield-checkmark" color="success" class="verified-icon"></ion-icon>
+              </h2>
+              <ng-container *ngTemplateOutlet="facts; context: { $implicit: place }"></ng-container>
+              <p class="list-price">{{ place.price | money: place.currency }} {{ (place.rentalType === 'long_term' ? 'offers.perMonth' : 'offers.perNight') | translate }}</p>
               <p>{{ place.description }}</p>
             </ion-label>
           </ion-item>
@@ -140,4 +223,23 @@
       </ion-col>
     </ion-row>
   </ion-grid>
+
+  <!-- Short facts of an offer: city, distance, free rooms, diets -->
+  <ng-template #facts let-place>
+    <div class="facts">
+      <span *ngIf="cityOf(place)"><ion-icon name="location-outline"></ion-icon>{{ cityOf(place) }}</span>
+      <span *ngIf="distanceOf(place)" data-pw="distance"><ion-icon name="navigate-outline"></ion-icon>{{ distanceOf(place) }}</span>
+      <ng-container *ngIf="freeRooms(place) as free; else noRoom">
+        <span class="ok" data-pw="free-rooms"><ion-icon name="bed-outline"></ion-icon>{{ 'area.freeRooms' | translate: { n: free } }}</span>
+      </ng-container>
+      <ng-template #noRoom><span class="bad" *ngIf="freeRooms(place) === 0"><ion-icon name="bed-outline"></ion-icon>{{ 'area.full' | translate }}</span></ng-template>
+    </div>
+    <div class="facts diets" *ngIf="dietsOf(place).length || needs.length">
+      <ng-container *ngIf="needs.length">
+        <span *ngIf="dietOf(place).ok" class="ok" data-pw="diet-ok"><ion-icon name="checkmark-circle"></ion-icon>{{ 'diet.covered' | translate: { n: dietOf(place).dishes } }}</span>
+        <span *ngIf="!dietOf(place).ok" class="bad" data-pw="diet-no"><ion-icon name="alert-circle-outline"></ion-icon>{{ 'diet.notCovered' | translate }}</span>
+      </ng-container>
+      <span *ngFor="let d of dietsOf(place)" class="diet" [title]="('diet.flag.' + d) | translate">{{ dietInfo[d].emoji }} {{ ('diet.flag.' + d) | translate }}</span>
+    </div>
+  </ng-template>
 </ion-content>

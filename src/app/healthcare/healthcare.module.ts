@@ -7,8 +7,10 @@ import { TranslateModule } from '@ngx-translate/core';
 
 const routes: Routes = [{ path: '', component: HealthcarePage }];
 
+import { SaasModule } from '../shared/saas/saas.module';
+
 @NgModule({
-  imports: [CommonModule, IonicModule, RouterModule.forChild(routes), TranslateModule],
+  imports: [CommonModule, IonicModule, SaasModule, RouterModule.forChild(routes), TranslateModule],
   declarations: [HealthcarePage]
 })
 export class HealthcarePageModule {}

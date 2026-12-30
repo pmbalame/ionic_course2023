@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { AuthService } from '../auth/auth.service';
 import { take, switchMap } from 'rxjs/operators';
+import { RTDB_BASE } from '../shared/config';
 
 export interface HealthcarePlace {
   id: string;
@@ -31,7 +32,7 @@ export class HealthcarePage implements OnInit {
   selectedType = 'all';
   show24hOnly = false;
 
-  readonly DB = 'https://ioniccourse2023-default-rtdb.firebaseio.com';
+  readonly DB = RTDB_BASE;
 
   readonly types = [
     { value: 'all',        labelKey: 'healthcare.filterAll',        icon: 'medical-outline' },
@@ -123,33 +124,11 @@ export class HealthcarePage implements OnInit {
     return map[type] || 'medical-outline';
   }
 
+  /** No built-in sample data: the list comes only from the database (fresh app). */
+
   getSampleData(): HealthcarePlace[] {
-    return [
-      { id: 'h1', name: 'Hospital Central de Maputo', type: 'hospital', city: 'Maputo',
-        address: 'Av. Eduardo Mondlane, Maputo', phone: '+258 21 320011',
-        emergencyPhone: '1192', open24h: true, emergency: true,
-        specialisms: ['Urgencia', 'Cardiologia', 'Endocrinologia'] },
-      { id: 'h2', name: 'Clinica 222', type: 'clinic', city: 'Maputo',
-        address: 'Av. Julius Nyerere 222, Maputo', phone: '+258 21 493199',
-        open24h: true, emergency: false, specialisms: ['Geral', 'Pediatria'] },
-      { id: 'h3', name: 'Farmacia Girassol', type: 'pharmacy', city: 'Maputo',
-        address: 'Av. 24 de Julho, Maputo', phone: '+258 21 300456',
-        open24h: true, emergency: false },
-      { id: 'h4', name: 'Farmacia Central', type: 'pharmacy', city: 'Maputo',
-        address: 'Rua da Mesquita, Maputo', phone: '+258 21 300789',
-        open24h: false, emergency: false, openingHours: '08h-20h' },
-      { id: 'h5', name: 'Hospital de Beira', type: 'hospital', city: 'Beira',
-        address: 'Rua Major Serpa Pinto, Beira', phone: '+258 23 312222',
-        emergencyPhone: '1192', open24h: true, emergency: true },
-      { id: 'h6', name: 'Clinica Nacala', type: 'clinic', city: 'Nacala',
-        address: 'Av. do Porto, Nacala', phone: '+258 26 526100',
-        open24h: false, emergency: false, openingHours: '07h-18h' },
-      { id: 'h7', name: 'Laboratorio Synlab Maputo', type: 'lab', city: 'Maputo',
-        address: 'Av. Kenneth Kaunda, Maputo', phone: '+258 21 484848',
-        open24h: false, emergency: false, openingHours: '07h-17h' },
-      { id: 'h8', name: 'Posto de Saude Mavalane', type: 'healthpost', city: 'Maputo',
-        address: 'Bairro Mavalane, Maputo', phone: '+258 21 460123',
-        open24h: false, emergency: false, openingHours: '07h-16h' },
-    ];
+
+    return [];
+
   }
 }

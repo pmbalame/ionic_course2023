@@ -1,4 +1,4 @@
-<ion-header>
+<ion-header class="sp-float">
   <ion-toolbar>
     <ion-buttons slot="start">
       <ion-back-button defaultHref="/places"></ion-back-button>
@@ -8,6 +8,8 @@
 </ion-header>
 
 <ion-content>
+  <app-page-hero [title]="'hero.contactTitle' | translate" [subtitle]="'hero.contact' | translate" icon="mail" size="sm"></app-page-hero>
+
   <div class="contact-page">
     <h1 class="contact-title">Fale connosco</h1>
     <p class="contact-intro">

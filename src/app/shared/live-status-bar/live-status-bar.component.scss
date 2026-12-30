@@ -3,9 +3,10 @@
   width: 100%;
 }
 .status-bar {
-  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
-  color: white;
-  border-radius: 14px;
+  /* Follows the theme's top-bar colour */
+  background: var(--sp-toolbar-bg, var(--sp-toolbar));
+  color: var(--sp-toolbar-text);
+  border-radius: var(--sp-radius);
   margin: 12px 16px;
   overflow: hidden;
   cursor: pointer;

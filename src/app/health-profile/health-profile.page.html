@@ -1,5 +1,5 @@
-<ion-header>
-  <ion-toolbar color="primary">
+<ion-header class="sp-float">
+  <ion-toolbar>
     <ion-buttons slot="start">
       <ion-back-button defaultHref="/places/tabs/discover" text=""></ion-back-button>
     </ion-buttons>
@@ -13,6 +13,8 @@
 </ion-header>
 
 <ion-content class="health-content">
+  <app-page-hero [title]="'health.title' | translate" [subtitle]="'hero.healthProfile' | translate" icon="heart-circle" size="sm"></app-page-hero>
+
 
   <!-- HERO BANNER -->
   <div class="health-hero">

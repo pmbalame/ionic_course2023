@@ -1,13 +1,41 @@
-<ion-header [translucent]="true">
+<ion-header class="sp-float">
   <ion-toolbar>
-    <ion-title>host-tools</ion-title>
+    <ion-buttons slot="start"><ion-menu-button></ion-menu-button></ion-buttons>
+    <ion-title>{{ 'menu.hostTools' | translate }}</ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">host-tools</ion-title>
-    </ion-toolbar>
-  </ion-header>
+<ion-content class="ion-padding">
+  <app-page-hero [title]="'menu.hostTools' | translate" [subtitle]="'hero.hostTools' | translate" icon="construct" size="sm"></app-page-hero>
+
+  <div class="wrap">
+    <div class="hero" *ngIf="entity; else noEntity">
+      <img [src]="entity.logo | entityLogo" [class.logo-placeholder]="!entity.logo" alt="logo" />
+      <div>
+        <h1>{{ entity.name }}</h1>
+        <ion-badge [color]="plan === 'premium' ? 'warning' : 'medium'">{{ (plan === 'premium' ? 'plans.premium' : 'plans.free') | translate }}</ion-badge>
+        <p *ngIf="offers">{{ 'plans.usageOffers' | translate }}: <strong>{{ offers.used }} / {{ offers.limit ?? '∞' }}</strong>
+          · {{ 'plans.usageBookingsReceived' | translate }}: <strong>{{ bookings?.used }} / {{ bookings?.limit ?? '∞' }}</strong></p>
+      </div>
+    </div>
+    <ng-template #noEntity>
+      <div class="hero">
+        <img [src]="'' | entityLogo" class="logo-placeholder" alt="Stay+" />
+        <div>
+          <h1>{{ 'entity.setupTitle' | translate }}</h1>
+          <p>{{ 'entity.setupIntro' | translate }}</p>
+          <ion-button [routerLink]="['/entity']" [queryParams]="{ setup: 1 }">{{ 'entity.create' | translate }}</ion-button>
+        </div>
+      </div>
+    </ng-template>
+
+    <div class="tiles">
+      <a class="tile" *ngFor="let t of tiles" [routerLink]="t.link" [queryParams]="t.query">
+        <ion-icon [name]="t.icon"></ion-icon>
+        <span>{{ t.key | translate }}</span>
+        <ion-badge *ngIf="t.link === '/chats' && unread > 0" color="danger">{{ unread }}</ion-badge>
+      </a>
+    </div>
+    <app-powered-by></app-powered-by>
+  </div>
 </ion-content>

@@ -8,7 +8,7 @@
 // or, if your project isn't on Sass modules (@use) yet, plain @import
 // still works: @import '../theme/admin-theme';
 
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700&family=DM+Sans:wght@400;500;600&display=swap');
+// Fonts are loaded once in src/index.html.
 
 :root {
   --stayplus-accent-1: #f97316;

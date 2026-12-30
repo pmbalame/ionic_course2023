@@ -1,4 +1,4 @@
-<ion-header [translucent]="true">
+<ion-header [translucent]="true" class="sp-float">
   <ion-toolbar>
     <ion-buttons slot="start">
       <ion-back-button defaultHref="/places/tabs/discover"></ion-back-button>
@@ -8,6 +8,8 @@
 </ion-header>
 
 <ion-content [fullscreen]="true" class="profile-content">
+  <app-page-hero [title]="'profile.title' | translate" [subtitle]="'hero.profile' | translate" icon="person" size="sm"></app-page-hero>
+
   <div class="loading" *ngIf="isLoading">
     <ion-spinner color="primary"></ion-spinner>
   </div>
@@ -21,12 +23,47 @@
         <ng-template #initialTpl><span>{{ initial }}</span></ng-template>
       </div>
       <div class="hero-text">
-        <div class="hero-name">{{ profile.fullName || ('profile.title' | translate) }}</div>
+        <div class="hero-name">{{ (isOrg && org.name) || profile.fullName || ('profile.title' | translate) }}</div>
+        <div class="hero-sub" *ngIf="isOrg && org.representative.name">{{ org.representative.name }} · {{ org.representative.role }}</div>
         <div class="hero-sub" *ngIf="profile.country">
           {{ profile.city ? profile.city + ', ' : '' }}{{ profile.country }}
         </div>
       </div>
     </div>
+
+    <!-- Kind of account: decides what the person can publish (every account can book) -->
+    <ion-list class="card" data-pw="profile-type">
+      <ion-list-header>{{ 'profileType.title' | translate }}</ion-list-header>
+      <ion-item class="field field--wide">
+        <ion-select [label]="'auth.profileType' | translate" labelPlacement="stacked" interface="action-sheet"
+          [cancelText]="'common.cancel' | translate" [value]="profile.profileType || 'guest'"
+          (ionChange)="changeType($any($event.detail.value))" data-pw="profile-type-select">
+          <ion-select-option *ngFor="let p of profileTypes" [value]="p.id">{{ ('profileType.' + p.id) | translate }}</ion-select-option>
+        </ion-select>
+      </ion-item>
+      <p class="type-hint">{{ ('profileType.hint_' + (profile.profileType || 'guest')) | translate }}</p>
+    </ion-list>
+
+    <!-- Organisation and legal representative (hotel, lodge, company, institution...) -->
+    <ion-list class="card" *ngIf="isOrg" data-pw="profile-org">
+      <ion-list-header>{{ 'org.title' | translate }}</ion-list-header>
+      <div class="fields">
+        <ion-item class="field field--wide"><ion-input [label]="('org.name' | translate) + ' *'" labelPlacement="stacked" [(ngModel)]="org.name" name="orgName"></ion-input></ion-item>
+        <ion-item class="field"><ion-input [label]="'org.nuit' | translate" labelPlacement="stacked" inputmode="numeric" [(ngModel)]="org.nuit" name="orgNuit"></ion-input></ion-item>
+        <ion-item class="field"><ion-input [label]="('org.phone' | translate) + ' *'" labelPlacement="stacked" type="tel" [(ngModel)]="org.phone" name="orgPhone"></ion-input></ion-item>
+        <ion-item class="field"><ion-input [label]="'org.email' | translate" labelPlacement="stacked" type="email" [(ngModel)]="org.email" name="orgEmail"></ion-input></ion-item>
+        <ion-item class="field"><ion-input [label]="'org.city' | translate" labelPlacement="stacked" [(ngModel)]="org.city" name="orgCity"></ion-input></ion-item>
+        <ion-item class="field field--wide"><ion-input [label]="'org.address' | translate" labelPlacement="stacked" [(ngModel)]="org.address" name="orgAddress"></ion-input></ion-item>
+      </div>
+      <ion-list-header>{{ 'org.repTitle' | translate }}</ion-list-header>
+      <div class="fields">
+        <ion-item class="field field--wide"><ion-input [label]="('org.repName' | translate) + ' *'" labelPlacement="stacked" [(ngModel)]="org.representative.name" name="repName"></ion-input></ion-item>
+        <ion-item class="field"><ion-input [label]="('org.repRole' | translate) + ' *'" labelPlacement="stacked" [(ngModel)]="org.representative.role" name="repRole" [placeholder]="'org.repRoleHint' | translate"></ion-input></ion-item>
+        <ion-item class="field"><ion-input [label]="('org.repPhone' | translate) + ' *'" labelPlacement="stacked" type="tel" [(ngModel)]="org.representative.phone" name="repPhone"></ion-input></ion-item>
+        <ion-item class="field field--wide"><ion-input [label]="'org.repEmail' | translate" labelPlacement="stacked" type="email" [(ngModel)]="org.representative.email" name="repEmail"></ion-input></ion-item>
+      </div>
+      <p class="type-hint">{{ 'org.privacy' | translate }}</p>
+    </ion-list>
 
     <!-- Personal details -->
     <ion-list class="card">
@@ -242,6 +279,19 @@
           </div>
         </div>
       </div>
+    </ion-list>
+
+    <!-- Privacy and account deletion (Google Play requires deletion inside the app) -->
+    <ion-list class="card danger-zone" data-pw="delete-account-card">
+      <ion-list-header>{{ 'privacy.accountSection' | translate }}</ion-list-header>
+      <p class="type-hint">
+        <a routerLink="/privacy">{{ 'privacy.title' | translate }}</a> ·
+        <a routerLink="/terms">{{ 'governance.termsTitle' | translate }}</a>
+      </p>
+      <p class="type-hint">{{ 'privacy.deleteHint' | translate }}</p>
+      <ion-button fill="outline" color="danger" expand="block" (click)="deleteAccount()" data-pw="delete-account">
+        <ion-icon name="trash-outline" slot="start"></ion-icon>{{ 'privacy.deleteButton' | translate }}
+      </ion-button>
     </ion-list>
 
   </div>

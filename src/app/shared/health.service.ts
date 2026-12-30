@@ -1,3 +1,4 @@
+import { needsFromProfile } from './saas/diet';
 import { Injectable, signal } from '@angular/core';
 
 export interface HealthProfile {
@@ -41,12 +42,9 @@ export const MOBILITY_OPTIONS = [
   { value: 'walker', labelKey: 'health.mobilityWalker' },
 ];
 export function profileToFlags(p: HealthProfile): Record<string, boolean> {
+  // one table for the whole app (diet.ts): menus, Discover's filter and the booking
   const f: Record<string, boolean> = {};
-  if (p.conditions.includes('diabetes2') || p.conditions.includes('diabetes1')) { f['diabetic'] = true; }
-  if (p.conditions.includes('hypertension') || p.dietary.includes('lowSodium')) { f['lowSodium'] = true; }
-  if (p.allergies.includes('gluten') || p.conditions.includes('celiac')) { f['glutenFree'] = true; }
-  if (p.dietary.includes('vegetarian') || p.dietary.includes('vegan')) { f['vegetarian'] = true; }
-  if (p.dietary.includes('halal')) { f['halal'] = true; }
+  needsFromProfile(p).forEach(k => (f[k] = true));
   return f;
 }
 const DEFAULT: HealthProfile = {

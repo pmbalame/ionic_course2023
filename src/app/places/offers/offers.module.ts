@@ -3,18 +3,22 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
 import { IonicModule } from '@ionic/angular';
+import { TranslateModule } from '@ngx-translate/core';
 
 import { OffersPageRoutingModule } from './offers-routing.module';
 
 import { OffersPage } from './offers.page';
 import { OfferItemComponent } from './offer-item/offer-item.component';
+import { SaasModule } from '../../shared/saas/saas.module';
 
 @NgModule({
   imports: [
+    SaasModule,
     CommonModule,
     FormsModule,
     IonicModule,
     OffersPageRoutingModule,
+    TranslateModule
   ],
   declarations: [OffersPage, OfferItemComponent]
 })
